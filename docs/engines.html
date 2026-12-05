@@ -3,29 +3,46 @@
 <title>他の TeX - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
 <body><main>
 <h1>LuaLaTeX 以外の TeX で使う</h1>
-<p>ProTeX 本体は LuaLaTeX の中で動きます。upLaTeX・pLaTeX・XeLaTeX・pdfLaTeX で組みたいときは、<strong>前処理</strong>を使います。前処理は <code>texlua</code> (TeX Live に必ず入っています) で ProTeX と同じ書き換えを先に行い、ProTeX を使わないふつうの <code>.tex</code> を作ります。</p>
-<h2>使い方</h2>
+<p>ProTeX 本体は LuaLaTeX の中で動きます。upLaTeX・pLaTeX・XeLaTeX・pdfLaTeX で組むには、<code>texlua</code> (TeX Live に必ず入っています) で本文を先に書き換えます。使い方は 2 通りあります。</p>
+<h2>方法 1: そのまま組版する (<code>-shell-escape</code> が要る)</h2>
+<p>文書の前文に <code>\usepackage{mathematica}</code> (または <code>protex</code>) と書いたままで、<code>-shell-escape</code> をつけて組版します。LuaLaTeX 以外のときだけ、<code>protexbridge.sty</code> が自動で働き、本文を <code>texlua protex_pre.lua</code> で書き換えて、そのまま読み込みます。</p>
+<pre><code>uplatex -shell-escape レポート.tex &amp;&amp; uplatex -shell-escape レポート.tex &amp;&amp; dvipdfmx レポート.dvi
+xelatex -shell-escape レポート.tex
+pdflatex -shell-escape レポート.tex</code></pre>
+<ul>
+ <li>前文は、そのエンジンで使えるクラスにしておきます (<code>ltjsarticle</code> は LuaLaTeX 専用。upLaTeX なら <code>ujarticle</code>、XeLaTeX なら <code>bxjsarticle</code> + <code>zxjafont</code> など)。</li>
+ <li><code>-shell-escape</code> が無いと、「-shell-escape が必要です」というエラーになります。</li>
+ <li>必要なファイル: <code>protex.sty</code>、<code>protexbridge.sty</code>、<code>protexcompat.sty</code>、<code>protex_pre.lua</code> を、<code>texmf/tex/latex/protex/</code> に置きます (<a href="vscode.html">VS Code 拡張</a>の「パッケージを入れる」で一式が入ります)。</li>
+ <li>ファイル名は ASCII にしてください (日本語名だと、シェルに渡せないことがあります)。</li>
+ <li>図は pgfplots で描かれます (前文で自動的に読み込むので、組版に少し時間がかかります)。</li>
+</ul>
+<h2>方法 2: 前処理してから組版する (<code>protex_build.ps1</code>、Windows)</h2>
 <pre><code>.\protex_build.ps1 レポート.tex -Engine uplatex     # 前処理 → uplatex ×2 → dvipdfmx
 .\protex_build.ps1 レポート.tex -Engine xelatex     # 前処理 → xelatex ×2
-.\protex_build.ps1 レポート.tex -Engine pdflatex    # 日本語を使わない文書向け
 texlua protex_pre.lua レポート.tex --engine=uplatex # 前処理だけ (レポート-pre.tex ができる)</code></pre>
-<h2>何が置き換わるか</h2>
 <ul>
- <li><code>\usepackage{protex}</code> (<code>mathematica</code>、<code>python</code> なども) は <code>protexcompat</code> に。</li>
- <li><code>ltjsarticle</code> は、どの TeX でも使える <code>bxjsarticle</code> に。</li>
- <li>図は pgfplots で描かれます (内蔵の描画は LuaLaTeX 専用)。</li>
- <li>XeLaTeX では、日本語フォント (haranoaji) を自動で指定します。</li>
- <li>図の PDF は、Ghostscript で <code>_protex_fig/</code> に作り直してから使います (dvipdfmx が読めない PDF や、CropBox のずれで図が巨大になる PDF があるため)。元の図は変えません。</li>
+ <li><code>-shell-escape</code> は要りません。ProTeX を使わない、ふつうの <code>レポート-pre.tex</code> ができるので、<strong>それだけを Overleaf などに持っていく</strong>こともできます (<code>protexcompat.sty</code> も一緒に)。</li>
+ <li><code>\usepackage{protex}</code> は <code>protexcompat</code> に、<code>ltjsarticle</code> は <code>bxjsarticle</code> に自動で置き換わります。XeLaTeX では日本語フォントも自動で指定します。</li>
+ <li>図の PDF は、Ghostscript で <code>_protex_fig/</code> に作り直してから使います (dvipdfmx が読めない PDF や、CropBox のずれで図が巨大になる PDF があるため。元の図は変えません)。</li>
 </ul>
+<h2>確認した範囲</h2>
+<table>
+<tr><th></th><th>方法 1 (直接)</th><th>方法 2 (前処理)</th></tr>
+<tr><td>upLaTeX</td><td>確認した (ujarticle、日本語・値・図)</td><td>実験レポート 7 本で確認した</td></tr>
+<tr><td>XeLaTeX</td><td>確認した (bxjsarticle + zxjafont)</td><td>実験レポート 7 本で確認した</td></tr>
+<tr><td>pdfLaTeX</td><td>確認した (英文の小さな例)</td><td>最小の例で確認した</td></tr>
+<tr><td>pLaTeX</td><td>未確認</td><td>未確認</td></tr>
+<tr><td>Overleaf / CloudLaTeX</td><td>未確認 (Overleaf は <code>-shell-escape</code> を使えないので、方法 1 は動かない見込み。LuaLaTeX を選べば、直接動く見込みはあるが未確認)</td><td>前処理した <code>-pre.tex</code> を持っていく形なら、動く見込み。未確認</td></tr>
+</table>
 <h2>デメリット (測定した事実)</h2>
 <table>
-<tr><th></th><th>LuaLaTeX (直接)</th><th>XeLaTeX (前処理)</th><th>upLaTeX (前処理)</th></tr>
-<tr><td>組版時間 (実験レポート 7 本)</td><td>5〜13 秒</td><td>8〜25 秒</td><td>9〜55 秒</td></tr>
+<tr><th></th><th>LuaLaTeX (直接)</th><th>XeLaTeX</th><th>upLaTeX</th></tr>
+<tr><td>組版時間 (実験レポート 7 本、前処理の方法)</td><td>5〜13 秒</td><td>8〜25 秒</td><td>9〜55 秒</td></tr>
 <tr><td>ページ数</td><td>基準</td><td>6/7 本で同じ</td><td>6/7 本で同じ</td></tr>
 <tr><td>日本語の字数</td><td>基準</td><td>1% 以内の差</td><td>1% 以内の差</td></tr>
 <tr><td>数値</td><td>基準</td><td>一致</td><td>一致</td></tr>
 </table>
-<p class="small">時間は 1 台の PC での測定で、同じ文書でも数秒ぶれます。LuaLaTeX が使える環境なら、LuaLaTeX を直接使うのがいちばん速く、手間もかかりません。</p>
+<p class="small">時間は 1 台の PC での測定で、同じ文書でも数秒ぶれます。方法 1 の最小の例の時間は、upLaTeX 6.8 秒、XeLaTeX 9.0 秒、pdfLaTeX 6.0 秒でした (2 回組版)。LuaLaTeX が使える環境なら、LuaLaTeX を直接使うのがいちばん速く、手間もかかりません。</p>
 <div class="warn">LuaLaTeX では通る書き方が、他の TeX で止まることがあります (例: 数式の外の <code>\rightarrow</code>。<code>$\rightarrow$</code> にします)。</div>
 </main>
 <script src="assets/config.js"></script><script src="assets/site.js"></script>

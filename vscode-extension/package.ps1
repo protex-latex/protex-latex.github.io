@@ -7,7 +7,7 @@ $root = Split-Path -Parent $here
 $res = Join-Path $here "resources"
 New-Item -ItemType Directory -Force $res | Out-Null
 # 拡張に同梱するもの: .sty 一式と、前処理・組版・Excel のスクリプト
-foreach ($f in "protex.sty", "protexmath.sty", "protexpy.sty", "protexfortran.sty", "protexc.sty", "protexcompat.sty", "protex_pre.lua", "protex_build.ps1", "to_xlsx.ps1") {
+foreach ($f in "protex.sty", "protexmath.sty", "protexpy.sty", "protexfortran.sty", "protexc.sty", "protexcompat.sty", "protexbridge.sty", "protex_pre.lua", "protex_build.ps1", "to_xlsx.ps1") {
   Copy-Item (Join-Path $root $f) $res -Force
 }
 $pkg = Get-Content (Join-Path $here "package.json") -Raw -Encoding UTF8 | ConvertFrom-Json

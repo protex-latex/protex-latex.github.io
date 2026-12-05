@@ -59,3 +59,6 @@
 - Added a VS Code extension (vscode-extension/: build with time and diagnostics, PDF and half-comment PDF, package installer, stale-.sty check, snippets; the .vsix is built without npm).
 - Added a documentation website (docs/, static HTML): install steps, guide, command-reference PDF, other-engine guide, troubleshooting, and a feedback form with photo attachment (save locally / export / GitHub issue / mail / optional endpoint).
 - Added Git scaffolding (.gitignore, .gitattributes, issue templates, GitHub Pages workflow, CONTRIBUTING.md).
+
+## 1.11.0
+- Non-LuaTeX engines can now typeset ProTeX documents directly: protex.sty loads protexbridge.sty when not running under LuaTeX; with -shell-escape it runs `texlua protex_pre.lua --body` on the main file and inputs the rewritten body. protex_pre.lua got a `--body` flag (and accepts value-less flags). VS Code extension 1.1.0: `protex.nonLuaMode` (bridge/script).

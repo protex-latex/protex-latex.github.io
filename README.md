@@ -91,3 +91,6 @@ MIT. See `LICENSE`.
 ## Website and VS Code extension
 - `docs/` is a static website (open `docs/index.html`; GitHub Pages ready): install steps, guide, the command-reference PDF, and a feedback form that accepts photos.
 - `vscode-extension/` is the VS Code extension (build, diagnostics, snippets); build the .vsix with `package.ps1`.
+
+## Any TeX engine, directly (1.11)
+- `uplatex -shell-escape doc.tex` (also xelatex / pdflatex): with `\usepackage{protex}` in the preamble, `protexbridge.sty` rewrites the body with `texlua protex_pre.lua` and reads it back. Needs `-shell-escape`, `protexbridge.sty`, `protexcompat.sty`, `protex_pre.lua` (and a class the engine supports). Tested: upLaTeX, XeLaTeX, pdfLaTeX (small examples). Untested: pLaTeX, Overleaf.

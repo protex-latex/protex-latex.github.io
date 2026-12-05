@@ -6,8 +6,8 @@
 <p>ProTeX の文書を、VS Code から組版・確認するための拡張です。組版にかかった秒数、エラー・警告の件数が表示され、Problems パネルにも出ます。</p>
 <h2>入れ方</h2>
 <ol class="steps">
- <li><h3>.vsix を入手する</h3><p><a href="downloads/protex-latex-1.0.0.vsix" download>protex-latex-1.0.0.vsix をダウンロード</a> (リポジトリの <code>vscode-extension/</code> を <code>package.ps1</code> でまとめたものと同じです)。</p></li>
- <li><h3>VS Code に入れる</h3><pre><code>code --install-extension protex-latex-1.0.0.vsix</code></pre>
+ <li><h3>.vsix を入手する</h3><p><a href="downloads/protex-latex-1.1.0.vsix" download>protex-latex-1.1.0.vsix をダウンロード</a> (リポジトリの <code>vscode-extension/</code> を <code>package.ps1</code> でまとめたものと同じです)。</p></li>
+ <li><h3>VS Code に入れる</h3><pre><code>code --install-extension protex-latex-1.1.0.vsix</code></pre>
   <p>または、VS Code の拡張機能の画面の「…」→「VSIX からのインストール」で選びます。</p></li>
  <li><h3>パッケージを入れる (最初の 1 回)</h3><p>コマンドパレット (<code>Ctrl+Shift+P</code>) で「ProTeX: パッケージを texmf に入れる」を実行します。<code>.sty</code> 一式が <code>TEXMFHOME</code> に入ります。</p></li>
  <li><h3>組版する</h3><p>.tex を開いて <code>Ctrl+Alt+P</code> (または右上の ProTeX ボタン)。</p></li>
@@ -36,12 +36,13 @@
 <table>
 <tr><th>設定名</th><th>既定</th><th>内容</th></tr>
 <tr><td><code>protex.engine</code></td><td><code>lualatex</code></td><td>組版に使う TeX</td></tr>
+<tr><td><code>protex.nonLuaMode</code></td><td><code>bridge</code></td><td>LuaLaTeX 以外のとき。<code>bridge</code>: そのエンジンに <code>-shell-escape</code> で直接組版させる / <code>script</code>: <code>protex_build.ps1</code></td></tr>
 <tr><td><code>protex.passes</code></td><td>2</td><td>組版の回数 (目次・参照のため)</td></tr>
 <tr><td><code>protex.openPdfAfterBuild</code></td><td>false</td><td>組版のあと PDF を開く</td></tr>
 <tr><td><code>protex.scriptsPath</code></td><td>空</td><td>スクリプトのフォルダ (空なら拡張の同梱のもの)</td></tr>
 </table>
 <div class="note">LaTeX Workshop は <code>Ctrl+Alt+B</code> で組版します。この拡張は <code>Ctrl+Alt+P</code> で、重ならないようにしています。キーを変えたいときは、キーボード ショートカットで <code>protex.build</code> を探してください。</div>
-<div class="warn">LuaLaTeX 以外での組版 (前処理) と Excel への書き出しは、今のところ Windows だけです。</div>
+<div class="warn">LuaLaTeX 以外の組版は、<code>bridge</code> なら Windows 以外でも動く見込みです (<code>-shell-escape</code> と <code>texlua</code> が使えること。Windows 以外は未確認)。<code>script</code> と、Excel への書き出しは Windows だけです。</div>
 <h2>作り直し</h2>
 <pre><code>cd vscode-extension
 .\package.ps1     # protex-latex-&lt;version&gt;.vsix ができる (npm・ネットワーク不要)</code></pre>

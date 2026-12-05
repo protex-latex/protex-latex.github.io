@@ -14,9 +14,7 @@
 %%  下の \directlua がこのファイル自身から取り出して実行する。)
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{protex}[2026/12/01 v1.0 ProTeX]
-\ifdefined\directlua\else
-  \PackageError{protex}{LuaLaTeX が必要です}{lualatex でコンパイルしてください。}
-\fi
+\ifdefined\directlua\else\RequirePackage{protexbridge}\endinput\fi
 \RequirePackage{amsmath,amssymb,graphicx,xcolor}
 \RequirePackage{animate}    % アニメーション (animate, animbegin ... animend)
 % 通常は、入力の行を TeX が読む前に ProTeX が書き換えるので、下の定義は使われない (複数行にまたがる指定などの保険)

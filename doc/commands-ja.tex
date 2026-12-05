@@ -286,8 +286,21 @@ L_{1} \equiv \{2.32, 2.32, 2.32\}      % 3 回とも同じ
 \end{code}
 
 \section{LuaLaTeX 以外の TeX で使う}
-ProTeX 本体は LuaLaTeX の中で動きますが，\textbf{前処理}を使うと，upLaTeX，pLaTeX，XeLaTeX，pdfLaTeX でも使えます。
-前処理は，TeX Live に必ず入っている \verb~texlua~ で，ProTeX と同じ書き換えを先に行い，ProTeX を使わないふつうの \verb~.tex~ を作ります。
+ProTeX 本体は LuaLaTeX の中で動きますが，\verb~texlua~（TeX Live に必ず入っている）で本文を先に書き換えると，upLaTeX，pLaTeX，XeLaTeX，pdfLaTeX でも使えます。使い方は 2 通りです。
+\subsection{方法 1：そのまま組版する（\texttt{-shell-escape}）}
+前文に \verb~\usepackage{mathematica}~ （または \verb~protex~）を書いたまま，\verb~-shell-escape~ をつけて組版します。LuaLaTeX 以外のときだけ，\verb~protexbridge.sty~ が働いて，本文を \verb~texlua protex_pre.lua~ で書き換えてから読み込みます。
+\begin{code}
+uplatex -shell-escape レポート.tex          % 2 回 → dvipdfmx レポート.dvi
+xelatex -shell-escape レポート.tex
+pdflatex -shell-escape レポート.tex
+\end{code}
+\begin{itemize}
+\item 前文は，そのエンジンで使えるクラスにします（\verb~ltjsarticle~ は LuaLaTeX 専用。upLaTeX は \verb~ujarticle~，XeLaTeX は \verb~bxjsarticle~ と \verb~zxjafont~ など）。
+\item \verb~-shell-escape~ が無いと「-shell-escape が必要です」のエラーになります。
+\item \verb~protex.sty~，\verb~protexbridge.sty~，\verb~protexcompat.sty~，\verb~protex_pre.lua~ を \verb~texmf/tex/latex/protex/~ に置きます。ファイル名は ASCII にします。
+\item 図は pgfplots で描かれます（前文で自動で読み込みます）。
+\end{itemize}
+\subsection{方法 2：前処理してから組版する（\texttt{protex\_build.ps1}，Windows）}
 \begin{code}
 .\protex_build.ps1 レポート.tex -Engine uplatex     % 前処理 → uplatex ×2 → dvipdfmx
 .\protex_build.ps1 レポート.tex -Engine xelatex     % 前処理 → xelatex ×2
@@ -295,14 +308,20 @@ ProTeX 本体は LuaLaTeX の中で動きますが，\textbf{前処理}を使う
 texlua protex_pre.lua レポート.tex --engine=uplatex % 前処理だけ（レポート-pre.tex ができる）
 \end{code}
 \begin{itemize}
+\item \verb~-shell-escape~ は要りません。ProTeX を使わない，ふつうの \verb~レポート-pre.tex~ ができるので，それだけをほかの環境に持っていくこともできます。
 \item \verb~\usepackage{protex}~（\verb~mathematica~，\verb~python~ など）は \verb~protexcompat~ に，\verb~ltjsarticle~ は \verb~bxjsarticle~ に置き換わります。
 \item 図は pgfplots で描かれます（内蔵の描画は LuaLaTeX 専用）。図があるときだけ pgfplots を読みます。
-\item 半コメント文の PDF 用の \verb~<名前>-half.tex~ も同じに作られます。\verb~protexcompat.sty~ が \verb~texmf~ に入っている必要があります（\verb~build_sty.ps1~ がコピーします。公開用では，\verb~texmf/tex/latex/protex/~ に置く）。
+\item 半コメント文の PDF 用の \verb~<名前>-half.tex~ も同じに作られます。\verb~protexcompat.sty~ が \verb~texmf~ に入っている必要があります。
 \item upLaTeX では，図（PDF・PNG・JPG）の大きさを \verb~extractbb~ で先に調べます（\verb~protex_build.ps1~ が自動で行います）。
-\item 物理学実験 1-A の 7 本は，upLaTeX と XeLaTeX の両方でエラーなく組版でき，日本語も出て，数値は LuaLaTeX の結果と一致しました（ページ数は，7 本中 6 本で同じ。音のフーリエ解析だけ 1〜2 ページ多い）。時間は，LuaLaTeX の直接組版（5〜13 秒）より長くなります（XeLaTeX 8〜25 秒，upLaTeX 14〜55 秒。前処理に約 1 秒，組版は 2 回）。
-\item 前処理した文書は，LuaLaTeX の文書と，フォントと組み方が少し違います（日本語の字数は，1\% 以内の差）。
 \item XeLaTeX では，日本語フォント（haranoaji）を自動で指定します（指定しないと日本語が出ません）。
 \item 図の PDF によっては，dvipdfmx / xdvipdfmx が読めず（\verb~pdf_link_obj~ のエラー），PDF が作られません。そのため \verb~protex_build.ps1~ は，図の PDF を Ghostscript で \verb~_protex_fig~ に作り直して（CropBox に合わせて切り直す），それを使って組版します。元の図は変えません（Ghostscript が必要）。
+\end{itemize}
+\subsection{確認した範囲と，デメリット}
+\begin{itemize}
+\item 方法 1：upLaTeX（ujarticle），XeLaTeX（bxjsarticle），pdfLaTeX（英文）の小さな例で，エラー 0，日本語・値・図が LuaLaTeX と同じ。時間は 6〜9 秒（2 回組版）。pLaTeX，Overleaf，CloudLaTeX は未確認です。方法 1 は \verb~-shell-escape~ が要るので，それが使えない環境（Overleaf など）では動きません。
+\item 方法 2：物理学実験 1-A の 7 本は，upLaTeX と XeLaTeX の両方でエラーなく組版でき，日本語も出て，数値は LuaLaTeX の結果と一致しました（ページ数は 7 本中 6 本で同じ）。時間は，LuaLaTeX の直接組版（5〜13 秒）より長くなります（XeLaTeX 8〜25 秒，upLaTeX 14〜55 秒）。
+\item 前処理した文書は，LuaLaTeX の文書と，フォントと組み方が少し違います（日本語の字数は，1\% 以内の差）。
+\item 数式の外に書いた \verb~\rightarrow~ などは，LuaLaTeX では通るのに他の TeX では止まります。\verb~$\rightarrow$~ にします。
 \end{itemize}
 \section{新しい環境}
 \subsection{\texttt{data} 環境：Excel の値を読む}

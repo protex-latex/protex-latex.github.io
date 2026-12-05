@@ -2,7 +2,7 @@
   "name": "protex-latex",
   "displayName": "ProTeX",
   "description": "ProTeX (LuaLaTeX で計算してレポートの数値を自動で組版する) のビルド・スニペット・診断。LuaLaTeX 以外 (upLaTeX / XeLaTeX / pdfLaTeX) でも前処理を通して組版できる。",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
@@ -37,6 +37,7 @@
       "title": "ProTeX",
       "properties": {
         "protex.engine": { "type": "string", "default": "lualatex", "enum": ["lualatex", "uplatex", "platex", "xelatex", "pdflatex"], "description": "組版に使う TeX。lualatex 以外は、前処理 (protex_pre.lua) を通してから組版する (Windows)。" },
+        "protex.nonLuaMode": { "type": "string", "default": "bridge", "enum": ["bridge", "script"], "description": "LuaLaTeX 以外のとき。bridge: そのエンジンに -shell-escape で直接組版させる (文書の \\usepackage{protex} が本文を書き換える)。script: protex_build.ps1 (前処理 + Ghostscript で図を作り直す。Windows)。" },
         "protex.passes": { "type": "number", "default": 2, "minimum": 1, "maximum": 4, "description": "組版を繰り返す回数 (目次や参照のため 2 回)。" },
         "protex.openPdfAfterBuild": { "type": "boolean", "default": false, "description": "組版したあと、PDF を開く。" },
         "protex.scriptsPath": { "type": "string", "default": "", "description": "protex_build.ps1 / protex_pre.lua / to_xlsx.ps1 があるフォルダ。空なら、拡張に入っているものを使う。" }

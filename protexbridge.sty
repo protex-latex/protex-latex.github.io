@@ -1,0 +1,33 @@
+%% protexbridge.sty --- LuaLaTeX 以外 (upLaTeX / pLaTeX / XeLaTeX / pdfLaTeX) で \usepackage{protex} を使えるようにする
+%%   -shell-escape つきで組版すると、文書の本文を texlua (protex_pre.lua) で書き換えてから読み込む。
+%%   必要: protex_pre.lua と protexcompat.sty が TeX から見えること (texmf/tex/latex/protex/ に protex.sty と一緒に入れる)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{protexbridge}[2026/12/05 v1.0 ProTeX bridge for non-LuaTeX engines]
+\RequirePackage{protexcompat}
+\RequirePackage{pgfplots}   % 非 LuaTeX では、図は pgfplots で描かれる (前文で読み込んでおく必要がある)
+\pgfplotsset{compat=newest}
+\ExplSyntaxOn
+\cs_gset:Npn \protex@ifshell { \sys_if_shell_unrestricted:TF { \@firstoftwo } { \@secondoftwo } }
+\ExplSyntaxOff
+\newread\protex@in
+\def\protex@noshell{\PackageError{protex}{-shell-escape が必要です}{LuaLaTeX 以外では、ProTeX は texlua で本文を書き換えます。-shell-escape をつけて組版するか、protex_build.ps1 を使ってください。}}
+\def\protex@nobody{\PackageError{protex}{本文の書き換えに失敗しました}{texlua と protex_pre.lua が使えるか、ファイル名が ASCII か確かめてください (\jobname-body.tex ができていません)。}}
+% protex_pre.lua の場所は kpsewhich で調べる (TeX からは、見つかったファイルの場所が分からないため)
+\def\protex@findpre{%
+  \def\protex@pre{protex_pre.lua}%
+  \immediate\write18{kpsewhich protex_pre.lua > "\jobname.ptxpath"}%
+  \openin\protex@in="\jobname.ptxpath"\relax
+  \ifeof\protex@in\else
+    \begingroup\endlinechar=-1 \readline\protex@in to \protex@a
+    \expandafter\endgroup\expandafter\def\expandafter\protex@pre\expandafter{\protex@a}%
+    \closein\protex@in
+  \fi
+  \ifx\protex@pre\@empty\def\protex@pre{protex_pre.lua}\fi}
+\def\protex@run{%
+  \protex@ifshell
+    {\protex@findpre
+     \immediate\write18{texlua "\protex@pre" "\jobname.tex" --body --engine=other -o "\jobname-body.tex"}%
+     \IfFileExists{\jobname-body.tex}{\input{\jobname-body.tex}\end{document}}{\protex@nobody}}
+    {\protex@noshell}}
+\AddToHook{begindocument/end}{\protex@run}
+\endinput

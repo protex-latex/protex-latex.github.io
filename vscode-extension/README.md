@@ -20,6 +20,7 @@ TeX Live または MiKTeX (LuaLaTeX)。LuaLaTeX 以外で組むときは Windows
 
 ## 設定
 - `protex.engine`: 既定のエンジン (`lualatex`)
+- `protex.nonLuaMode`: LuaLaTeX 以外のとき、`bridge` (そのエンジンに `-shell-escape` で直接組版させる。既定) か `script` (`protex_build.ps1`)
 - `protex.passes`: 組版の回数 (2)
 - `protex.openPdfAfterBuild`: 組版したあと PDF を開く
 - `protex.scriptsPath`: スクリプトのフォルダ (空なら拡張の同梱のもの)

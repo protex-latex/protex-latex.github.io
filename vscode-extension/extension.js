@@ -97,6 +97,16 @@ async function build(context, engineOverride) {
       const code = await run('lualatex', ['-interaction=nonstopmode', '-file-line-error', name + '.tex'], dir);
       if (code !== 0 && code !== 1) { ok = false; break; }
     }
+  } else if ((cfg().get('nonLuaMode') || 'bridge') === 'bridge') {
+    // protexbridge: -shell-escape つきで、そのエンジンに直接組版させる (本文は texlua で書き換えられる)
+    for (let i = 0; i < passes; i++) {
+      const code = await run(engine, ['-shell-escape', '-interaction=nonstopmode', '-file-line-error', name + '.tex'], dir);
+      if (code !== 0 && code !== 1) { ok = false; break; }
+    }
+    if (ok && (engine === 'uplatex' || engine === 'platex')) {
+      const c2 = await run('dvipdfmx', ['-q', name + '.dvi'], dir);
+      ok = c2 === 0;
+    }
   } else {
     if (process.platform !== 'win32') {
       vscode.window.showErrorMessage('ProTeX: LuaLaTeX 以外での組版は、今のところ Windows だけです (protex_build.ps1)。');

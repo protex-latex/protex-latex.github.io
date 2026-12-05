@@ -24,9 +24,7 @@ $head = @"
 %%  下の \directlua がこのファイル自身から取り出して実行する。)
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{protex}[2026/12/01 v1.0 ProTeX]
-\ifdefined\directlua\else
-  \PackageError{protex}{LuaLaTeX が必要です}{lualatex でコンパイルしてください。}
-\fi
+\ifdefined\directlua\else\RequirePackage{protexbridge}\endinput\fi
 \RequirePackage{amsmath,amssymb,graphicx,xcolor}
 \RequirePackage{animate}    % アニメーション (animate, animbegin ... animend)
 % 通常は、入力の行を TeX が読む前に ProTeX が書き換えるので、下の定義は使われない (複数行にまたがる指定などの保険)
@@ -65,6 +63,8 @@ $h = (kpsewhich -var-value=TEXMFHOME).Trim()
 New-Item -ItemType Directory -Force "$h\tex\latex\protex" | Out-Null
 Copy-Item "$P\protex.sty" "$h\tex\latex\protex\protex.sty" -Force
 Copy-Item "$P\開発用\protexcompat.sty" "$h\tex\latex\protex\protexcompat.sty" -Force
+Copy-Item "$P\開発用\protexbridge.sty" "$h\tex\latex\protex\protexbridge.sty" -Force
+Copy-Item "$P\開発用\protex_pre.lua" "$h\tex\latex\protex\protex_pre.lua" -Force
 $fsty = @"
 %% fortran.sty --- \usepackage{fortran} で、文書の中の Fortran (自由形式) をそのまま実行して組版する (LuaLaTeX 専用)
 %%

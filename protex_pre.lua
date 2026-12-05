@@ -12,7 +12,8 @@
 local args, opts = {}, {}
 for _, a in ipairs(arg) do
   local k, v = a:match("^%-%-(%w+)=(.*)$")
-  if k then opts[k] = v else args[#args + 1] = a end
+  local flag = a:match("^%-%-(%w+)$")
+  if k then opts[k] = v elseif flag then opts[flag] = true else args[#args + 1] = a end
 end
 local input = args[1]
 if not input then io.stderr:write("使い方: texlua protex_pre.lua 入力.tex [--engine=uplatex] [-o 出力.tex]\n"); os.exit(1) end
@@ -88,6 +89,18 @@ for ln in (whole .. "\n"):gmatch("([^\r\n]*)\r?\n") do
 end
 pcall(P.write_half)
 
+if opts.body then   -- 本文だけを出す (\begin{document} の次の行から \end{document} の前まで)。LaTeX 側の protexbridge が読み込む
+  local s, e
+  for i, l in ipairs(out) do
+    if not s and l:match("^%s*\\begin%s*{document}") then s = i end
+    if l:match("^%s*\\end%s*{document}") then e = i end
+  end
+  if s and e then
+    local body = {}
+    for i = s + 1, e - 1 do body[#body + 1] = out[i] end
+    out = body
+  end
+end
 local text = table.concat(out, "\n") .. "\n"
 if text:find("\\begin{axis}", 1, true) or text:find("\\begin{tikzpicture}", 1, true) then   -- 図があるときだけ pgfplots を読む
   text = text:gsub("\\usepackage{protexcompat}", "\\usepackage{protexcompat}\\usepackage{pgfplots}\\pgfplotsset{compat=newest}", 1)

@@ -49,3 +49,6 @@ TeX の文書の中で計算をして、結果を本文に自動で入れる Lua
 ## サイトと VS Code 拡張
 - `docs/` は静的な解説サイトです (`docs/index.html` を開く。GitHub Pages でそのまま公開できます)。導入の手順・使い方・コマンド一覧の PDF・写真つきで送れる意見のフォームがあります。
 - `vscode-extension/` は VS Code 拡張です (組版・診断・スニペット)。`package.ps1` で .vsix を作ります。
+
+## どの TeX でも、そのまま (1.11)
+- `uplatex -shell-escape doc.tex` (xelatex / pdflatex も): 前文に `\usepackage{protex}` を書いたままで、`protexbridge.sty` が本文を `texlua protex_pre.lua` で書き換えて読み込みます。`-shell-escape`、`protexbridge.sty`、`protexcompat.sty`、`protex_pre.lua` と、そのエンジンで使えるクラスが要ります。確認: upLaTeX・XeLaTeX・pdfLaTeX (小さな例)。未確認: pLaTeX・Overleaf。
