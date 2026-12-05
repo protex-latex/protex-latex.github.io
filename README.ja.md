@@ -48,6 +48,9 @@ TeX の文書の中で計算をして、結果を本文に自動で入れる Lua
 - `mathematica` / `python` / `fortran` は環境の書き方の名前で、各製品とは無関係です。
 - ライセンスは MIT です。
 
+## 質問と回答・非公開の相談 (1.16)
+- サイトには、公開の「質問と回答」(アカウント不要で質問できる。あなたが Google スプレッドシートの「回答」の列に書くと、ページに載る) と、「非公開で相談」(返信用のメールアドレスつきで、質問・リクエスト・改善案を送れる。あなたが「返信」の列に書くと、自動でメールが届く) があります。この 2 つと、写真つきの意見フォームは、あなたが作る 1 つの Google Apps Script のウェブアプリに届きます (tools/feedback_receiver.gs、手順は tools/FEEDBACK_SETUP.md)。
+
 ## 意見を自分だけが見られる場所に受け取る (1.15)
 - サイトの意見フォームは、自分で作った Google Apps Script のウェブアプリに送れます (tools/feedback_receiver.gs、手順は tools/FEEDBACK_SETUP.md)。文章は Google スプレッドシートに、写真は Google ドライブのフォルダに、あなたのアカウントだけが開ける形で保存され、メールでも知らせます。docs/assets/config.js の `endpoint` と `endpointType: "gas"` を設定します。
 

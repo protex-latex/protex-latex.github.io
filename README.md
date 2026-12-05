@@ -90,6 +90,9 @@ Bug reports and example documents are also very welcome as issues.
 ## License
 MIT. See `LICENSE`.
 
+## Questions, answers and private contact (1.16)
+- The site has a public Q&A page (visitors ask without an account; the owner types an answer into a Google Sheet column and it appears on the page) and a private contact page (reply e-mail address + question/request/idea; the owner writes a reply into a column and it is e-mailed automatically). Both, and the photo feedback form, post to one Google Apps Script web app owned by you (tools/feedback_receiver.gs, steps in tools/FEEDBACK_SETUP.md).
+
 ## Receiving feedback privately (1.15)
 - The site's feedback form can post to a Google Apps Script web app you own (tools/feedback_receiver.gs, steps in tools/FEEDBACK_SETUP.md): text goes to a Google Sheet and photos to a Drive folder that only your account can open, with an email notice. Set `endpoint` and `endpointType: "gas"` in docs/assets/config.js.
 

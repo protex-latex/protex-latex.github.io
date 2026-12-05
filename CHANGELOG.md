@@ -77,3 +77,6 @@
 
 ## 1.15.0
 - Feedback form: the Send button now supports a Google Apps Script receiver (`endpointType: "gas"`): the post is JSON with base64 photos, sent as text/plain in no-cors mode; a hidden honeypot field filters bots. tools/feedback_receiver.gs stores each post in a Google Sheet and a Drive folder (owner only) and emails the owner; tools/FEEDBACK_SETUP.md gives the steps. endpoint is still empty until you set it.
+
+## 1.16.0
+- Site: public Q&A page (qa.html: visitors ask without an account; answers typed into the Google Sheet appear on the page, loaded from the web app with GET ?action=qa) and private contact page (contact.html: reply e-mail + question/request/idea/bug; the owner's reply typed into the sheet is e-mailed by a 5-minute trigger). tools/feedback_receiver.gs now routes three kinds (feedback / question / private) into three sheet tabs, rate-limits each entrance, escapes formula-like text, and notifies the owner by e-mail (private posts set reply-to to the sender). Honeypot field on every form.

@@ -1,5 +1,5 @@
 (function(){
-  var pages=[["index.html","はじめに"],["install.html","導入の手順"],["guide.html","使い方"],["reference.html","PDF・コマンド一覧"],["engines.html","他の TeX"],["vscode.html","VS Code 拡張"],["git.html","Git・更新"],["troubleshoot.html","困ったとき"],["feedback.html","意見・要望"]];
+  var pages=[["index.html","はじめに"],["install.html","導入の手順"],["guide.html","使い方"],["reference.html","PDF・コマンド一覧"],["engines.html","他の TeX"],["vscode.html","VS Code 拡張"],["git.html","Git・更新"],["troubleshoot.html","困ったとき"],["qa.html","質問と回答"],["feedback.html","意見・要望"],["contact.html","非公開で相談"]];
   var cur=location.pathname.split("/").pop()||"index.html";
   var h=document.createElement("header");h.className="site";
   var inn=document.createElement("div");inn.className="in";
@@ -9,7 +9,7 @@
   inn.appendChild(nav);h.appendChild(inn);document.body.insertBefore(h,document.body.firstChild);
   var f=document.createElement("footer");
   f.textContent="ProTeX は MIT ライセンスの無料ソフトです。Mathematica・Python・Fortran などの製品とは無関係です。 ";
-  var a=document.createElement("a");a.href="feedback.html";a.textContent="意見・不具合の連絡はこちら";f.appendChild(a);
+  var a=document.createElement("a");a.href="qa.html";a.textContent="質問はこちら (回答がページに載ります)";f.appendChild(a);
   document.body.appendChild(f);
   // コードブロックにコピーボタン
   document.querySelectorAll("pre").forEach(function(pre){

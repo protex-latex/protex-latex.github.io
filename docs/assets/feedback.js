@@ -161,7 +161,7 @@
         // Google Apps Script: 写真は base64 にして JSON で送る (text/plain にすると、事前の確認 (preflight) が要らない)
         var imgs = [];
         for (var i = 0; i < images.length; i++) imgs.push({ name: images[i].name, type: images[i].type, caption: images[i].caption || "", data: await blobToB64(images[i].blob) });
-        var payload = Object.assign({}, d, { images: imgs, hp: $("f-hp") ? $("f-hp").value : "" });
+        var payload = Object.assign({}, d, { kind: "feedback", images: imgs, hp: $("f-hp") ? $("f-hp").value : "" });
         await fetch(C.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         msg("送信しました。ありがとうございます。(ブラウザの仕組みで、届いたかの確認はできません)");
       } else {

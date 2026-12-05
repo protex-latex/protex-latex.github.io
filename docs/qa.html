@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>質問と回答 - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>質問と回答</h1>
+<p>ProTeX について聞きたいことを、ここで質問できます。回答は、このページに載ります (質問も一緒に載ります)。アカウントも、メールアドレスも要りません。</p>
+<div class="note"><strong>質問と回答は、公開されます。</strong>誰が見ても分かるように、名前 (任意) と質問だけを書いてください。個人情報 (本名・学籍番号・連絡先など) は書かないでください。<br>
+メールで返事がほしい、公開されたくない、というときは、<a href="contact.html">非公開で相談</a>を使ってください。</div>
+<h2>質問する</h2>
+<form class="fb" onsubmit="return false" autocomplete="off">
+ <label for="q-name">名前 (任意。書かなければ「匿名」)</label><input type="text" id="q-name" maxlength="40" placeholder="例: ゆう">
+ <label for="q-body">質問</label><textarea id="q-body" maxlength="2000" placeholder="例: data 環境で、2 つ目のシートを読むにはどう書きますか？"></textarea>
+ <div style="position:absolute;left:-9999px" aria-hidden="true"><label>この欄は空のままにしてください <input type="text" id="q-hp" tabindex="-1" autocomplete="off"></label></div>
+ <div class="acts"><button type="button" class="btn" id="ask">質問を送る</button></div>
+ <p class="small" id="msg" role="status"></p>
+</form>
+<h2>回答のついた質問</h2>
+<div id="list" class="qalist"><p class="small">読み込み中…</p></div>
+</main>
+<script src="assets/config.js"></script><script src="assets/api.js"></script><script src="assets/site.js"></script><script src="assets/qa.js"></script>
+</body></html>

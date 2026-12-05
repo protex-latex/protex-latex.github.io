@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>非公開で相談 - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>非公開で相談</h1>
+<p>質問・リクエスト・改善案などを、<strong>公開されない形</strong>で送れます。送られた内容は、サイトの管理者だけが読みます。返事は、書いてもらった<strong>メールアドレスに届きます</strong>。</p>
+<div class="note">このページの内容は、公開されません (「質問と回答」のページには載りません)。メールアドレスは、返事を送るためだけに使い、ほかの目的には使いません。写真を添えたいときは、<a href="feedback.html">意見・要望</a>のページを使ってください (こちらは、返信用のメールアドレスを聞きません)。</div>
+<form class="fb" onsubmit="return false" autocomplete="off">
+ <label for="c-mail">返信用のメールアドレス (必須)</label><input type="email" id="c-mail" maxlength="200" placeholder="例: name@example.com" autocomplete="email">
+ <div class="row">
+  <div><label for="c-type">種類</label><select id="c-type"><option>質問</option><option>リクエスト</option><option>改善案</option><option>不具合</option><option>その他</option></select></div>
+  <div><label for="c-title">件名 (任意)</label><input type="text" id="c-title" maxlength="200"></div>
+ </div>
+ <label for="c-body">内容</label><textarea id="c-body" maxlength="5000" placeholder="質問・リクエスト・改善案などを書いてください"></textarea>
+ <label style="font-weight:400"><input type="checkbox" id="c-ok"> 返信のために、メールアドレスを管理者が見ることに同意します</label>
+ <div style="position:absolute;left:-9999px" aria-hidden="true"><label>この欄は空のままにしてください <input type="text" id="c-hp" tabindex="-1" autocomplete="off"></label></div>
+ <div class="acts"><button type="button" class="btn" id="send">送る</button></div>
+ <p class="small" id="msg" role="status"></p>
+</form>
+<p class="small">返事は、管理者のメールアドレスから届きます。届かないときは、迷惑メールのフォルダを見てください。</p>
+</main>
+<script src="assets/config.js"></script><script src="assets/api.js"></script><script src="assets/site.js"></script><script src="assets/contact.js"></script>
+</body></html>
