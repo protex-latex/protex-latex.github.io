@@ -1,5 +1,10 @@
 (function () {
   "use strict";
+  if ((window.PROTEX_CONFIG || {}).feedbackOpen !== true) {      // 準備中: ページの中身を差し替えて、何も動かさない
+    var mn = document.querySelector("main");
+    if (mn) { mn.textContent = ""; var h = document.createElement("h1"); h.textContent = "準備中"; var p = document.createElement("p"); p.textContent = "このページ (質問・意見の受け付け) は、まだ準備中です。不具合や要望は、GitHub の Issue から連絡できます。"; var a = document.createElement("a"); a.href = "https://github.com/protex-latex/protex-latex.github.io/issues"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "GitHub の Issue を開く"; mn.appendChild(h); mn.appendChild(p); mn.appendChild(a); }
+    return;
+  }
   var C = window.PROTEX_CONFIG || {};
   var MAXN = C.maxImages || 5, MAXMB = C.maxImageMB || 5, MAXPX = C.resizeMaxPx || 1600;
   var $ = function (id) { return document.getElementById(id); };

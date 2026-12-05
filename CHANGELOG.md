@@ -80,3 +80,6 @@
 
 ## 1.16.0
 - Site: public Q&A page (qa.html: visitors ask without an account; answers typed into the Google Sheet appear on the page, loaded from the web app with GET ?action=qa) and private contact page (contact.html: reply e-mail + question/request/idea/bug; the owner's reply typed into the sheet is e-mailed by a 5-minute trigger). tools/feedback_receiver.gs now routes three kinds (feedback / question / private) into three sheet tabs, rate-limits each entrance, escapes formula-like text, and notifies the owner by e-mail (private posts set reply-to to the sender). Honeypot field on every form.
+
+## 1.16.1
+- Site: feedback pages (qa / feedback / contact) are closed for now: config.js feedbackOpen is false, so they disappear from the menu and show a 'preparing' notice with a link to GitHub Issues; other pages point to Issues. Set feedbackOpen: true together with endpoint to open them.
