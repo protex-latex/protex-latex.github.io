@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>意見・要望 - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>意見・要望</h1>
+<p>直してほしい点、不具合、あると嬉しい機能、分かりにくかった説明など、何でも書いてください。<strong>写真 (画面のスクリーンショット、実験レポートの写真など) も添付できます。</strong></p>
+<div class="note"><strong>送信について:</strong> このページは静的な HTML なので、「送信」を押さない限り、何も外へは送られません。入力は、このブラウザの中だけで保存できます。送り方は、下の 4 つから選べます (サイトの管理者が <code>assets/config.js</code> で設定したものだけが使えます)。
+<ul><li><strong>保存</strong>: このブラウザに残す</li><li><strong>書き出し</strong>: ファイル (JSON と写真) にして、手で渡す</li><li><strong>GitHub の Issue</strong>: 文章を入れた Issue の作成画面を開く (写真は、その画面に貼り付けて添付)</li><li><strong>メール</strong>: 文章を入れたメールを開く (写真は、メールに添付)</li><li><strong>送信</strong>: 受け付け窓口がある場合だけ、文章と写真をまとめて送る</li></ul></div>
+<form class="fb" id="fb" autocomplete="off">
+ <div class="row">
+  <div><label for="f-type">種類</label><select id="f-type"><option value="bug">不具合・エラー</option><option value="improve">改善してほしい点</option><option value="request">新しい機能の要望</option><option value="doc">説明・サイトの分かりにくい所</option><option value="question">質問</option><option value="other">その他</option></select></div>
+  <div><label for="f-ver">ProTeX のバージョン (分かれば)</label><input type="text" id="f-ver" placeholder="例: 1.9.0"></div>
+ </div>
+ <label for="f-title">件名</label><input type="text" id="f-title" maxlength="120" placeholder="例: data 環境で Excel が読めない">
+ <label for="f-body">内容</label><textarea id="f-body" maxlength="5000" placeholder="何が起きたか、どう直してほしいか"></textarea>
+ <div class="row">
+  <div><label for="f-os">OS</label><select id="f-os"><option value="">(選ばない)</option><option>Windows</option><option>macOS</option><option>Linux</option></select></div>
+  <div><label for="f-engine">使った TeX</label><select id="f-engine"><option value="">(選ばない)</option><option>LuaLaTeX</option><option>upLaTeX</option><option>pLaTeX</option><option>XeLaTeX</option><option>pdfLaTeX</option></select></div>
+ </div>
+ <label for="f-steps">再現の手順 / 出たエラー (任意)</label><textarea id="f-steps" maxlength="5000" style="min-height:5rem" placeholder="1. … 2. … エラーメッセージ"></textarea>
+ <label>写真・画像の添付 (任意)</label>
+ <div class="drop" id="drop">ここに画像をドラッグ、<button type="button" class="btn sub" id="pick" style="padding:.15rem .7rem">ファイルを選ぶ</button>、またはクリップボードの画像を貼り付け (<kbd>Ctrl</kbd>+<kbd>V</kbd>)
+  <input type="file" id="file" accept="image/*" multiple hidden></div>
+ <p class="small" id="imginfo"></p>
+ <label style="font-weight:400"><input type="checkbox" id="f-resize" checked> 写真を縮小して、撮影場所などの情報 (Exif) を消す (推奨)</label>
+ <div class="thumbs" id="thumbs"></div>
+ <label for="f-contact">連絡先 (任意。返事がほしいときだけ)</label><input type="text" id="f-contact" maxlength="200" placeholder="メールアドレスなど">
+ <p class="small">写真や文章に、名前・学籍番号・メールアドレスなどの個人情報が写っていないか、送る前に確認してください。実験レポートの写真は、公開してよいものだけにしてください。</p>
+ <div class="acts">
+  <button type="button" class="btn" id="b-save">このブラウザに保存</button>
+  <button type="button" class="btn sub" id="b-export">ファイルに書き出す</button>
+  <button type="button" class="btn sub" id="b-issue">GitHub の Issue を開く</button>
+  <button type="button" class="btn sub" id="b-mail">メールで送る</button>
+  <button type="button" class="btn" id="b-send">送信</button>
+ </div>
+ <p class="small" id="msg" role="status"></p>
+</form>
+<h2>保存した意見 (このブラウザ)</h2>
+<div class="saved" id="saved"><p class="small">まだありません。</p></div>
+<p><button type="button" class="btn sub" id="b-clear">保存した意見をすべて消す</button></p>
+</main>
+<script src="assets/config.js"></script><script src="assets/site.js"></script><script src="assets/feedback.js"></script>
+</body></html>

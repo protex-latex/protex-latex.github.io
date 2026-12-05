@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF・コマンド一覧 - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>PDF・コマンド一覧</h1>
+<p>ProTeX の全コマンドの一覧です。下の PDF は、リポジトリの <code>doc/commands-ja.pdf</code> と同じものです。</p>
+<p><a class="btn" href="pdf/commands-ja.pdf" target="_blank" rel="noopener">別のタブで開く</a>
+ <a class="btn sub" href="pdf/commands-ja.pdf" download>ダウンロード</a></p>
+<iframe class="pdfbox" src="pdf/commands-ja.pdf#view=FitH" title="コマンド一覧 (PDF)"></iframe>
+<p class="small">PDF が表示されないブラウザでは、上の「別のタブで開く」か「ダウンロード」を使ってください。</p>
+<h2>実際に組版した例</h2>
+<div class="cards">
+ <div class="card"><h3>demo.pdf</h3><p>本文。値と不確かさ、<code>calcu</code>、最小 2 乗の図が入っています。</p><p><a href="pdf/demo.pdf" target="_blank" rel="noopener">開く</a> / <a href="examples/demo.tex">demo.tex (ソース)</a></p></div>
+ <div class="card"><h3>demo-half.pdf</h3><p>同じ文書の「半コメント文の PDF」。計算の確認用です。</p><p><a href="pdf/demo-half.pdf" target="_blank" rel="noopener">開く</a></p></div>
+</div>
+<iframe class="pdfbox" style="height:55vh" src="pdf/demo.pdf#view=FitH" title="demo.pdf"></iframe>
+<h2>PDF の更新のしかた</h2>
+<p>リポジトリの <code>doc/commands-ja.tex</code> を組版して、できた PDF を <code>docs/pdf/commands-ja.pdf</code> に上書きします。<code>tools/update_site.ps1</code> が、PDF の組版とコピーをまとめて行います。</p>
+</main>
+<script src="assets/config.js"></script><script src="assets/site.js"></script>
+</body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>他の TeX - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>LuaLaTeX 以外の TeX で使う</h1>
+<p>ProTeX 本体は LuaLaTeX の中で動きます。upLaTeX・pLaTeX・XeLaTeX・pdfLaTeX で組みたいときは、<strong>前処理</strong>を使います。前処理は <code>texlua</code> (TeX Live に必ず入っています) で ProTeX と同じ書き換えを先に行い、ProTeX を使わないふつうの <code>.tex</code> を作ります。</p>
+<h2>使い方</h2>
+<pre><code>.\protex_build.ps1 レポート.tex -Engine uplatex     # 前処理 → uplatex ×2 → dvipdfmx
+.\protex_build.ps1 レポート.tex -Engine xelatex     # 前処理 → xelatex ×2
+.\protex_build.ps1 レポート.tex -Engine pdflatex    # 日本語を使わない文書向け
+texlua protex_pre.lua レポート.tex --engine=uplatex # 前処理だけ (レポート-pre.tex ができる)</code></pre>
+<h2>何が置き換わるか</h2>
+<ul>
+ <li><code>\usepackage{protex}</code> (<code>mathematica</code>、<code>python</code> なども) は <code>protexcompat</code> に。</li>
+ <li><code>ltjsarticle</code> は、どの TeX でも使える <code>bxjsarticle</code> に。</li>
+ <li>図は pgfplots で描かれます (内蔵の描画は LuaLaTeX 専用)。</li>
+ <li>XeLaTeX では、日本語フォント (haranoaji) を自動で指定します。</li>
+ <li>図の PDF は、Ghostscript で <code>_protex_fig/</code> に作り直してから使います (dvipdfmx が読めない PDF や、CropBox のずれで図が巨大になる PDF があるため)。元の図は変えません。</li>
+</ul>
+<h2>デメリット (測定した事実)</h2>
+<table>
+<tr><th></th><th>LuaLaTeX (直接)</th><th>XeLaTeX (前処理)</th><th>upLaTeX (前処理)</th></tr>
+<tr><td>組版時間 (実験レポート 7 本)</td><td>5〜13 秒</td><td>8〜25 秒</td><td>9〜55 秒</td></tr>
+<tr><td>ページ数</td><td>基準</td><td>6/7 本で同じ</td><td>6/7 本で同じ</td></tr>
+<tr><td>日本語の字数</td><td>基準</td><td>1% 以内の差</td><td>1% 以内の差</td></tr>
+<tr><td>数値</td><td>基準</td><td>一致</td><td>一致</td></tr>
+</table>
+<p class="small">時間は 1 台の PC での測定で、同じ文書でも数秒ぶれます。LuaLaTeX が使える環境なら、LuaLaTeX を直接使うのがいちばん速く、手間もかかりません。</p>
+<div class="warn">LuaLaTeX では通る書き方が、他の TeX で止まることがあります (例: 数式の外の <code>\rightarrow</code>。<code>$\rightarrow$</code> にします)。</div>
+</main>
+<script src="assets/config.js"></script><script src="assets/site.js"></script>
+</body></html>

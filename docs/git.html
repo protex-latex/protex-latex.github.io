@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git・更新 - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>Git・更新</h1>
+<p>ProTeX のリポジトリは、Git で管理します。入手・更新・意見の送り方をまとめます。</p>
+<h2>入手する</h2>
+<pre><code>git clone &lt;リポジトリの URL&gt; protex
+cd protex</code></pre>
+<p>Git を使わないときは、リリースの <code>protex.zip</code> を展開します。<span id="repolink" class="small"></span></p>
+<h2>更新する</h2>
+<pre><code>git pull
+# .sty を入れ直す (texmf/tex/latex/protex/ に上書き)。VS Code 拡張の「パッケージを texmf に入れる」でも可</code></pre>
+<p>更新のあとは、<a href="troubleshoot.html">困ったとき</a> の「古い protex.sty が残っている」を確認してください。変更の内容は <code>CHANGELOG.md</code> にあります。</p>
+<h2>リポジトリの構成</h2>
+<table>
+<tr><th>場所</th><th>内容</th></tr>
+<tr><td><code>*.sty</code></td><td>パッケージ本体 (<code>protex.sty</code> は <code>src/</code> から生成)</td></tr>
+<tr><td><code>src/</code></td><td>Lua のソースと <code>build_sty.ps1</code></td></tr>
+<tr><td><code>tools/</code></td><td><code>convert_report.ps1</code> など、レポートを ProTeX の形にする道具</td></tr>
+<tr><td><code>vscode-extension/</code></td><td>VS Code 拡張 (<code>package.ps1</code> で .vsix にする)</td></tr>
+<tr><td><code>docs/</code></td><td>このサイト (GitHub Pages で、そのまま公開できます)</td></tr>
+<tr><td><code>doc/</code></td><td>コマンド一覧の PDF とソース</td></tr>
+<tr><td><code>examples/</code></td><td>小さな例</td></tr>
+</table>
+<h2>開発の流れ</h2>
+<ol>
+ <li>ブランチを作る: <code>git switch -c fix-xxxx</code></li>
+ <li><code>src/</code> のソースを直して、<code>src/build_sty.ps1</code> で <code>protex.sty</code> を作り直す</li>
+ <li>確認する: 例の文書 (<code>examples/demo.tex</code>) が、エラー 0 件で組版できること</li>
+ <li>コミットする: <code>git commit -m "何を直したか"</code> (1 つのコミットに 1 つの変更)</li>
+ <li>CHANGELOG とコマンド一覧を更新する。サイトの PDF は <code>tools/update_site.ps1</code> で更新する</li>
+ <li>タグを付けてリリースする: <code>git tag v1.9.0</code> → <code>protex.zip</code> を添付</li>
+</ol>
+<h2>意見・不具合の送り方</h2>
+<ul>
+ <li>このサイトの <a href="feedback.html">意見・要望</a> から (写真つきで送れます)</li>
+ <li>GitHub の Issue (<code>.github/ISSUE_TEMPLATE/</code> に、不具合報告・要望のひな形があります)</li>
+</ul>
+<script>
+(function(){var c=window.PROTEX_CONFIG||{};var s=document.getElementById("repolink");
+if(c.repoUrl){var a=document.createElement("a");a.href=c.repoUrl+"/releases";a.textContent="リリースのページ";a.target="_blank";a.rel="noopener";s.appendChild(a);}
+else{s.textContent="(リポジトリの URL は、assets/config.js の repoUrl に設定すると、ここにリンクが出ます)";}})();
+</script>
+</main>
+<script src="assets/config.js"></script><script src="assets/site.js"></script>
+</body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VS Code 拡張 - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>VS Code 拡張</h1>
+<p>ProTeX の文書を、VS Code から組版・確認するための拡張です。組版にかかった秒数、エラー・警告の件数が表示され、Problems パネルにも出ます。</p>
+<h2>入れ方</h2>
+<ol class="steps">
+ <li><h3>.vsix を入手する</h3><p><a href="downloads/protex-latex-1.0.0.vsix" download>protex-latex-1.0.0.vsix をダウンロード</a> (リポジトリの <code>vscode-extension/</code> を <code>package.ps1</code> でまとめたものと同じです)。</p></li>
+ <li><h3>VS Code に入れる</h3><pre><code>code --install-extension protex-latex-1.0.0.vsix</code></pre>
+  <p>または、VS Code の拡張機能の画面の「…」→「VSIX からのインストール」で選びます。</p></li>
+ <li><h3>パッケージを入れる (最初の 1 回)</h3><p>コマンドパレット (<code>Ctrl+Shift+P</code>) で「ProTeX: パッケージを texmf に入れる」を実行します。<code>.sty</code> 一式が <code>TEXMFHOME</code> に入ります。</p></li>
+ <li><h3>組版する</h3><p>.tex を開いて <code>Ctrl+Alt+P</code> (または右上の ProTeX ボタン)。</p></li>
+</ol>
+<h2>コマンドとキー</h2>
+<table>
+<tr><th>コマンド (コマンドパレット)</th><th>内容</th><th>キー</th></tr>
+<tr><td>ProTeX: 組版する</td><td>設定のエンジンで組版。秒数・エラー・警告を表示し、Problems に出す</td><td><code>Ctrl+Alt+P</code></td></tr>
+<tr><td>ProTeX: エンジンを選んで組版する</td><td>lualatex / uplatex / xelatex / pdflatex / platex から選ぶ</td><td></td></tr>
+<tr><td>ProTeX: PDF を開く</td><td>組版した PDF を開く</td><td></td></tr>
+<tr><td>ProTeX: 半コメント文の PDF を開く</td><td><code>名前-half.pdf</code> を開く</td><td><code>Ctrl+Alt+H</code></td></tr>
+<tr><td>ProTeX: パッケージを texmf に入れる</td><td>.sty 一式を導入</td><td></td></tr>
+<tr><td>ProTeX: 文書のフォルダの古い protex.sty を調べる</td><td>新しい .sty を隠している古い .sty を見つけて、名前を変える</td><td></td></tr>
+<tr><td>ProTeX: 数値の定義を Excel に書き出す</td><td><code>to_xlsx.ps1</code> を実行 (Windows + Excel)</td><td></td></tr>
+</table>
+<h2>スニペット</h2>
+<table>
+<tr><th>入力</th><th>展開</th></tr>
+<tr><td><code>ptpre</code></td><td>前文 (ProTeX を使う文書のひな形)</td></tr>
+<tr><td><code>pthalf</code></td><td>半コメント文</td></tr>
+<tr><td><code>ptdef</code> / <code>ptval</code></td><td>定義 (<code>\equiv</code>) / 値 ± 不確かさ</td></tr>
+<tr><td><code>pttl</code> / <code>pttlv</code> / <code>ptpt</code> / <code>ptps</code></td><td>本文への値の出し方</td></tr>
+<tr><td><code>ptdata</code> / <code>ptcalcu</code> / <code>ptfit</code> / <code>ptgp</code></td><td>Excel / calcu / 最小 2 乗 / 作図</td></tr>
+</table>
+<h2>設定</h2>
+<table>
+<tr><th>設定名</th><th>既定</th><th>内容</th></tr>
+<tr><td><code>protex.engine</code></td><td><code>lualatex</code></td><td>組版に使う TeX</td></tr>
+<tr><td><code>protex.passes</code></td><td>2</td><td>組版の回数 (目次・参照のため)</td></tr>
+<tr><td><code>protex.openPdfAfterBuild</code></td><td>false</td><td>組版のあと PDF を開く</td></tr>
+<tr><td><code>protex.scriptsPath</code></td><td>空</td><td>スクリプトのフォルダ (空なら拡張の同梱のもの)</td></tr>
+</table>
+<div class="note">LaTeX Workshop は <code>Ctrl+Alt+B</code> で組版します。この拡張は <code>Ctrl+Alt+P</code> で、重ならないようにしています。キーを変えたいときは、キーボード ショートカットで <code>protex.build</code> を探してください。</div>
+<div class="warn">LuaLaTeX 以外での組版 (前処理) と Excel への書き出しは、今のところ Windows だけです。</div>
+<h2>作り直し</h2>
+<pre><code>cd vscode-extension
+.\package.ps1     # protex-latex-&lt;version&gt;.vsix ができる (npm・ネットワーク不要)</code></pre>
+</main>
+<script src="assets/config.js"></script><script src="assets/site.js"></script>
+</body></html>

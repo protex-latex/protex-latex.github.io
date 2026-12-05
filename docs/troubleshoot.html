@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>困ったとき - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>困ったとき</h1>
+<table>
+<tr><th>症状</th><th>原因と対処</th></tr>
+<tr><td><code>[ProTeX: …未定義の変数: x]</code> と出る</td><td>名前の綴りが違うか、半コメント文で定義していない。添え字・<code>\ma{}</code>・大文字小文字を確かめる。リスト <code>E_{\ma{hp}}</code> と <code>E_{\ma{hP}}</code> のように、大文字小文字だけの違いは同じ名前になるので避ける</td></tr>
+<tr><td><code>Environment data undefined</code> など、新しい機能が使えない</td><td>文書のフォルダに古い <code>protex.sty</code> がある。消して、<code>texmf</code> のものを使う (VS Code 拡張: 「古い protex.sty を調べる」)</td></tr>
+<tr><td>不確かさの桁が少ない</td><td><code>\tl</code> の既定は 1 桁。<code>\tl[sig=2]{…}</code></td></tr>
+<tr><td>値が <code>2.000</code> のように出てしまう (整数にしたい)</td><td><code>\tlv[dp=0]{…}</code></td></tr>
+<tr><td>表のセルで値が出ない</td><td><code>S</code> 列では <code>{\tlv{…}}</code> のように <code>{ }</code> で包む</td></tr>
+<tr><td><code>\notag</code> の行に番号が付く、空の行にも番号が付く</td><td><code>\renewcommand{\notag\\}{…}</code> のような再定義が原因。消す (<code>\notag</code> は標準で、その行だけ番号なし)</td></tr>
+<tr><td>保存しても組版できない (VS Code)</td><td>日本語のファイル名が原因のことがある。<code>lualatex ファイル.tex</code> を直接実行するか、ASCII のファイル名にコピーする</td></tr>
+<tr><td>upLaTeX / XeLaTeX で PDF ができない (<code>pdf_link_obj</code>)</td><td>図の PDF を dvipdfmx が読めない。<code>protex_build.ps1</code> を使う (Ghostscript が必要)</td></tr>
+<tr><td>XeLaTeX で日本語が出ない</td><td>日本語フォントの指定がない。<code>protex_build.ps1</code> / <code>protex_pre.lua</code> は自動で指定します</td></tr>
+<tr><td>他の TeX だけ <code>Missing $ inserted</code></td><td>数式の外に <code>\rightarrow</code> などを書いている。LuaLaTeX では通ることがある。<code>$\rightarrow$</code> にする</td></tr>
+<tr><td>測定値として登録できません (警告)</td><td>本文の式 (<code>\lambda = -\gamma \pm …</code> など) を測定値と読んだ。組版には影響しません</td></tr>
+<tr><td>Excel を開いたままで読めない</td><td>写しを作って読みます。<code>-shell-escape</code> が要ります (文書のフォルダの <code>.latexmkrc</code> に書く)</td></tr>
+<tr><td>時間がかかる</td><td>LuaLaTeX の起動と日本語フォントの読み込みで約 2 秒かかります (何も書かない文書でも)。<code>.fmt</code> では減らせませんでした。使っていないパッケージを外すのが、いちばん手軽です</td></tr>
+</table>
+<p>ここに無いときは、<a href="feedback.html">意見・要望</a> から、ログや画面の写真を添えて連絡してください。</p>
+</main>
+<script src="assets/config.js"></script><script src="assets/site.js"></script>
+</body></html>

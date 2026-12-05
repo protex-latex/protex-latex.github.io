@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使い方 - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>使い方</h1>
+<p>全部のコマンドは <a href="reference.html">PDF・コマンド一覧</a> にあります。ここでは、よく使う機能を順に説明します。</p>
+<h2>1. 全体の流れ</h2>
+<ol>
+ <li>プリアンブルに <code>\usepackage{mathematica}</code> (または <code>protexmath</code>) を書く。</li>
+ <li><code>\begin{document}</code> の直後に <code>halfcomment</code> を置き、測定値と計算を TeX の数式で書く (PDF には出ません)。</li>
+ <li>本文には名前だけを書く (<code>\tl{L_{2}}</code> など)。組版すると、名前が値に置き換わります。</li>
+</ol>
+<h2>2. 書き方の決まり</h2>
+<ul>
+ <li>式はすべて TeX の書き方です。割り算は <code>\frac{a}{b}</code> か <code>\dfrac{a}{b}</code> (<code>a/b</code> と <code>\div</code> はエラー)。</li>
+ <li>名前は「1 文字 + 添え字」(<code>T_{1}</code>)。物理量でない添え字は立体にします (<code>T_{\ma{ad}}</code>。<code>\newcommand{\ma}{\mathrm}</code> を前文に書く)。</li>
+ <li>定義は <code>名前 \equiv 式</code>。測定値は <code>名前 = 値 \pm 不確かさ</code>。</li>
+ <li>リストは <code>名前 = \{...\}</code>。i 番目は、添え字の後ろにコンマで番号を付けます: リスト <code>T_{1}</code> の 2 番目は <code>T_{1,2}</code>、リスト <code>T_{\ma{ad}}</code> の i 番目は <code>T_{\ma{ad},i}</code>。</li>
+</ul>
+<pre><code>\begin{halfcomment}
+\begin{pyprog}
+a_{1} = 2.000 \pm 0.040
+b_{1} = 3.50 \pm 0.07
+f_{1} \equiv \frac{a_{1} b_{1}}{2}           % 不確かさも伝わる
+\end{pyprog}
+\end{halfcomment}</code></pre>
+<h2>3. 本文に値を出す</h2>
+<table>
+<tr><th>書き方</th><th>出力</th></tr>
+<tr><td><code>\tl{f_{1}}</code></td><td>値 ± 不確かさ</td></tr>
+<tr><td><code>\tl[sig=2]{f_{1}}</code></td><td>不確かさを 2 桁で</td></tr>
+<tr><td><code>\tlv{f_{1}}</code> / <code>\tlv[dp=2]{f_{1}}</code></td><td>値だけ (小数 2 桁)</td></tr>
+<tr><td><code>\tl[unit=\mathrm{m}]{f_{1}}</code></td><td>単位つき</td></tr>
+<tr><td><code>\tl[sci=1]{f_{1}}</code></td><td><code>(m ± e)×10^n</code> の形</td></tr>
+<tr><td><code>\pt{f_{1}}</code> / <code>\ps{f_{1}}</code></td><td>式の中でその場に値 / 符号つきの値</td></tr>
+</table>
+<h2>4. 数式環境で自動計算 (<code>calcu</code>)</h2>
+<p><code>align</code> の上位互換です。<code>{a}{b} =</code> と書くと、定義した文字の積を計算して値を入れます。</p>
+<pre><code>\begin{calcu}
+  {a_{1}}{b_{1}} &amp;= \\
+  \frac{a_{1}}{c_{1}} &amp;=
+\end{calcu}</code></pre>
+<h2>5. 不確かさのルール</h2>
+<ul>
+ <li>同じ値が並んだ (または 1 個だけの) ときは、不確かさ = 最小の目盛り ÷ (2√3)。最小の目盛りは、書かれた小数の最後の桁 (<code>20.00</code> なら 0.01)。</li>
+ <li>値がばらつくときは、平均の標準偏差 (標準誤差)。</li>
+ <li><code>\mathrm{linfit}(x, y)</code> で最小 2 乗 (傾きと切片、相関も追跡)。<code>\mathrm{linfitw}</code> は、x と y に不確かさがあるとき。</li>
+</ul>
+<h2>6. Excel から読む</h2>
+<pre><code>\begin{data}
+\import{測定データ.xlsx}
+\data{T_{1} \equiv B2:B20}        % 範囲の値をリストにして T_1 と名付ける
+\end{data}</code></pre>
+<p>半コメント文の数値だけの定義は、<code>to_xlsx.ps1</code> で Excel に書き出して、<code>\data{}</code> に置き換えられます (Windows + Excel)。</p>
+<h2>7. 作図</h2>
+<pre><code>\tlplotdata[fit=1,xlabel={$x$},ylabel={$y$}]{x_{1}, y_{1}}        % 点と最小 2 乗直線
+
+\begin{gnuplot}[width=12, height=8, data=xs ys]            % Gnuplot の書き方 (ProTeX 自身が描く)
+set xlabel 'x'
+plot $data using 1:2 with points pt 7
+\end{gnuplot}</code></pre>
+<p>図は ProTeX が PDF の命令で描きます (外部の Gnuplot も図のファイルも <code>-shell-escape</code> も不要)。四辺を枠で囲み、主目盛り・副目盛りが付きます。</p>
+<h2>8. 半コメント文の PDF</h2>
+<p>組版すると <code>名前-half.tex</code> もできます。これを組版すると、式・数値を代入した形・値が、手書きの形 (<code>|x|</code>、<code>σ_x</code>、<code>x̄</code> など) で並んだ PDF になり、計算の確認に使えます。例: <a href="pdf/demo-half.pdf">demo-half.pdf</a>。</p>
+<h2>9. 既存のレポートを ProTeX の形にする</h2>
+<p><code>tools/convert_report.ps1</code> が、手で打った数値を半コメント文の定義に移します。式で出せる値は計算させ、本文の値と一致したものだけを「計算値」にします (一致しないものは入力値のまま。組版結果は変わりません)。詳しくは <a href="reference.html">コマンド一覧</a> の該当の節を見てください。</p>
+</main>
+<script src="assets/config.js"></script><script src="assets/site.js"></script>
+</body></html>

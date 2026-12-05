@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>導入の手順 - ProTeX</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main>
+<h1>導入の手順</h1>
+<p>最初の 1 回だけ行います。Windows を例にしていますが、Mac / Linux でも同じ流れです (TeX の場所だけ変わります)。</p>
+<ol class="steps">
+ <li><h3>TeX を入れる (LuaLaTeX が使えること)</h3>
+  <p><strong>TeX Live</strong> (推奨) か MiKTeX を入れます。次のコマンドが動けば OK です。</p>
+  <pre><code>lualatex --version</code></pre>
+  <div class="note">日本語を使うなら <code>ltjsarticle</code> (LuaTeX-ja) が入っている必要があります (TeX Live なら標準で入っています)。</div></li>
+ <li><h3>ProTeX を入手する</h3>
+  <p>次のどちらかです。</p>
+  <ul><li>リリースの <code>protex.zip</code> をダウンロードして展開する (<a href="git.html">Git・更新</a> のページにリンクがあります)</li>
+  <li>Git が使えるなら <code>git clone</code> する</li></ul></li>
+ <li><h3>.sty を TeX に教える</h3>
+  <p>展開したフォルダの <code>*.sty</code> (<code>protex.sty</code>、<code>protexmath.sty</code>、<code>protexcompat.sty</code> など) を、<code>texmf/tex/latex/protex/</code> に置きます。場所は次で分かります。</p>
+  <pre><code>kpsewhich -var-value=TEXMFHOME</code></pre>
+  <p>例: <code>C:\Users\あなた\texmf</code> の下に <code>tex\latex\protex\</code> を作ってコピーします。MiKTeX の場合は、そのあと <code>initexmf --update-fndb</code> を実行します。</p>
+  <div class="ok"><a href="vscode.html">VS Code 拡張</a>を入れていれば、コマンド「ProTeX: パッケージを texmf に入れる」で、この手順が 1 回で済みます。</div>
+  <div class="warn"><strong>注意:</strong> 文書のフォルダに古い <code>protex.sty</code> が残っていると、そちらが先に読まれ、新しい機能 (<code>data</code> 環境など) が <code>Environment data undefined</code> で動きません。見つけたら消してください。</div></li>
+ <li><h3>最初の文書を組版する</h3>
+  <p><a href="index.html">はじめに</a> の例を <code>test.tex</code> として保存し、組版します。</p>
+  <pre><code>lualatex test.tex</code></pre>
+  <p>PDF に <code>L = 20.000 ± 0.003 mm</code> と出れば成功です。同じフォルダに <code>test-half.tex</code> もできます (半コメント文の確認用。<code>lualatex test-half.tex</code> で PDF になります)。</p></li>
+ <li><h3>(任意) VS Code で使う</h3>
+  <p>保存のたびに組版したい場合は、LaTeX Workshop 拡張に lualatex のレシピを入れるか、<a href="vscode.html">ProTeX の VS Code 拡張</a>を使います。</p></li>
+ <li><h3>(任意) Excel・他の TeX を使う場合に必要なもの</h3>
+  <table><tr><th>やりたいこと</th><th>必要なもの</th></tr>
+  <tr><td>Excel の値を読む (<code>data</code> 環境)</td><td>特になし (LuaLaTeX が xlsx を直接読みます)。Excel を開いたままのときは <code>-shell-escape</code> が要ることがあります</td></tr>
+  <tr><td>upLaTeX・XeLaTeX・pdfLaTeX で組む</td><td><code>texlua</code> (TeX Live に入っています)、PowerShell、図の PDF があるなら Ghostscript</td></tr>
+  <tr><td>半コメント文の数値を Excel に書き出す (<code>to_xlsx.ps1</code>)</td><td>Windows と Excel</td></tr></table></li>
+</ol>
+<h2>うまくいったかの確認リスト</h2>
+<ul>
+ <li>□ <code>lualatex --version</code> が動く</li>
+ <li>□ <code>kpsewhich protex.sty</code> が、先ほど入れた場所を指す (見つからないなら、手順 3 をやり直す)</li>
+ <li>□ 最初の文書が、エラー 0 で組版できる</li>
+ <li>□ 文書のフォルダに古い <code>protex.sty</code> がない</li>
+</ul>
+<p>つまずいたら <a href="troubleshoot.html">困ったとき</a> を見てください。それでも解決しなければ、<a href="feedback.html">意見・要望</a> から連絡できます (ログの写真も添付できます)。</p>
+</main>
+<script src="assets/config.js"></script><script src="assets/site.js"></script>
+</body></html>
