@@ -34,6 +34,18 @@ texlua protex_pre.lua レポート.tex --engine=uplatex # 前処理だけ (レ�
 <tr><td>pLaTeX</td><td>未確認</td><td>未確認</td></tr>
 <tr><td>Overleaf / CloudLaTeX</td><td>未確認 (Overleaf は <code>-shell-escape</code> を使えないので、方法 1 は動かない見込み。LuaLaTeX を選べば、直接動く見込みはあるが未確認)</td><td>前処理した <code>-pre.tex</code> を持っていく形なら、動く見込み。未確認</td></tr>
 </table>
+<h2>Overleaf で試すには (未確認)</h2>
+<p>Overleaf では、まだ動作を確認していません。試すときは、次の手順です。うまくいったか、いかなかったかを、<a href="feedback.html">意見・要望</a>から教えてもらえると助かります。</p>
+<ol>
+ <li><a href="downloads/overleaf-test.zip" download>overleaf-test.zip</a> (<code>demo.tex</code> と <code>.sty</code> が入っています) をダウンロードします。</li>
+ <li>Overleaf で「New Project」→「Upload Project」で、その zip をアップロードします。</li>
+ <li>左上の「Menu」で、Compiler を <strong>LuaLaTeX</strong> にします。</li>
+ <li>「Recompile」を押します。PDF に <code>L = 20.000 ± 0.003 mm</code> などが出れば、成功です。</li>
+</ol>
+<ul>
+ <li>Overleaf では <code>-shell-escape</code> が使えません。LuaLaTeX で直接組版する方法は、<code>-shell-escape</code> が要らない機能 (計算・内蔵の作図・Excel の読み込み) だけで動く見込みです。</li>
+ <li>LuaLaTeX を選べないとき (platex など) は、手元で前処理をして、できた <code>レポート-pre.tex</code> と <code>protexcompat.sty</code> をアップロードします (上の方法 2)。</li>
+</ul>
 <h2>デメリット (測定した事実)</h2>
 <table>
 <tr><th></th><th>LuaLaTeX (直接)</th><th>XeLaTeX</th><th>upLaTeX</th></tr>

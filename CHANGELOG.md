@@ -62,3 +62,6 @@
 
 ## 1.11.0
 - Non-LuaTeX engines can now typeset ProTeX documents directly: protex.sty loads protexbridge.sty when not running under LuaTeX; with -shell-escape it runs `texlua protex_pre.lua --body` on the main file and inputs the rewritten body. protex_pre.lua got a `--body` flag (and accepts value-less flags). VS Code extension 1.1.0: `protex.nonLuaMode` (bridge/script).
+
+## 1.11.1
+- Added mathematica.sty to the repository (\usepackage{mathematica} is used by the examples and the site but the file was missing from the public tree); the VS Code extension bundles it. Added docs/downloads/overleaf-test.zip (demo + .sty) for trying ProTeX on Overleaf.

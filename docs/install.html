@@ -14,7 +14,7 @@
   <ul><li>リリースの <code>protex.zip</code> をダウンロードして展開する (<a href="git.html">Git・更新</a> のページにリンクがあります)</li>
   <li>Git が使えるなら <code>git clone</code> する</li></ul></li>
  <li><h3>.sty を TeX に教える</h3>
-  <p>展開したフォルダの <code>*.sty</code> (<code>protex.sty</code>、<code>protexmath.sty</code>、<code>protexcompat.sty</code> など) を、<code>texmf/tex/latex/protex/</code> に置きます。場所は次で分かります。</p>
+  <p>展開したフォルダの <code>*.sty</code> (<code>protex.sty</code>、<code>mathematica.sty</code>、<code>protexmath.sty</code>、<code>protexcompat.sty</code>、<code>protexbridge.sty</code> など。<code>\usepackage{mathematica}</code> と書くには <code>mathematica.sty</code> が要ります) を、<code>texmf/tex/latex/protex/</code> に置きます。場所は次で分かります。</p>
   <pre><code>kpsewhich -var-value=TEXMFHOME</code></pre>
   <p>例: <code>C:\Users\あなた\texmf</code> の下に <code>tex\latex\protex\</code> を作ってコピーします。MiKTeX の場合は、そのあと <code>initexmf --update-fndb</code> を実行します。</p>
   <div class="ok"><a href="vscode.html">VS Code 拡張</a>を入れていれば、コマンド「ProTeX: パッケージを texmf に入れる」で、この手順が 1 回で済みます。</div>
