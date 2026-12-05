@@ -1,3 +1,5 @@
+[English](README.md) | **日本語** | [解説サイト](https://protex-latex.github.io/)
+
 # ProTeX（日本語）
 
 TeX の文書の中で計算をして、結果を本文に自動で入れる LuaLaTeX 用パッケージです（他の TeX でも、前処理を使えば使えます）。

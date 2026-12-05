@@ -1,3 +1,5 @@
+**English** | [日本語](README.ja.md) | [Website / 解説サイト](https://protex-latex.github.io/)
+
 # ProTeX
 
 **Compute inside your TeX document and typeset the results automatically.**
