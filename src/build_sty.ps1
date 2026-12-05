@@ -30,6 +30,13 @@ $head = @"
 \ifdefined\directlua\else\RequirePackage{protexbridge}\endinput\fi
 \RequirePackage{amsmath,amssymb,graphicx,xcolor}
 \RequirePackage{animate}    % アニメーション (animate, animbegin ... animend)
+% 標準の短縮形 (利用者が同じ名前を定義していれば、それが優先される: \providecommand は \AtBeginDocument で行う)
+\AtBeginDocument{%
+  \providecommand{\ma}{\mathrm}\providecommand{\m}{\;\mathrm}\providecommand{\f}{\frac}\providecommand{\df}{\dfrac}\providecommand{\dis}{\displaystyle}%
+  \providecommand{\te}[1]{\text{#1}}\providecommand{\teb}[1]{\textbf{#1}}\providecommand{\p}{\partial}\providecommand{\anA}{\mathring{A}}%
+  \providecommand{\limit}[2]{\lim_{#1 \to #2}}\providecommand{\kakko}[1]{\left(#1\right)}\providecommand{\kakukakko}[1]{\left[#1\right]}%
+  \providecommand{\nami}[1]{\left\{#1\right\}}\providecommand{\daikakko}[3]{\left[#1\right]_{#2}^{#3}}\providecommand{\inte}[2]{\int_{#1}^{#2}}%
+  \providecommand{\hyoukabo}[2]{\left.{#1}\right|_{#2}}}
 % 通常は、入力の行を TeX が読む前に ProTeX が書き換えるので、下の定義は使われない (複数行にまたがる指定などの保険)
 \providecommand{\tl}[2][]{\textbf{[ProTeX: \textbackslash tl は1行で書いてください]}}
 \providecommand{\tlv}[2][]{\tl{}}\providecommand{\tlu}[2][]{\tl{}}\providecommand{\tlr}[2][]{\tl{}}

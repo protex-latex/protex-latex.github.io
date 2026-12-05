@@ -1532,6 +1532,15 @@ function P.capture_macro(line)
   end
 end
 
+-- 標準で使える短縮形 (\newcommand を書かなくてよい)。利用者が同じ名前を定義したら、そちらが優先される
+P.DEFAULT_MACROS = {
+  [[\newcommand{\ma}{\mathrm}]], [[\newcommand{\m}{\;\mathrm}]], [[\newcommand{\f}{\frac}]], [[\newcommand{\df}{\dfrac}]], [[\newcommand{\dis}{\displaystyle}]],
+  [[\newcommand{\te}[1]{\text{#1}}]], [[\newcommand{\teb}[1]{\textbf{#1}}]], [[\newcommand{\p}{\partial}]], [[\newcommand{\anA}{\mathring{A}}]],
+  [[\newcommand{\limit}[2]{\lim_{#1 \to #2}}]], [[\newcommand{\kakko}[1]{\left(#1\right)}]], [[\newcommand{\kakukakko}[1]{\left[#1\right]}]],
+  [[\newcommand{\nami}[1]{\left\{#1\right\}}]], [[\newcommand{\daikakko}[3]{\left[#1\right]_{#2}^{#3}}]], [[\newcommand{\inte}[2]{\int_{#1}^{#2}}]],
+  [[\newcommand{\hyoukabo}[2]{\left.{#1}\right|_{#2}}]],
+}
+for _, l in ipairs(P.DEFAULT_MACROS) do pcall(P.capture_macro, l) end
 function P.expand_user_macros(src)
   if next(P.macros) == nil or not src:find("\\", 1, true) then return src end
   for _ = 1, 20 do

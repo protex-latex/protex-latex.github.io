@@ -71,3 +71,6 @@
 
 ## 1.13.0
 - Division can now be written `a/b`, `\div`, `\frac{a}{b}` or `\dfrac{a}{b}` everywhere (TeX-style expressions, Python, Fortran, C, C++); `/=` works in C. Integer `/` truncates in C and Fortran. Previously `/` and `\div` were rejected (1.2.0). The twelve lab reports were rebuilt and are unchanged.
+
+## 1.14.0
+- Built-in short macros, available without \newcommand (your own definition of the same name wins; the TeX side uses \providecommand at \AtBeginDocument, the expression side registers them as defaults): \ma \m \f \df \dis \te \teb \p \anA \limit \kakko \kakukakko \nami \daikakko \inte \hyoukabo. Also in protexcompat.sty (preprocessed output and the non-LuaTeX bridge).

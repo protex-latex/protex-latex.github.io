@@ -11,3 +11,6 @@
 
 ## 1.2.1
 - 同梱の .sty を更新 (割り算を / や \div でも書ける)。
+
+## 1.3.0
+- 同梱の .sty を更新 (標準の短縮形 \ma \m \f \df など。\newcommand を書かなくてよい)。ptpre から \newcommand{\ma}{\mathrm} を外した。

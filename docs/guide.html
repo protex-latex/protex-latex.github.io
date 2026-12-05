@@ -11,9 +11,10 @@
  <li>本文には名前だけを書く (<code>\tl{L_{2}}</code> など)。組版すると、名前が値に置き換わります。</li>
 </ol>
 <h2>2. 書き方の決まり</h2>
+<div class="note"><strong>標準の短縮形</strong>: <code>\ma</code> (<code>\mathrm</code>)、<code>\m</code> (単位の前に少し空けて立体)、<code>\f</code> / <code>\df</code> (<code>\frac</code> / <code>\dfrac</code>)、<code>\dis</code>、<code>\te</code> / <code>\teb</code>、<code>\p</code> (<code>\partial</code>)、<code>\kakko</code> / <code>\kakukakko</code> / <code>\nami</code> (大きさが合う括弧)、<code>\limit</code>、<code>\inte</code>、<code>\daikakko</code>、<code>\hyoukabo</code>、<code>\anA</code> は、<code>\newcommand</code> を書かなくても使えます。自分で同じ名前を定義すれば、そちらが優先されます。</div>
 <ul>
  <li>式はすべて TeX の書き方です。割り算は <code>a/b</code>、<code>\div</code>、<code>\frac{a}{b}</code>、<code>\dfrac{a}{b}</code> のどれでも書けます (同じ意味)。</li>
- <li>名前は「1 文字 + 添え字」(<code>T_{1}</code>)。物理量でない添え字は立体にします (<code>T_{\ma{ad}}</code>。<code>\newcommand{\ma}{\mathrm}</code> を前文に書く)。</li>
+ <li>名前は「1 文字 + 添え字」(<code>T_{1}</code>)。物理量でない添え字は立体にします (<code>T_{\ma{ad}}</code>。<code>\ma</code> は標準で使えます)。</li>
  <li>定義は <code>名前 \equiv 式</code>。測定値は <code>名前 = 値 \pm 不確かさ</code>。</li>
  <li>リストは <code>名前 = \{...\}</code>。i 番目は、添え字の後ろにコンマで番号を付けます: リスト <code>T_{1}</code> の 2 番目は <code>T_{1,2}</code>、リスト <code>T_{\ma{ad}}</code> の i 番目は <code>T_{\ma{ad},i}</code>。</li>
 </ul>

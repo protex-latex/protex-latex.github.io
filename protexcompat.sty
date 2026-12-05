@@ -9,4 +9,11 @@
 \providecommand{\pt}[2][]{\tl{}}\providecommand{\ps}[2][]{\tl{}}
 \newenvironment{tlout}{\begin{quote}\small}{\end{quote}}
 \newenvironment{tlcode}{\begin{quote}\small}{\end{quote}}
+% 標準の短縮形 (利用者が同じ名前を定義していれば、それが優先される: \providecommand は \AtBeginDocument で行う)
+\AtBeginDocument{%
+  \providecommand{\ma}{\mathrm}\providecommand{\m}{\;\mathrm}\providecommand{\f}{\frac}\providecommand{\df}{\dfrac}\providecommand{\dis}{\displaystyle}%
+  \providecommand{\te}[1]{\text{#1}}\providecommand{\teb}[1]{\textbf{#1}}\providecommand{\p}{\partial}\providecommand{\anA}{\mathring{A}}%
+  \providecommand{\limit}[2]{\lim_{#1 \to #2}}\providecommand{\kakko}[1]{\left(#1\right)}\providecommand{\kakukakko}[1]{\left[#1\right]}%
+  \providecommand{\nami}[1]{\left\{#1\right\}}\providecommand{\daikakko}[3]{\left[#1\right]_{#2}^{#3}}\providecommand{\inte}[2]{\int_{#1}^{#2}}%
+  \providecommand{\hyoukabo}[2]{\left.{#1}\right|_{#2}}}
 \endinput

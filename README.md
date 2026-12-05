@@ -99,3 +99,6 @@ MIT. See `LICENSE`.
 
 ## C++ (Cplpl environment, 1.12)
 - `\begin{Cplpl} ... \end{Cplpl}` runs a C++ subset (iostream, references, class/struct with member functions and constructors, vector, string, new/delete, range-for, auto). It is translated to the C subset and run by the same interpreter; the translator is loaded only when this environment is used. Not supported: templates, inheritance, operator overloading, destructors, STL containers other than vector/string.
+
+## Built-in short macros (1.14)
+- `\ma` (\mathrm), `\m` (thin space + \mathrm, for units), `\f` / `\df` (\frac / \dfrac), `\dis`, `\te` / `\teb` (\text / \textbf), `\p` (\partial), `\anA`, `\kakko` / `\kakukakko` / `\nami` (auto-sized brackets), `\limit`, `\inte`, `\daikakko`, `\hyoukabo` are available without `\newcommand`. Your own definition of the same name wins.

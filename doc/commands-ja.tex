@@ -275,6 +275,24 @@
 \bottomrule
 \end{longtable}
 
+\subsection{標準の短縮形（\texttt{\textbackslash newcommand} を書かなくてよい）}
+次の短縮形は，ProTeX を読み込むだけで使えます（式の中でも，本文の TeX でも）。同じ名前を自分で \verb~\newcommand~ で定義していれば，そちらが優先されます。
+\begin{longtable}{L{40mm}L{110mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\ma{ad}~ & \verb~\mathrm{ad}~（立体。物理量でない添え字・単位に） \\
+\verb~\m{m/s}~ & 少し空けて立体（数値のあとの単位。\verb~5\m{m/s}~） \\
+\verb~\f{a}{b}~，\verb~\df{a}{b}~ & \verb~\frac{a}{b}~，\verb~\dfrac{a}{b}~ \\
+\verb~\dis~ & \verb~\displaystyle~ \\
+\verb~\te{文字}~，\verb~\teb{文字}~ & \verb~\text{文字}~，\verb~\textbf{文字}~ \\
+\verb~\p~，\verb~\anA~ & $\partial$，$\mathring{A}$ \\
+\verb~\kakko{x}~，\verb~\kakukakko{x}~，\verb~\nami{x}~ & 大きさが合う \verb~\left( \right)~，\verb~\left[ \right]~，\verb~\left\{ \right\}~ \\
+\verb~\limit{x}{0}~ & $\lim_{x \to 0}$ \\
+\verb~\inte{a}{b}~ & $\int_{a}^{b}$ \\
+\verb~\daikakko{f}{a}{b}~ & $\left[f\right]_{a}^{b}$ \\
+\verb~\hyoukabo{f}{x=a}~ & $\left.f\right|_{x=a}$ \\
+\bottomrule
+\end{longtable}
+\verb~\cites~（参考文献の番号）は，natbib が要るので，標準には入れていません。
 \subsection{不確かさのない値の不確かさ}
 \verb~\mathrm{mean}(リスト)~ は，値が違うときは標準誤差（標準偏差 $/\sqrt{n}$）。
 \textbf{何回測っても（または 1 回で）全部同じ値のとき}は，ばらつきから不確かさが出ないので，

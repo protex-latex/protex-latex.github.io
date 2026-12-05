@@ -57,3 +57,6 @@ TeX の文書の中で計算をして、結果を本文に自動で入れる Lua
 
 ## C++ (Cplpl 環境, 1.12)
 - `\begin{Cplpl} ... \end{Cplpl}` で C++ のサブセット (iostream、参照、メンバ関数・コンストラクタつきの class/struct、vector、string、new/delete、範囲 for、auto) が動きます。C に直してから、同じインタプリタで実行します。変換器は、この環境を使ったときだけ読み込みます。非対応: テンプレート、継承、演算子のオーバーロード、デストラクタ、vector・string 以外の STL。
+
+## 標準の短縮形 (1.14)
+- `\ma` (\mathrm)、`\m` (少し空けて立体。単位用)、`\f` / `\df` (\frac / \dfrac)、`\dis`、`\te` / `\teb` (\text / \textbf)、`\p` (\partial)、`\anA`、`\kakko` / `\kakukakko` / `\nami` (大きさが合う括弧)、`\limit`、`\inte`、`\daikakko`、`\hyoukabo` は、`\newcommand` を書かなくても使えます。同じ名前を自分で定義すれば、そちらが優先されます。
