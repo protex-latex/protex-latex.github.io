@@ -37,7 +37,7 @@ TeX の文書の中で計算をして、結果を本文に自動で入れる Lua
 `rename_names.lua` / `ma_subscripts.lua` / `frac_convert.lua`（既存の文書の変換）、`src/`（Lua のソース）、`examples/`、`doc/commands-ja.pdf`（コマンド一覧）、`CHANGELOG.md`。
 
 ## 数式の書き方（TeX に統一）
-割り算は `\frac{a}{b}` か `\dfrac{a}{b}` だけです（`a/b` や `\div` はエラー）。プリアンブルの `\newcommand` / `\def` で作った短縮形は、式の中でも使えます。`30^\circ` は 30 度です。
+割り算は `a/b`、`\div`、`\frac{a}{b}`、`\dfrac{a}{b}` のどれでも書けます（同じ意味。C と Fortran の整数どうしは切り捨て）。プリアンブルの `\newcommand` / `\def` で作った短縮形は、式の中でも使えます。`30^\circ` は 30 度です。
 
 ## C 言語
 `\begin{c} ... \end{c}` で C のプログラムをそのまま書くと、ソースと実行結果が出ます（`\usepackage{protexc}`）。Lua で作ったインタプリタが実行します。

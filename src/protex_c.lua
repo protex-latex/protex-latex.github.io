@@ -756,7 +756,7 @@ local function binop(op, A, B)
   return mk(f, t)
 end
 
-local ASSIGN_OPS = { ["+="] = "+", ["-="] = "-", ["*="] = "*", ["%="] = "%", ["&="] = "&", ["|="] = "|", ["^="] = "^", ["<<="] = "<<", [">>="] = ">>" }
+local ASSIGN_OPS = { ["+="] = "+", ["-="] = "-", ["*="] = "*", ["/="] = "/", ["%="] = "%", ["&="] = "&", ["|="] = "|", ["^="] = "^", ["<<="] = "<<", [">>="] = ">>" }
 
 local PREC = { ["||"] = 1, ["&&"] = 2, ["|"] = 3, ["^"] = 4, ["&"] = 5, ["=="] = 6, ["!="] = 6, ["<"] = 7, [">"] = 7, ["<="] = 7, [">="] = 7,
   ["<<"] = 8, [">>"] = 8, ["+"] = 9, ["-"] = 9, ["*"] = 10, ["/"] = 10, ["%"] = 10 }
@@ -765,7 +765,6 @@ local function parse_binary(minp)
   local left = parse_unary()
   while true do
     local tk = TK[TP]
-    if tk.t == "op" and tk.v == "/" then perr("割り算は / ではなく \\frac{分子}{分母} か \\dfrac{分子}{分母} で書いてください") end
     local p = tk.t == "op" and PREC[tk.v] or nil
     if not p or p < minp then break end
     TP = TP + 1
@@ -790,7 +789,6 @@ end
 parse_assign = function()
   local left = parse_ternary()
   local tk = TK[TP]
-  if tk.t == "op" and tk.v == "/=" then perr("割り算は /= ではなく x = \\frac{x}{y} のように書いてください") end
   if tk.t == "op" and (tk.v == "=" or ASSIGN_OPS[tk.v]) then
     TP = TP + 1
     if not left.lv then perr("代入の左辺が変数ではありません") end

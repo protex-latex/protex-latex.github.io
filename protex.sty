@@ -1689,7 +1689,7 @@
 %|          i = close + 1
 %|        elseif SKIPCMD[name] then
 %|          i = j
-%|        elseif name == "div" then error("TeX の式では \\div は使えません。\\frac{分子}{分母} か \\dfrac{分子}{分母} で書いてください")
+%|        elseif name == "div" then add("sym", "/", i, j - 1); i = j                   -- \div も割り算 (/ と同じ)
 %|        elseif SYMCMD[name] then
 %|          add("sym", SYMCMD[name], i, j - 1); i = j
 %|        elseif KEYWORD[name] then
@@ -1710,8 +1710,7 @@
 %|    else
 %|      local two = src:sub(i, i + 1)
 %|      if two == "<=" or two == ">=" or two == "==" or two == "!=" then add("sym", two, i, i + 1); i = i + 2
-%|      elseif c == "/" then error("TeX の式では割り算を / で書けません。\\frac{分子}{分母} か \\dfrac{分子}{分母} で書いてください")
-%|      elseif c:match("[%+%-%*%%%^_{}%(%)%[%]|!,=<>']") then add("sym", c, i, i); i = i + 1
+%|      elseif c:match("[%+%-%*/%%%^_{}%(%)%[%]|!,=<>']") then add("sym", c, i, i); i = i + 1
 %|      elseif c:byte() >= 128 then
 %|        local ch = src:match("^[\192-\253][\128-\191]*", i) or c
 %|        add("id", ch, i, i + #ch - 1); i = i + #ch
@@ -4230,8 +4229,7 @@
 %|      elseif two == "/=" then add("sym", "!="); i = i + 2
 %|      elseif two == "==" or two == "<=" or two == ">=" then add("sym", two); i = i + 2
 %|      elseif two == "::" then add("sym", "::"); i = i + 2
-%|      elseif c == "/" then error("Fortran でも割り算は / ではなく \\frac{分子}{分母} か \\dfrac{分子}{分母} で書いてください")
-%|      elseif c:match("[%+%-%*%(%),=<>:]") then add("sym", c); i = i + 1
+%|      elseif c:match("[%+%-%*/%(%),=<>:]") then add("sym", c); i = i + 1
 %|      else error("解釈できない文字: " .. c) end
 %|    end
 %|  end
@@ -8896,7 +8894,7 @@
 %|  return mk(f, t)
 %|end
 %|
-%|local ASSIGN_OPS = { ["+="] = "+", ["-="] = "-", ["*="] = "*", ["%="] = "%", ["&="] = "&", ["|="] = "|", ["^="] = "^", ["<<="] = "<<", [">>="] = ">>" }
+%|local ASSIGN_OPS = { ["+="] = "+", ["-="] = "-", ["*="] = "*", ["/="] = "/", ["%="] = "%", ["&="] = "&", ["|="] = "|", ["^="] = "^", ["<<="] = "<<", [">>="] = ">>" }
 %|
 %|local PREC = { ["||"] = 1, ["&&"] = 2, ["|"] = 3, ["^"] = 4, ["&"] = 5, ["=="] = 6, ["!="] = 6, ["<"] = 7, [">"] = 7, ["<="] = 7, [">="] = 7,
 %|  ["<<"] = 8, [">>"] = 8, ["+"] = 9, ["-"] = 9, ["*"] = 10, ["/"] = 10, ["%"] = 10 }
@@ -8905,7 +8903,6 @@
 %|  local left = parse_unary()
 %|  while true do
 %|    local tk = TK[TP]
-%|    if tk.t == "op" and tk.v == "/" then perr("割り算は / ではなく \\frac{分子}{分母} か \\dfrac{分子}{分母} で書いてください") end
 %|    local p = tk.t == "op" and PREC[tk.v] or nil
 %|    if not p or p < minp then break end
 %|    TP = TP + 1
@@ -8930,7 +8927,6 @@
 %|parse_assign = function()
 %|  local left = parse_ternary()
 %|  local tk = TK[TP]
-%|  if tk.t == "op" and tk.v == "/=" then perr("割り算は /= ではなく x = \\frac{x}{y} のように書いてください") end
 %|  if tk.t == "op" and (tk.v == "=" or ASSIGN_OPS[tk.v]) then
 %|    TP = TP + 1
 %|    if not left.lv then perr("代入の左辺が変数ではありません") end

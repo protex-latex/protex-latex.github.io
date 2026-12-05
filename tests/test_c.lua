@@ -235,8 +235,8 @@ int main() {
 check("コンパイルエラーの表示", [[
 int main() { int x = ; }]], "")
 
-check("/ は使えない", [[
-int main() { printf("%d\n", 7 / 2); }]], "")
+check("/ も使える", [[
+int main() { int a = 20; a /= 3; printf("%d %d %.1f\n", 7 / 2, a, 9.0 / 2); }]], "3 6 4.5\n")
 check("\\dfrac も使える", [[
 int main() { printf("%d %.1f\n", \dfrac{9}{2}, \dfrac{9.0}{2}); }]], "4 4.5\n")
 print(fails == 0 and "全部OK" or (fails .. " 件 NG"))

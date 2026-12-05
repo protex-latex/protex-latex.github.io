@@ -68,3 +68,6 @@
 
 ## 1.12.0
 - Added the `Cplpl` environment (alias `cpp`): a C++ subset translated to the C subset (src/protex_cpp.lua, embedded in protex.sty as a string and loaded only on first use): iostream (cout/cin/endl/getline/fixed/setprecision/setw), bool/nullptr/auto, reference parameters and variables, new/delete, default arguments, class/struct with member functions, constructors and this, vector<int|double|char|long|string>, string, range-for. Division still uses \frac. Added `\lg` earlier; added tests/test_cpp.lua.
+
+## 1.13.0
+- Division can now be written `a/b`, `\div`, `\frac{a}{b}` or `\dfrac{a}{b}` everywhere (TeX-style expressions, Python, Fortran, C, C++); `/=` works in C. Integer `/` truncates in C and Fortran. Previously `/` and `\div` were rejected (1.2.0). The twelve lab reports were rebuilt and are unchanged.

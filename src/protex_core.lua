@@ -1642,7 +1642,7 @@ local function lex(src)
           i = close + 1
         elseif SKIPCMD[name] then
           i = j
-        elseif name == "div" then error("TeX の式では \\div は使えません。\\frac{分子}{分母} か \\dfrac{分子}{分母} で書いてください")
+        elseif name == "div" then add("sym", "/", i, j - 1); i = j                   -- \div も割り算 (/ と同じ)
         elseif SYMCMD[name] then
           add("sym", SYMCMD[name], i, j - 1); i = j
         elseif KEYWORD[name] then
@@ -1663,8 +1663,7 @@ local function lex(src)
     else
       local two = src:sub(i, i + 1)
       if two == "<=" or two == ">=" or two == "==" or two == "!=" then add("sym", two, i, i + 1); i = i + 2
-      elseif c == "/" then error("TeX の式では割り算を / で書けません。\\frac{分子}{分母} か \\dfrac{分子}{分母} で書いてください")
-      elseif c:match("[%+%-%*%%%^_{}%(%)%[%]|!,=<>']") then add("sym", c, i, i); i = i + 1
+      elseif c:match("[%+%-%*/%%%^_{}%(%)%[%]|!,=<>']") then add("sym", c, i, i); i = i + 1
       elseif c:byte() >= 128 then
         local ch = src:match("^[\192-\253][\128-\191]*", i) or c
         add("id", ch, i, i + #ch - 1); i = i + #ch
@@ -4183,8 +4182,7 @@ local function flex0(src)
       elseif two == "/=" then add("sym", "!="); i = i + 2
       elseif two == "==" or two == "<=" or two == ">=" then add("sym", two); i = i + 2
       elseif two == "::" then add("sym", "::"); i = i + 2
-      elseif c == "/" then error("Fortran でも割り算は / ではなく \\frac{分子}{分母} か \\dfrac{分子}{分母} で書いてください")
-      elseif c:match("[%+%-%*%(%),=<>:]") then add("sym", c); i = i + 1
+      elseif c:match("[%+%-%*/%(%),=<>:]") then add("sym", c); i = i + 1
       else error("解釈できない文字: " .. c) end
     end
   end

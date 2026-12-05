@@ -53,4 +53,7 @@ check("struct の初期化", run([[#include <iostream>
 using namespace std;
 struct P { double x, y; };
 int main() { P p = {1.0, 2.0}; p.x += 3; cout << p.x << " " << p.y << endl; return 0; }]]), "4 2\n")
+check("割り算 / と \\frac", run([[#include <iostream>
+using namespace std;
+int main() { int a = 7, b = 2; double d = 9.0; cout << a / b << " " << \frac{a}{b} << " " << d / 2 << endl; return 0; }]]), "3 3 4.5\n")
 print(fails == 0 and "全部OK" or ("失敗 " .. fails))

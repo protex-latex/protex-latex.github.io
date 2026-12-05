@@ -12,7 +12,7 @@
 </ol>
 <h2>2. 書き方の決まり</h2>
 <ul>
- <li>式はすべて TeX の書き方です。割り算は <code>\frac{a}{b}</code> か <code>\dfrac{a}{b}</code> (<code>a/b</code> と <code>\div</code> はエラー)。</li>
+ <li>式はすべて TeX の書き方です。割り算は <code>a/b</code>、<code>\div</code>、<code>\frac{a}{b}</code>、<code>\dfrac{a}{b}</code> のどれでも書けます (同じ意味)。</li>
  <li>名前は「1 文字 + 添え字」(<code>T_{1}</code>)。物理量でない添え字は立体にします (<code>T_{\ma{ad}}</code>。<code>\newcommand{\ma}{\mathrm}</code> を前文に書く)。</li>
  <li>定義は <code>名前 \equiv 式</code>。測定値は <code>名前 = 値 \pm 不確かさ</code>。</li>
  <li>リストは <code>名前 = \{...\}</code>。i 番目は、添え字の後ろにコンマで番号を付けます: リスト <code>T_{1}</code> の 2 番目は <code>T_{1,2}</code>、リスト <code>T_{\ma{ad}}</code> の i 番目は <code>T_{\ma{ad},i}</code>。</li>
@@ -81,7 +81,7 @@ int main() {
 <ul>
  <li><strong>C++ の対応</strong>: <code>cout</code> / <code>cin</code> / <code>endl</code> / <code>getline</code> / <code>fixed</code> / <code>setprecision</code> / <code>setw</code>、<code>bool</code>・<code>auto</code>、参照渡し (<code>T&amp;</code>)、<code>new</code>・<code>delete</code>、既定の引数、範囲 <code>for</code>、<code>class</code>・<code>struct</code> (メンバ関数・コンストラクタ)、<code>vector</code>、<code>string</code>。</li>
  <li><strong>非対応</strong>: テンプレート、継承、演算子のオーバーロード、デストラクタ、<code>map</code> / <code>set</code> など。</li>
- <li>C の環境と同じで、割り算は <code>/</code> ではなく <code>\frac{a}{b}</code> で書きます。</li>
+ <li>割り算は、C の環境と同じに、<code>a/b</code> でも <code>\frac{a}{b}</code> でも書けます (整数どうしは切り捨て)。</li>
  <li>C++ の変換器は、<code>Cplpl</code> を使ったときだけ読み込まれるので、ほかの機能は重くなりません。</li>
 </ul>
 <p>実際に組版した例: <a href="pdf/cpp-sample.pdf" target="_blank" rel="noopener">cpp-sample.pdf</a> (ソース: <a href="examples/cpp_sample.tex">cpp_sample.tex</a>)。</p>

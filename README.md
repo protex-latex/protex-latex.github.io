@@ -76,7 +76,7 @@ Tested on seven lab reports with upLaTeX and XeLaTeX: no errors, same numbers as
 - `pyext` / `pyanim` (real external Python) are optional legacy features and are not included.
 
 ## TeX notation rules
-Division is `\frac{a}{b}` or `\dfrac{a}{b}` only (`a/b` and `\div` are errors). Macros you define with `\newcommand` / `\def` in the preamble work inside expressions. `30^\circ` means 30 degrees.
+Division can be written `a/b`, `\div`, `\frac{a}{b}` or `\dfrac{a}{b}` (all the same; integer division truncates in C and Fortran). Macros you define with `\newcommand` / `\def` in the preamble work inside expressions. `30^\circ` means 30 degrees.
 
 ## The C environment
 `\begin{c}[input={...}] ... \end{c}` runs a C program with an interpreter written in Lua (no compiler needed) and typesets the source and its output.
