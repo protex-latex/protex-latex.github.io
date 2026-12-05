@@ -1,0 +1,14 @@
+{
+  "ProTeX 前文": { "prefix": "ptpre", "description": "ProTeX を使う文書の前文", "body": ["\\documentclass[a4paper,11pt]{ltjsarticle}", "\\usepackage{amsmath,amssymb,siunitx}", "\\usepackage{mathematica}", "\\newcommand{\\ma}{\\mathrm}", "\\begin{document}", "$0", "\\end{document}"] },
+  "半コメント文": { "prefix": "pthalf", "description": "半コメント文 (PDF に出ない計算)", "body": ["\\begin{halfcomment}", "\\begin{pyprog}", "% 測定値と計算", "${1:L_1} = ${2:1.234 \\pm 0.005}", "${3:y_1} \\equiv ${4:L_1}", "\\end{pyprog}", "\\end{halfcomment}"] },
+  "定義 (equiv)": { "prefix": "ptdef", "description": "名前 \\equiv 式", "body": ["${1:f_1} \\equiv ${2:a_1}"] },
+  "不確かさつきの値": { "prefix": "ptval", "description": "値 ± 不確かさ", "body": ["${1:a_1} = ${2:2.000} \\pm ${3:0.040}"] },
+  "値を本文に": { "prefix": "pttl", "description": "値 ± 不確かさ を本文に", "body": ["\\tl[sig=${1:2}]{${2:a_1}}"] },
+  "値だけ": { "prefix": "pttlv", "description": "値だけを本文に", "body": ["\\tlv[dp=${1:2}]{${2:a_1}}"] },
+  "pt": { "prefix": "ptpt", "description": "式の値をその場に", "body": ["\\pt{${1:a_1}}"] },
+  "ps": { "prefix": "ptps", "description": "符号つきの値", "body": ["\\ps{${1:b_1}}"] },
+  "data 環境 (Excel)": { "prefix": "ptdata", "description": "Excel の範囲を読む", "body": ["\\begin{data}", "\\import{${1:データ.xlsx}}", "\\data{${2:T_1} \\equiv ${3:B2:B20}}", "\\end{data}"] },
+  "calcu 環境": { "prefix": "ptcalcu", "description": "align の上位互換 (積を計算)", "body": ["\\begin{calcu}", "  {${1:k}}{${2:R}} &= $0 \\\\", "\\end{calcu}"] },
+  "最小 2 乗": { "prefix": "ptfit", "description": "linfit (F_1,1 が切片, F_1,2 が傾き)", "body": ["${1:F_1} = \\mathrm{linfit}(${2:xs}, ${3:ys})"] },
+  "gnuplot 環境": { "prefix": "ptgp", "description": "内蔵の作図 (Gnuplot の書き方)", "body": ["\\begin{gnuplot}[width=12, height=8, data=${1:xs ys}]", "set xlabel '${2:x}'", "set ylabel '${3:y}'", "plot \\$data using 1:2 with points pt 7", "\\end{gnuplot}"] }
+}

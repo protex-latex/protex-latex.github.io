@@ -1,0 +1,3 @@
+.vscode/**
+*.vsix
+package.ps1
