@@ -74,3 +74,6 @@
 
 ## 1.14.0
 - Built-in short macros, available without \newcommand (your own definition of the same name wins; the TeX side uses \providecommand at \AtBeginDocument, the expression side registers them as defaults): \ma \m \f \df \dis \te \teb \p \anA \limit \kakko \kakukakko \nami \daikakko \inte \hyoukabo. Also in protexcompat.sty (preprocessed output and the non-LuaTeX bridge).
+
+## 1.15.0
+- Feedback form: the Send button now supports a Google Apps Script receiver (`endpointType: "gas"`): the post is JSON with base64 photos, sent as text/plain in no-cors mode; a hidden honeypot field filters bots. tools/feedback_receiver.gs stores each post in a Google Sheet and a Drive folder (owner only) and emails the owner; tools/FEEDBACK_SETUP.md gives the steps. endpoint is still empty until you set it.

@@ -26,6 +26,8 @@
  <div class="thumbs" id="thumbs"></div>
  <label for="f-contact">連絡先 (任意。返事がほしいときだけ)</label><input type="text" id="f-contact" maxlength="200" placeholder="メールアドレスなど">
  <p class="small">写真や文章に、名前・学籍番号・メールアドレスなどの個人情報が写っていないか、送る前に確認してください。実験レポートの写真は、公開してよいものだけにしてください。</p>
+ <div style="position:absolute;left:-9999px" aria-hidden="true"><label>この欄は空のままにしてください <input type="text" id="f-hp" tabindex="-1" autocomplete="off"></label></div>
+ <p class="small" id="privnote" hidden>「送信」を押すと、文章と写真は、このサイトの管理者だけが見られる場所に保存されます (ほかの人には見えません)。</p>
  <div class="acts">
   <button type="button" class="btn" id="b-save">このブラウザに保存</button>
   <button type="button" class="btn sub" id="b-export">ファイルに書き出す</button>

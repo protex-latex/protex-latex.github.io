@@ -48,6 +48,9 @@ TeX の文書の中で計算をして、結果を本文に自動で入れる Lua
 - `mathematica` / `python` / `fortran` は環境の書き方の名前で、各製品とは無関係です。
 - ライセンスは MIT です。
 
+## 意見を自分だけが見られる場所に受け取る (1.15)
+- サイトの意見フォームは、自分で作った Google Apps Script のウェブアプリに送れます (tools/feedback_receiver.gs、手順は tools/FEEDBACK_SETUP.md)。文章は Google スプレッドシートに、写真は Google ドライブのフォルダに、あなたのアカウントだけが開ける形で保存され、メールでも知らせます。docs/assets/config.js の `endpoint` と `endpointType: "gas"` を設定します。
+
 ## サイトと VS Code 拡張
 - `docs/` は静的な解説サイトです (`docs/index.html` を開く。GitHub Pages でそのまま公開できます)。導入の手順・使い方・コマンド一覧の PDF・写真つきで送れる意見のフォームがあります。
 - `vscode-extension/` は VS Code 拡張です (組版・診断・スニペット)。`package.ps1` で .vsix を作ります。

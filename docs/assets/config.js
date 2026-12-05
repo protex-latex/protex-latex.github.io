@@ -7,6 +7,8 @@ window.PROTEX_CONFIG = {
   // 意見を送信する窓口 (自分で用意した、またはフォーム受付サービスの URL)。空なら「送信」は使えず、「保存・書き出し・Issue・メール」だけ使える
   // 受け取る側: multipart/form-data で type, title, body, os, engine, version, steps, contact と、images (複数ファイル) を POST で受け取る
   endpoint: "",
+  // endpoint の種類: "gas" = Google Apps Script (tools/feedback_receiver.gs。自分の Google アカウントだけが見られる)、"multipart" = 上の形式で受け取る自前の窓口
+  endpointType: "gas",
   maxImages: 5,
   maxImageMB: 5,
   // 添付した写真を縮小して (最大辺 px)、撮影場所などの情報を消す

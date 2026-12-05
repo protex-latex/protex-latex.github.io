@@ -148,19 +148,32 @@
     location.href = "mailto:" + C.mailto + "?subject=" + encodeURIComponent("[ProTeX] " + d.title) + "&body=" + encodeURIComponent(body);
     msg(images.length ? "メールの作成画面を開きました。写真は添付してください (メールの自動添付はできません)。" : "メールの作成画面を開きました。");
   }
+  function blobToB64(b) { return blobToData(b).then(function (u) { return String(u).replace(/^data:[^,]*,/, ""); }); }
   async function send() {
     var d = collect(); if (!check(d)) return;
     if (!C.endpoint) { msg("送信窓口が設定されていません (assets/config.js の endpoint)。保存・書き出し・Issue・メールを使ってください。", true); return; }
-    if (!confirm("入力した文章と写真 " + images.length + " 枚を、次のアドレスに送ります:\n" + C.endpoint + "\n\nよろしいですか？")) return;
-    var fd = new FormData();
-    Object.keys(d).forEach(function (k) { fd.append(k, d[k]); });
-    images.forEach(function (im, i) { fd.append("images", im.blob, im.name); fd.append("caption" + i, im.caption || ""); });
+    if ($("f-hp") && $("f-hp").value) return;                            // ロボットは、何もしない
+    var gas = (C.endpointType || "gas") === "gas";
+    if (!confirm("入力した文章と写真 " + images.length + " 枚を送ります。\n" + (gas ? "送り先は、このサイトの管理者だけが見られる場所です。" : "送り先: " + C.endpoint) + "\n\nよろしいですか？")) return;
+    $("b-send").disabled = true;
     try {
-      var r = await fetch(C.endpoint, { method: "POST", body: fd });
-      if (r.ok) msg("送信しました。ありがとうございます。"); else msg("送信に失敗しました (" + r.status + ")。保存・書き出しを使ってください。", true);
+      if (gas) {
+        // Google Apps Script: 写真は base64 にして JSON で送る (text/plain にすると、事前の確認 (preflight) が要らない)
+        var imgs = [];
+        for (var i = 0; i < images.length; i++) imgs.push({ name: images[i].name, type: images[i].type, caption: images[i].caption || "", data: await blobToB64(images[i].blob) });
+        var payload = Object.assign({}, d, { images: imgs, hp: $("f-hp") ? $("f-hp").value : "" });
+        await fetch(C.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        msg("送信しました。ありがとうございます。(ブラウザの仕組みで、届いたかの確認はできません)");
+      } else {
+        var fd = new FormData();
+        Object.keys(d).forEach(function (k) { fd.append(k, d[k]); });
+        images.forEach(function (im, i) { fd.append("images", im.blob, im.name); fd.append("caption" + i, im.caption || ""); });
+        var r = await fetch(C.endpoint, { method: "POST", body: fd });
+        if (r.ok) msg("送信しました。ありがとうございます。"); else msg("送信に失敗しました (" + r.status + ")。保存・書き出しを使ってください。", true);
+      }
     } catch (e) { msg("送信に失敗しました: " + e + "。保存・書き出しを使ってください。", true); }
+    $("b-send").disabled = false;
   }
-
   $("b-save").addEventListener("click", save);
   $("b-export").addEventListener("click", exportNow);
   $("b-issue").addEventListener("click", openIssue);
@@ -170,5 +183,6 @@
   if (!C.repoUrl) $("b-issue").title = "repoUrl が未設定です";
   if (!C.mailto) $("b-mail").title = "mailto が未設定です";
   if (!C.endpoint) $("b-send").title = "endpoint が未設定です";
+  if (C.endpoint && $("privnote")) $("privnote").hidden = false;
   info(); listSaved();
 })();

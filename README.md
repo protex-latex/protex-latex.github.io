@@ -90,6 +90,9 @@ Bug reports and example documents are also very welcome as issues.
 ## License
 MIT. See `LICENSE`.
 
+## Receiving feedback privately (1.15)
+- The site's feedback form can post to a Google Apps Script web app you own (tools/feedback_receiver.gs, steps in tools/FEEDBACK_SETUP.md): text goes to a Google Sheet and photos to a Drive folder that only your account can open, with an email notice. Set `endpoint` and `endpointType: "gas"` in docs/assets/config.js.
+
 ## Website and VS Code extension
 - `docs/` is a static website (open `docs/index.html`; GitHub Pages ready): install steps, guide, the command-reference PDF, and a feedback form that accepts photos.
 - `vscode-extension/` is the VS Code extension (build, diagnostics, snippets); build the .vsix with `package.ps1`.
