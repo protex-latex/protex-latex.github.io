@@ -1,0 +1,13 @@
+%% protexc.sty --- \usepackage{protexc} で、文書の中の C 言語 (サブセット) をそのまま実行して組版する (LuaLaTeX 専用)
+%%
+%%   \begin{c}[input={3 5}]            C のプログラムをそのまま書く。上にソース、下に実行結果が出る
+%%     #include <stdio.h>
+%%     int main(void) { int a, b; scanf("%d %d", &a, &b); printf("%d\n", a + b); return 0; }
+%%   \end{c}                           [show=out] 結果だけ / [show=code] ソースだけ。半コメント文の中でも使える (出力しない)
+%%   対応: int/char/short/long/float/double/_Bool, 配列, ポインタ, struct/typedef/enum, 関数 (再帰・関数ポインタ),
+%%         if/for/while/do/switch, #define (関数形式も), stdio/stdlib/string/math/ctype の主な関数, malloc/free
+%%   非対応: union, goto, ファイル入出力, ビットフィールド, 可変長引数の自作関数
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{protexc}[2026/12/03 v1.0 C-style computation on ProTeX]
+\RequirePackage{protex}
+\endinput

@@ -1,0 +1,23 @@
+﻿\documentclass{ltjsarticle}
+\usepackage{protexc}
+\begin{document}
+\section*{C in a TeX document}
+\begin{c}[input={12 18}]
+#include <stdio.h>
+
+int gcd(int a, int b) { return b == 0 ? a : gcd(b, a % b); }
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("gcd(%d, %d) = %d\n", a, b, gcd(a, b));
+    for (int n = 2; n <= 30; n++) {
+        int p = 1;
+        for (int k = 2; k * k <= n; k++) if (n % k == 0) p = 0;
+        if (p) printf("%d ", n);
+    }
+    printf("\n");
+    return 0;
+}
+\end{c}
+\end{document}

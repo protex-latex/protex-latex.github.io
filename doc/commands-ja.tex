@@ -1,0 +1,414 @@
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{10pt}
+\newtcolorbox{memo}[1][]{colback=blue!4,colframe=blue!45!black,fonttitle=\bfseries,title=#1,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=3pt,bottom=3pt}
+\newtcolorbox{warn}[1][]{colback=orange!8,colframe=orange!70!black,fonttitle=\bfseries,title=#1,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=3pt,bottom=3pt}
+\DefineVerbatimEnvironment{code}{Verbatim}{fontsize=\small,frame=single,framesep=3mm,rulecolor=\color{gray}}
+\title{ProTeX コマンドまとめ\\[2mm]\large 新しく追加したものだけ}
+\author{}
+\date{2026年12月}
+\begin{document}
+\maketitle
+\tableofcontents\small
+
+\section{はじめに}
+\subsection{この文書の範囲}
+基本の \verb~\pm~，\verb~\tl~，\verb~\tlcalc~，\verb~tlprogram~，\verb~fortran~，\verb~mathematica~，\verb~python~ などは \texttt{README.md} に載っています。
+この文書には，実験レポートを「\textbf{半コメント文の中で計算し，本文では名前を打つだけで数字を出す}」形にするために，
+後から追加・拡張したものだけを書きます。
+
+\subsection{全体の流れ}
+\begin{enumerate}
+\item \verb~\usepackage{mathematica}~ をプリアンブルに書く。
+\item \verb~\begin{document}~ の直後に \verb~\begin{halfcomment}~ を置き，測定値と計算を TeX の数式で書く（PDF には出ない）。
+\item 本文には名前だけを書く（\verb~\tl{\mathrm{lam}}~ など）。保存すると，名前が値に置き換わった PDF ができる。
+\end{enumerate}
+式はすべて TeX の書き方（\verb~\frac~，\verb~\sqrt~，\verb~\sum_{k=1}^{n}~，\verb~^~，\verb~_{ }~）です。
+外部の Python は要らず，\texttt{lualatex} だけで動きます。VS Code の Ctrl+S（latexmk）もそのままです。LuaLaTeX 以外（upLaTeX，XeLaTeX，pdfLaTeX）で組みたいときは，「LuaLaTeX 以外の TeX で使う」の節の前処理を使います。
+
+\subsection{最小の例}
+\begin{code}
+\usepackage{mathematica}
+\begin{document}
+\begin{halfcomment}
+\begin{pyprog}
+\mathrm{L} = \{1078.0, 1075.0, 1075.8\}          % 距離 [mm] を 3 回測定
+\mathrm{Lm} = \mathrm{mean}(\mathrm{L})           % 平均 (標準誤差つき)
+\mathrm{a} = 13.723 \pm 0.029                     % 最小2乗の傾き [mm]
+\mathrm{lam} = \frac{\mathrm{a} \cdot 50 \cdot 10^{-3}}{\mathrm{Lm}} \cdot 10^{6}
+\end{pyprog}
+\mathrm{decimals}(\mathrm{L}, 1)
+\end{halfcomment}
+平均は \tl{\mathrm{Lm}}，波長は \tl[sig=2]{\mathrm{lam}} である。
+\begin{align} \lambda = \mathrm{lam}\ \mathrm{nm} \end{align}
+\end{code}
+出力：「平均は $1076.3\pm0.9$，波長は $637.5\pm1.4$ である。」と，式 $\lambda = 637.5\pm1.4\ \mathrm{nm}$。
+
+\section{半コメント文と，文字の定義}
+半コメント文は「実行するが，PDF には出さない」領域です。ここに書いた計算の結果が，名前として本文から使えます。
+
+\begin{longtable}{L{86mm}L{74mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\begin{halfcomment}~ \dots\ \verb~\end{halfcomment}~ & 実行するが出力しない。中に下のプログラム環境を入れられる \\
+\verb~\begin{pyprog}~ \dots\ \verb~\end{pyprog}~ & 数値計算のプログラム（式は TeX） \\
+\verb~\begin{python}~，\verb~mathematica~，\verb~fortran~，\verb~tlprogram~ & 半コメント文の中では，これらも\textbf{書いた順に}実行される（出力はされない） \\
+\verb~式 \equiv \mathrm{名前}~ & 左辺の式の値を，右辺の名前として定義する \\
+\verb~\mathrm{名前} = 式~ & プログラムの中での代入（旧形式）。今は定義を \verb~名前 \equiv 式~ で書き，名前は「1 文字 + 添え字」（\verb~T_{\ma{ad}}~）にする。下の「書き方の決まり」を見る \\
+\verb~\mathrm{decimals}(\mathrm{名前}, n)~ & 本文に出すときの小数点以下の桁数（リストなら全要素に効く） \\
+\verb~\usepackage{mathematica}~ & これだけで上の環境がすべて使える \\
+\bottomrule
+\end{longtable}
+
+\subsection{不確かさつきの値を定義する}
+\begin{longtable}{L{86mm}L{74mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\mathrm{a} = 13.723 \pm 0.029~ & 値 $\pm$ 不確かさ \\
+\verb~\mathrm{Lm} = 1080.0 \pm \frac{0.1}{2\sqrt{3}}~ & 不確かさの所は式でもよい（読み取りの分解能から決めるときなど） \\
+\verb~\mathrm{h} = (式) \pm \mathrm{err}(\mathrm{r})~ & かっこで包んだ式にも不確かさを付けられる \\
+\bottomrule
+\end{longtable}
+\begin{memo}[独立な量にしたいとき]
+同じ量から作った 2 つの値（たとえば $I_0$ と $\Delta I$）は，そのまま足すと相関が考慮されます。
+表の値どうしを「独立な測定量」として比べたいときは，\verb~\mathrm{xi} = \mathrm{val}(\mathrm{x}) \pm \mathrm{err}(\mathrm{x})~ と書き直してから合成します（慣性モーメントの加算性の検証で使用）。
+\end{memo}
+
+\section{本文で値を呼び出す}
+定義した名前は，次のどの書き方でも使えます。
+
+\begin{longtable}{L{86mm}L{74mm}}
+\toprule 書き方 & 出力・意味 \\ \midrule \endhead
+数式環境の \verb~\lambda = \mathrm{lam}\ \mathrm{nm}~ & \verb~=~ の右の名前が値に置き換わる（単位はそのまま残る）→ $\lambda = 637.5\pm1.4\ \mathrm{nm}$ \\
+文中の \verb~$L = \mathrm{Lmm}\ \mathrm{mm}$~，\verb~$\approx \mathrm{名前}$~ & 同上（文中の数式でも使える） \\
+\verb~\tl{\mathrm{Lm}}~ & 値 $\pm$ 不確かさ → $1076.3\pm0.9$ \\
+\verb~\tlv{\mathrm{Lm}}~ & 値だけ → $1076.3$ \\
+\verb~\tlu{\mathrm{lam}}~ & 不確かさだけ → $1.4$ \\
+\verb~\tlr{\mathrm{lam}}~ & 相対不確かさ（\%）→ $0.23\ \%$ \\
+\verb~\tlv{\mathrm{L}_{2}}~ & リストの 2 番目の要素。表のセルに使う → $1075.0$ \\
+\bottomrule
+\end{longtable}
+表のセルは，\verb~S~ 列などでは \verb~{\tlv{\mathrm{L}_{1}}}~ のように \verb~{ }~ で包みます。
+
+\subsection{表示のオプション}
+オプションは \verb~\tl[…]{…}~，\verb~\tlv[…]{…}~，\verb~\tlu[…]{…}~ の角かっこに書きます。複数のときは \verb~,~ で区切ります。
+
+\begin{longtable}{L{50mm}L{110mm}}
+\toprule オプション & 意味と例 \\ \midrule \endhead
+\verb~sig=2~ & 不確かさの有効数字の桁数。値の桁は不確かさにそろう。\verb~\tl[sig=2]{lam}~ → $637.5\pm1.4$ \\
+\verb~sci=1~ & 科学表記。\verb~\tl[sci=1]{lam}~ → $(6.375\pm0.014)\times10^{2}$ \\
+\verb~dp=4~ & 小数点以下の桁数を直接指定する（\verb~decimals~ より優先）。\verb~\tlv[dp=1]{lam2}~ → $1275.1$ \\
+\verb~digits=2~ & 有効数字の桁数（値だけを出すとき）。\verb~sci=1~ と組み合わせて使う \\
+\verb~unit=\mathrm{s}~ & 単位を付ける \\
+\bottomrule
+\end{longtable}
+\begin{warn}[注意]
+\verb~\tl~ は不確かさを既定で 1 桁に丸めます。レポートの表のように 2 桁で出したいときは \verb~sig=2~ を付けてください。
+\end{warn}
+
+\section{数値のプログラム（pyprog）で使えるもの}
+\subsection{リストと表}
+\begin{longtable}{L{86mm}L{74mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\mathrm{x} = \{1.2, 3.4, 5.6\}~ & リスト（配列）の定義。\verb~\mathrm{x}_{2}~ で 2 番目を取り出す \\
+\verb~\mathrm{D} = \mathrm{table}(式, i, 1, 20)~ & $i=1,\dots,20$ で式を計算してリストを作る。例：\verb~table(i^{2}, i, 1, 5)~ は $\{1,4,9,16,25\}$ \\
+\verb~\mathrm{mean}(\mathrm{リスト})~ & 平均。不確かさとして\textbf{標準誤差}（標準偏差 $/\sqrt{n}$）が付く。全部同じ値のときは「最小の目盛り $/\,2\sqrt{3}$」 \\
+\verb~\mathrm{val}(x)~，\verb~\mathrm{err}(x)~ & 値だけ，不確かさだけを取り出す \\
+\bottomrule
+\end{longtable}
+
+\subsection{最小 2 乗}
+\begin{longtable}{L{86mm}L{74mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\mathrm{fit} = \mathrm{linfit}(xs, ys)~ & $y=b+ax$ の最小 2 乗直線 \\
+\verb~\mathrm{sl} = \mathrm{fit}_{2}~ & 傾き $a$（標準誤差つき） \\
+\verb~\mathrm{ic} = \mathrm{fit}_{1}~ & 切片 $b$（標準誤差つき） \\
+\bottomrule
+\end{longtable}
+たとえば $x=\{1,2,3,4\}$，$y=\{2.1,3.9,6.2,7.8\}$ では，傾き $1.94\pm0.09$，切片 $0.2\pm0.2$ になります。
+
+\subsection{関数・和・積}
+\begin{longtable}{L{86mm}L{74mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\sum_{k=1}^{n} 式~，\verb~\prod_{k=1}^{n} 式~ & 和・積。\verb~\sum_{k=1}^{10} \frac{1}{k^{2}}~ → $1.550$ \\
+\verb~\binom{n}{k}~ & 二項係数 \\
+\verb~\mathrm{min}~，\verb~\mathrm{max}~，\verb~\mathrm{nint}~，\verb~\mathrm{floor}~ & 最小・最大・四捨五入・切り捨て \\
+\verb~\arctan~，\verb~\exp~，\verb~\sin~，\verb~\cos~，\verb~\sqrt{ }~ & 数学関数 \\
+\verb~\mathrm{Pc}(r, m, L) = 式~ & 関数の定義。あとで \verb~\mathrm{Pc}(4, 1, 1957)~ のように呼べる \\
+\bottomrule
+\end{longtable}
+
+\subsection{繰り返しと条件分岐}
+\begin{code}
+\text{for } m = 1 \text{ to } 18
+  \text{if } \mathrm{Pc}(\mathrm{hi}, m, \mathrm{L2}) \ge 90 \text{ then}
+    \mathrm{rl}_{m} = \mathrm{L2}
+  \text{else}
+    \mathrm{rl}_{m} = \mathrm{lo}
+  \text{end if}
+\text{end for}
+\end{code}
+\verb~\text{for } … \text{end for}~ と \verb~\text{if } … \text{end if}~ は入れ子にできます（二分法などが書けます）。
+不確かさの伝播を「演算のたびに独立」にしたいときは，\verb~\mathrm{uncmode}(\text{independent})~ を書きます。
+
+\section{Python・Mathematica でも同じ式の書き方}
+\verb~python~ 環境の中でも，式を TeX の数式の書き方で書けます。\verb~pyprog~・\verb~mathematica~ と同じ書き方になります。
+
+\begin{longtable}{L{86mm}L{74mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~c = \sqrt{a^2 + b^2}~ & 平方根 \\
+\verb~g = 4\pi^2 \cdot \frac{1}{T^2}~ & 割り算・累乗・$\pi$・省略された掛け算 \\
+\verb~s = \sum_{k=1}^{10} \frac{1}{k^2}~ & 和（積は \verb~\prod~，二項係数は \verb~\binom{n}{k}~） \\
+\verb~\mathrm{lam} = 589.29~，\verb~x_{1} = 2~ & 名前・添字も TeX の書き方 \\
+\verb~tlset('名前', 値, 桁数)~ & Python の値を TeX 側の名前にする（本文で \verb~\tl{\mathrm{名前}}~） \\
+\verb~tlval('名前')~ & TeX 側の値を Python で読む \\
+\verb~tllist('名前', リスト)~ & Python のリストを TeX 側の名前にする \\
+\verb~comb(n, k)~，\verb~prod(…)~ & 組合せ・積の関数 \\
+\bottomrule
+\end{longtable}
+\begin{warn}[制限]
+関数の引数にはかっこが必要です（\verb~\sin(x)~。\verb~\sin x~ は不可）。Python の中では \verb~^~ は累乗として読みます。文字列の中の \verb~\~ や \verb~^~ はそのままです。
+\end{warn}
+
+\section{グラフ}
+\begin{longtable}{L{86mm}L{74mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\tlplotdata[fit=1]{xs, ys}~ & 測定点と，最小 2 乗直線 \\
+\verb~\tlplotdata[line=1]{xs, ys}~ & 点を線でつなぐ \\
+\verb~\tlplotdata[hline=90]{xs, ys}~ & 水平な基準線（$y=90$）を引く \\
+\verb~\tlplot[x=0:2\pi, legend={…}]{\sin(x), \cos(x)}~ & 関数のグラフ \\
+\bottomrule
+\end{longtable}
+見た目の既定は，\textbf{格子線なし}，線は枠の端まで届く，凡例は枠の上です。
+\textbf{どの言語の図も ProTeX の内蔵の作図で描き}（外部のプログラム・図のファイル・\verb~-shell-escape~ は要りません），四辺すべてを枠で囲み，四辺すべてに主目盛りと副目盛りを内向きに付けます。
+（環境変数 \verb~PROTEX_PLOT=pgfplots~ で pgfplots，\verb~PROTEX_PLOT=gnuplot~ で外部の Gnuplot に固定できます。）
+軸ラベルは \verb~xlabel~，\verb~ylabel~ で指定します。詳しくは「新しい環境」の \verb~gnuplot~ 環境を見てください。
+
+\section{記号計算（mathematica / pysym / pyprog の中）}
+\begin{longtable}{L{86mm}L{74mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\mathrm{factor}(x^4 + 4)~ & 因数分解 → $(2-2x+x^2)(2+2x+x^2)$。多変数も可 \\
+\verb~\mathrm{solve}(\{x^2+y^2=5, x-y=1\}, \{x,y\})~ & 連立方程式。3・4 次（Cardano・三角関数形・Ferrari），双 2 次，複素数の解も出る \\
+\verb~\mathrm{solve}(式 = 式, u)~ & 1 つの文字について解く。結果は \verb~\mathrm{subs}(u, \mathrm{sols}_{1})~ で取り出す \\
+\verb~\mathrm{dsolve}(…)~ & 微分方程式。変数分離形・オイラー型・ベルヌーイ型・1 階線形（変数係数）にも対応 \\
+\verb~\int \frac{1}{x^2-1}~ など & 積分。有理関数（部分分数）・根号・$\tan$・逆三角関数・$\sin^n$・$xe^{x}$ などに対応 \\
+\verb~\sum_{k=1}^{n} k^2~ & 上端が文字の和を式で返す。等比和・調和数・望遠鏡和・$\zeta(2n)$ も可 \\
+\verb~\mathrm{plot3d}(…)~，\verb~\mathrm{contourplot3d}(…)~ & 曲面，等高線つき曲面 \\
+\verb~\mathrm{animate}(…)~ & PDF の中で再生するアニメーション（Acrobat Reader など） \\
+\bottomrule
+\end{longtable}
+
+\section{シミュレーション（純 TeX）}
+\begin{code}
+\begin{simulation}[kind=pendulum, T=6, fps=20,
+                   theta0=1.2, c=0.1]\end{simulation}
+\end{code}
+\verb~kind~ は \verb~pendulum~，\verb~projectile~，\verb~spring~，\verb~orbit~，\verb~grs~（木星の大赤斑）。
+共通のオプションは \verb~T~（秒）と \verb~fps~。結果は \verb~_protex_sim/~ に保存され，同じ指定の 2 回目からは再計算しません
+（\verb~grs~ の初回は数分かかります）。
+
+\section{警告の出し方（今回の調整）}
+数式環境の「\verb~=~ で終わる行を自動で計算する」機能は，未定義の文字が入っている行，または \verb~=~ で終わる行
+（次の行に続く式）では，警告を出さずにそのまま組版します。
+
+\begin{code}
+\sum_{n=0}^{N-1}\cos(\phi+nKd) =
+\end{code}
+
+\section{書き方の決まり（2026年12月に追加・変更）}
+\subsection{式は TeX の書き方に統一}
+\begin{longtable}{L{70mm}L{90mm}}
+\toprule 決まり & 内容 \\ \midrule \endhead
+割り算は \verb~\frac~ / \verb~\dfrac~ だけ & \verb~/~ と \verb~\div~ は，ProTeX・Fortran・C のどの式でもエラー。\verb~a/b~ は \verb~\frac{a}{b}~ と書く（本文の単位の \verb~m/s~ は文字なので，そのまま） \\
+累乗は \verb~^~ & Fortran でも \verb~**~ ではなく \verb~x^{2}~ \\
+文字の定義は \verb~\equiv~ & \verb~T_{\ma{ad}} \equiv 式~。左辺（定義する名前）か右辺のどちらでもよい（名前の側が定義される）。関数の定義も \verb~f(x) \equiv …~ \\
+名前は「1 文字 + 添え字」 & \verb~T_{\ma{ad}}~，\verb~R_{\ma{0d}}~。\verb~\mathrm{Tad}~ のように長い名前を \verb~\mathrm~ で書く旧形式も読める \\
+物理量でない添え字は立体 \verb~\ma{ }~ & ラベルの添え字は \verb~\ma{ad}~。変数の値と読まれない（\verb~d~ を別の変数として定義していても，\verb~R_{\ma{d}}~ は名前）。番号の \verb~i j k l m n~ は斜体のまま \\
+リストの \verb~i~ 番目 & \verb~T_{\ma{ad},i}~（ラベル，番号）。\verb~\mathrm{table}(\frac{T_{\ma{ad},i}}{2}, i, 1, 17)~ \\
+\verb~{ }~ でくくった添え字は 1 つ & 長い添え字・指数は \verb~{ }~ で 1 つにまとめる（\verb~R_{\ma{room}}^{2}~） \\
+\bottomrule
+\end{longtable}
+\begin{memo}[既存の文書を新しい書き方に直す道具]
+\verb~texlua 開発用\frac_convert.lua --apply 文書.tex~：半コメント文と \verb~%@~ 行の \verb~a/b~ を \verb~\frac~ に直す。\\
+\verb~texlua 開発用\rename_names.lua --apply 文書.tex~：長い名前を \verb~T_{ad}~ に，定義の \verb~=~ を \verb~\equiv~ に直す。\\
+\verb~texlua 開発用\ma_subscripts.lua --apply 文書.tex~：ラベルの添え字を \verb~\ma{ }~ に直す。\\
+どれも元のファイルを \verb~.bak-…~ として残し，\verb~--apply~ を付けないときは確認だけ。
+\end{memo}
+
+\subsection{\texttt{\textbackslash pt}，\texttt{\textbackslash ps}：式の値を書く}
+\begin{longtable}{L{70mm}L{90mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\pt{式}~ & 式の値をその場に書く（\verb~\tl~ と同じ）。\verb~\pt{k}~，\verb~\pt{2 \cdot k \cdot R_{\ma{ab}}}~。オプションは \verb~\pt[sig=2]{…}~ \\
+\verb~\ps{式}~ & 符号つきで書く。負なら「$-$ 絶対値」，正なら「$+$ 値」（「$+\,-1.2$」と書かずに「$-\,1.2$」になる）。\verb~\frac{\pt{B}}{T} \ps{a}~ \\
+\bottomrule
+\end{longtable}
+
+\subsection{\texttt{calcu} 環境：\texttt{align} の上位互換}
+\verb~\begin{calcu}~ は \verb~\begin{align}~ と同じに書けます（\verb~&~，\verb~\\~，\verb~\label~，\verb~\notag~，\verb~\frac~ なども，そのまま通ります）。
+そのうえで，行の中の \verb~{A}{B} =~ は，\textbf{半コメント文で定義した文字の積}として計算して，右に値を自動で書きます。
+\begin{code}
+\begin{calcu}
+{k}{R_{\ma{ab}}} =              % そのままの値
+{k}{R_{\ma{ab}}} \approx[2]     % 小数第 2 位まで
+{a}{x} \approx[1]               % x が未定義 → 2.5 x (文字のまま)
+{y}{z} =                        % どちらも未定義 → y z
+\end{calcu}
+\begin{calcu}[num]
+  F &= {a}{b} = \label{eq:F} \\
+  G &= {k}{w} \approx[2] \notag
+\end{calcu}
+\end{code}
+\begin{longtable}{L{70mm}L{90mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~{A}{B} =~ & 定義した文字の積の値を書く。\verb~{ }~ の中は \verb~\equiv~ で定義した文字か式。3 つ以上の積もよい \\
+\verb~{A}{B} \approx[n]~ & 小数第 $n$ 位まで。\verb~[n]~ を省くと自然な桁数 \\
+定義していない文字 & その文字のまま残す（\verb~{a}{x}~ → $2.5\,x$）。不確かさつきの値は \verb~(3.50 \pm 0.10)\,w~ のようにかっこで包む \\
+\verb~\begin{calcu}[num]~ & 式番号をつける（\verb~align~）。何も付けなければ番号なし（\verb~align*~） \\
+\verb~\\~ を書かない行 & 1 行を 1 つの式として扱い，自動で行を分ける。\verb~\\~ を 1 つでも書いたら，\verb~align~ と同じ扱い \\
+\verb~\pt{式}~，\verb~\tl{…}~ & 行の中に書ける \\
+\bottomrule
+\end{longtable}
+
+\subsection{不確かさのない値の不確かさ}
+\verb~\mathrm{mean}(リスト)~ は，値が違うときは標準誤差（標準偏差 $/\sqrt{n}$）。
+\textbf{何回測っても（または 1 回で）全部同じ値のとき}は，ばらつきから不確かさが出ないので，
+$\dfrac{\text{最小の目盛り}}{2\sqrt{3}}$（$2\sqrt{3}=3.4641016$）を不確かさにします。
+最小の目盛りは，値の最も細かい小数の桁です（\verb~2.000~ と書けば $0.001$。末尾の 0 も数えます）。
+\begin{code}
+L_{1} \equiv \{2.32, 2.32, 2.32\}      % 3 回とも同じ
+\mathrm{mean}(L_{1})                   % 2.320 ± 0.003   (= 0.01 / 3.4641)
+\end{code}
+
+\section{LuaLaTeX 以外の TeX で使う}
+ProTeX 本体は LuaLaTeX の中で動きますが，\textbf{前処理}を使うと，upLaTeX，pLaTeX，XeLaTeX，pdfLaTeX でも使えます。
+前処理は，TeX Live に必ず入っている \verb~texlua~ で，ProTeX と同じ書き換えを先に行い，ProTeX を使わないふつうの \verb~.tex~ を作ります。
+\begin{code}
+.\protex_build.ps1 レポート.tex -Engine uplatex     % 前処理 → uplatex ×2 → dvipdfmx
+.\protex_build.ps1 レポート.tex -Engine xelatex     % 前処理 → xelatex ×2
+.\protex_build.ps1 レポート.tex -Engine pdflatex    % 日本語を使わない文書向け
+texlua protex_pre.lua レポート.tex --engine=uplatex % 前処理だけ（レポート-pre.tex ができる）
+\end{code}
+\begin{itemize}
+\item \verb~\usepackage{protex}~（\verb~mathematica~，\verb~python~ など）は \verb~protexcompat~ に，\verb~ltjsarticle~ は \verb~bxjsarticle~ に置き換わります。
+\item 図は pgfplots で描かれます（内蔵の描画は LuaLaTeX 専用）。図があるときだけ pgfplots を読みます。
+\item 半コメント文の PDF 用の \verb~<名前>-half.tex~ も同じに作られます。\verb~protexcompat.sty~ が \verb~texmf~ に入っている必要があります（\verb~build_sty.ps1~ がコピーします。公開用では，\verb~texmf/tex/latex/protex/~ に置く）。
+\item upLaTeX では，図（PDF・PNG・JPG）の大きさを \verb~extractbb~ で先に調べます（\verb~protex_build.ps1~ が自動で行います）。
+\item 物理学実験 1-A の 7 本は，upLaTeX と XeLaTeX の両方でエラーなく組版でき，日本語も出て，数値は LuaLaTeX の結果と一致しました（ページ数は，7 本中 6 本で同じ。音のフーリエ解析だけ 1〜2 ページ多い）。時間は，LuaLaTeX の直接組版（5〜13 秒）より長くなります（XeLaTeX 8〜25 秒，upLaTeX 14〜55 秒。前処理に約 1 秒，組版は 2 回）。
+\item 前処理した文書は，LuaLaTeX の文書と，フォントと組み方が少し違います（日本語の字数は，1\% 以内の差）。
+\item XeLaTeX では，日本語フォント（haranoaji）を自動で指定します（指定しないと日本語が出ません）。
+\item 図の PDF によっては，dvipdfmx / xdvipdfmx が読めず（\verb~pdf_link_obj~ のエラー），PDF が作られません。そのため \verb~protex_build.ps1~ は，図の PDF を Ghostscript で \verb~_protex_fig~ に作り直して（CropBox に合わせて切り直す），それを使って組版します。元の図は変えません（Ghostscript が必要）。
+\end{itemize}
+\section{新しい環境}
+\subsection{\texttt{data} 環境：Excel の値を読む}
+\begin{code}
+\begin{data}
+\import{データ.xlsx}               % 読むファイル（\inport でも可）
+\sheet{Sheet2}                     % 省略すると先頭のシート
+\data{T_{\ma{ad}} \equiv B21:B37}  % 範囲の値をすべて読んで名前を付ける
+\data{A \equiv B2:C10}             % 2 次元なら行列（A_{2,1} で成分）
+\end{data}
+\end{code}
+\begin{longtable}{L{70mm}L{90mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\data{名前 \equiv K1:K3}~ & 範囲を読んで名前に定義。名前を省くと \verb~data~，\verb~data2~，… \\
+式の中の \verb~K1:K3~，\verb~Sheet2!K1:K3~，\verb~\data{K1:K3}~ & その範囲の値（1 列・1 行ならリスト）。\verb~T \equiv \data{B21:B37}~ のようにも書ける \\
+\verb~\protexdata{ファイル.xlsx}{シート}~ & 文書の先頭近くで，既定のファイルとシートを決める。書かなければ，フォルダに \verb~.xlsx~ が 1 つだけのときそれを使う \\
+\bottomrule
+\end{longtable}
+読んだ値は，不確かさなしの数のまま入ります。半コメント文の PDF には，読んだ値が\textbf{すべて}出ます。
+\begin{itemize}
+\item 文字として入れたセル（\verb~1234.30~ など）も数として読み，書かれた小数の桁（末尾の 0 も）を覚えます。そのため，同じ値が並んだときの不確かさ（最小の目盛り$/(2\sqrt3)$）も，Excel の値で正しく決まります。
+\item 1 セルだけの範囲（\verb~\data{g \equiv E2:E2}~）は，リストではなくそのままの数になります。
+\item 半コメント文の数値だけの定義（\verb~\mathrm{Lb} = \{1233.80, \dots\}~ や \verb~\mathrm{ge} = 9.78~）は，Excel に 1 列ずつ（1 行目が名前）書いて，\verb~\data{\mathrm{Lb} \equiv A2:A4}~ に置き換えても，組版結果は変わりません（物理学実験 1-A の 7 本で，PDF の文字が完全に一致することを確認）。
+\item 時間は，直書きと比べて $-0.7$〜$+2.5$ 秒です（列が多いほど増えます）。
+\end{itemize}
+\paragraph{\texttt{\textbackslash notag} について}
+\verb~\renewcommand{\notag\\}{\/}~ のような再定義はしないでください。\verb~\notag~ の直後の \verb~\\~ が消えて，番号が消えず，空の行にも番号が付きます。\verb~\notag~ は，amsmath の標準で「その行だけ番号なし」になります。
+\paragraph{\texttt{protex.sty} の古いコピー}
+文書のフォルダに古い \verb~protex.sty~ があると，それが優先され，新しい機能（\verb~data~ 環境など）が \verb~Environment data undefined~ で使えません。フォルダの \verb~protex.sty~ は消して，\verb~texmf~ のものを使ってください。
+半コメント文の数値だけの定義を Excel に移したいときは，\verb~to_xlsx.ps1~ を使います（Windows と Excel が必要）。\verb~powershell -File to_xlsx.ps1 -Tex レポート.tex -Xlsx データ.xlsx -Out レポート_xlsx.tex~ で，数値のリストと数値を 1 列ずつ Excel に書き出し，\verb~\data{…}~ に置き換えた .tex を作ります。
+Excel を開いたままでも，読めないときは写しを作って読みます（\verb~-shell-escape~ が必要。文書のフォルダの \verb~.latexmkrc~ に書く）。
+
+\subsection{\texttt{gnuplot} 環境（内蔵の作図）}
+\begin{code}
+\begin{gnuplot}[width=12, height=8, data=T_ad R_d]
+set xlabel '温度 $T$ [K]'
+set ylabel '抵抗 $R$ [k$\Omega$]'
+plot $data using 1:2 with points pt 7 lc rgb 'blue' title '降温'
+\end{gnuplot}
+\end{code}
+Gnuplot の書き方で図を描きますが，\textbf{ProTeX が自分で描きます}。外部の Gnuplot も，図の保存先も，\verb~-shell-escape~ も要りません
+（図の描画は TeX が読む間に終わるので，図を何枚書いても，ほとんど時間が増えません）。
+\begin{longtable}{L{70mm}L{90mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~data=名前 名前 …~ & ProTeX のリスト・行列を \verb~$data~ として渡す（\verb~data2=~ 以降は \verb~$data2~）。\verb~名前.err~ は不確かさ。名前は \verb~T_ad~ のようにキーの形で書く \\
+\verb~width=~，\verb~height=~ & 図の大きさ [cm] \\
+\verb~set xlabel/ylabel/title '…'~ & ラベル（TeX の書き方。\verb~$…$~ も可） \\
+\verb~set xrange/yrange [a:b]~，\verb~set logscale x/y/xy~，\verb~set grid~ & 範囲，対数軸，格子 \\
+\verb~set key top left / outside / unset key~ & 凡例の位置・なし \\
+\verb~set label 1 at graph x,y '…'~ & 図の中の文字（\verb~at first x,y~ なら軸の値の位置）。\verb~\pt{式}~，\verb~\ps{式}~ も書ける \\
+\verb~plot $data using 1:2[:3[:4]] with …~ & \verb~points~，\verb~lines~，\verb~linespoints~，\verb~yerrorbars~，\verb~xyerrorbars~。\verb~pt~，\verb~ps~，\verb~lw~，\verb~dt~，\verb~lc rgb '色'~，\verb~title '…'~，\verb~notitle~ \\
+\verb~plot sin(x), exp(-x/3)~ & x の関数（\verb~sin~，\verb~cos~，\verb~tan~，\verb~exp~，\verb~log~，\verb~log10~，\verb~sqrt~，\verb~abs~，\verb~asin~，\verb~acos~，\verb~atan~，\verb~sinh~，\verb~cosh~，\verb~tanh~，\verb~pi~。\verb~**~ や \verb~^~ も可） \\
+\bottomrule
+\end{longtable}
+どの図も四辺が枠で，四辺に主目盛りと副目盛りが付きます。内蔵が対応していない書き方（\verb~set arrow~，\verb~fit~，ファイルの読み込み，\verb~splot~ など）のときだけ，外部の
+Gnuplot を呼びます（あれば。図は \verb~_protex_gp/~ に保存され，初回だけ \verb~-shell-escape~ が要る）。
+\subsection{\texttt{c} 環境（C のサブセット）}
+\verb~\begin{c} … \end{c}~ に C のプログラムを書くと，ProTeX が実行して結果を組版します
+（整数・実数・配列・ポインタ・構造体・\verb~malloc~・関数・再帰・\verb~printf~/\verb~scanf~）。割り算は \verb~\frac{a}{b}~。
+
+\subsection{重み付き最小 2 乗}
+\verb~\mathrm{linfitw}(xs, ys, sy, sx)~：$x$ にも $y$ にも不確かさがあるときの最小 2 乗。
+戻り値は $\{a,\,b,\,\chi^2,\,\nu,\,\text{scale}\}$（\verb~f_{\ma{ab},1}~ が切片，\verb~f_{\ma{ab},2}~ が傾き）。$a$ と $b$ には相関まで入った不確かさが付きます。
+
+\subsection{既存のレポートを ProTeX の形にする（\texttt{convert\_report.ps1}）}
+手で数値を打ったレポートの数値を，半コメント文の定義に移して，本文を \verb~\tl{}~ に置き換える道具です（Windows の PowerShell）。
+仕様ファイルに，数値の文字列（\verb~1.8573 \pm 0.0010~ など），定義する名前，計算で出せるものは式を書きます。
+\begin{code}
+.\convert_report.ps1 -Spec spec_example.ps1
+\end{code}
+\begin{itemize}
+\item 式を書いた値は，実際に計算して，本文の値と一致したものだけを「計算値」にします。一致しない（元は丸める前の値で計算していた）ものは，本文の値を「入力値」として定義するので，組版結果は変わりません。
+\item 本文と表示が変わる値（\verb~3.07 \pm 0.039~ が \verb~3.070 \pm 0.039~ になる，など）は，置き換えずに残します。
+\item 表の行は \verb~Add-Table~ で列ごとのリストにできます。\verb~(m \pm e)\times10^{n}~ の形にも対応します。
+\item 物理学実験 1-B の 7 つのレポート（ダイオード 3，オシロスコープ，半導体の予習，減衰振動，電流と磁場の表 2）で，元の PDF と同じ文字になることを確認しました。
+\end{itemize}
+\verb~\lg~（常用対数）も式に書けます。
+\section{半コメント文の PDF（もう 1 つの出力）}
+組版すると，普通の文書の PDF のほかに，\textbf{半コメント文だけの文書}（\verb~<名前>-half.pdf~）ができます。
+VS Code では，LaTeX の欄の「半コメント文を表示」から開けます（ProTeX の拡張機能が入れます）。
+\begin{longtable}{L{70mm}L{90mm}}
+\toprule 内容 & 表示 \\ \midrule \endhead
+\verb~名前 \equiv 式~ & 「名前 $\equiv$ 式 $=$ 数値を代入した式 $=$ 値」に広げる。掛け算の間には \verb~\cdot~ を入れる \\
+\verb~\mathrm{abs}(x)~ & $|x|$ \\
+\verb~\mathrm{val}(x)~ & $\bar{x}$（最良値） \\
+\verb~\mathrm{err}(x)~ & $\sigma_x$（不確かさは $\sigma$） \\
+\verb~\mathrm{table}(式, i, 1, n)~ & 式を $i=1,\dots,n$ で並べたリスト $\{\text{式}\}_{i=1}^{n}$ \\
+長い式 & ページの幅を超えそうな行は，\verb~=~，\verb~\equiv~，\verb~\pm~，\verb~\cdot~，\verb~+~，\verb~-~ のところで自動で改行する \\
+長い説明（\verb~%~ のコメント） & 式の下の行に，幅に合わせて折り返す \\
+\bottomrule
+\end{longtable}
+数値の代入と値は，定義した順に実行した結果です。あとで書き換えた変数など，値が合わない行は広げずにそのまま出します。
+
+\section{よくある失敗}
+\begin{longtable}{L{62mm}L{98mm}}
+\toprule 症状 & 原因と対処 \\ \midrule \endhead
+値の代わりに \texttt{[ProTeX: …未定義の変数: x]} と出る & 名前の綴りが違うか，半コメント文で定義していない。\verb~\mathrm{ }~ の中の綴りと大文字小文字を確かめる \\
+不確かさの桁が少ない & \verb~\tl~ の既定は 1 桁。\verb~sig=2~ を付ける \\
+表のセルで値が出ない & \verb~S~ 列では \verb~{\tlv{…}}~ のように \verb~{ }~ で包む \\
+リストの要素が整数で出る，または桁が多い & \verb~\mathrm{decimals}(\mathrm{名前}, n)~ を書く \\
+Ctrl+S で組版できない & 日本語のファイル名が原因のことがある。\verb~lualatex ファイル.tex~ を直接実行する \\
+\verb~Environment data undefined~ など，新しい機能が使えない & 文書のフォルダに古い \verb~protex.sty~ がある。消して，\verb~texmf~ のものを使う \\
+\verb~\notag~ の行に番号が付く，空の行にも番号が付く & \verb~\renewcommand{\notag\\}{…}~ のような再定義が原因。消す（\verb~\notag~ は標準で，その行だけ番号なし） \\
+upLaTeX / XeLaTeX で PDF ができない（\verb~pdf_link_obj~） & 図の PDF を dvipdfmx が読めない。\verb~protex_build.ps1~ を使う（Ghostscript で図を作り直す） \\
+XeLaTeX で日本語が出ない & 日本語フォントの指定がない。\verb~protex_build.ps1~ / \verb~protex_pre.lua~ は haranoaji を自動で指定する \\
+数式の外の \verb~\rightarrow~ などで，LuaLaTeX 以外だけ止まる & 数式の外に書いた記号は，LuaLaTeX では通ることがある。\verb~$\rightarrow$~ にする \\
+\bottomrule
+\end{longtable}
+\end{document}

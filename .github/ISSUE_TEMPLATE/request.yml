@@ -1,0 +1,14 @@
+name: 要望・改善
+description: こうしてほしい・分かりにくい
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: どうしてほしいですか
+      description: 困っている場面も書いてください
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: 画面や写真は、この画面に貼り付けて添付できます。

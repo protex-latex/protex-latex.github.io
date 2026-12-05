@@ -1,0 +1,22 @@
+# TeX の生成物
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.dvi
+*.xbb
+*-half.tex
+*-pre.tex
+_protex_py/
+_protex_fig/
+_protex_gp/
+_protex_xl/
+# 拡張の生成物 (.vsix は docs/downloads に置く)
+vscode-extension/resources/
+vscode-extension/*.vsix
+# 個人の作業
+*.bak*
+.vscode/examples/report_example_protex.tex

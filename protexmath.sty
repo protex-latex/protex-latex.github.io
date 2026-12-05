@@ -1,0 +1,14 @@
+%% protexmath.sty --- \usepackage{protexmath} : Mathematica 風の計算。式は TeX の数式で書く (LuaLaTeX 専用)
+%%
+%%   \begin{mathematica}               各行を実行し、値を「式 = 値」で表示する (記号計算・echo が既定)
+%%     \mathrm{expand}((x+y)^3)
+%%     \mathrm{D}(\sin(x)x^2, x)
+%%     \mathrm{series}(\exp(x), x, 0, 5)
+%%     \mathrm{dsolve}(\{y\prime(x) = -y(x) + 1, y(0) = 0\}, y(x))
+%%     \mathrm{plot}(\sin(x), x, 0, 2\pi)
+%%     \mathrm{animate}(\mathrm{plot}(\sin(x - t), x, 0, 6, \text{yrange}=\{-1,1\}), t, 0, 6, 1, 4)
+%%   \end{mathematica}                 末尾に ; を付けた行は値を表示しない
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{protexmath}[2026/12/01 v1.0 Mathematica-style computation on ProTeX]
+\RequirePackage{protex}
+\endinput

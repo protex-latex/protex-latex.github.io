@@ -1,0 +1,18 @@
+%% protexpy.sty --- \usepackage{protexpy} : Python の書き方をそのまま TeX の中で実行する (外部の Python は不要。LuaLaTeX 専用)
+%%
+%%   \begin{python}                 def / for / while / if-elif-else / リスト・内包表記 / f文字列 / lambda / math / numpy / matplotlib
+%%     import numpy as np
+%%     import matplotlib.pyplot as plt
+%%     x = np.linspace(0, 2*np.pi, 100)
+%%     plt.plot(x, np.sin(x), label='sin')   ->  pgfplots の図になる
+%%     plt.show()
+%%   \end{python}                   上にソース、下に print の出力と図。[show=out] で結果だけ。emit(r'\TeX') で TeX をそのまま出力
+%%   式を TeX の数式で書きたいときは \begin{pyprog} (数値) / \begin{pysym} (記号計算) を使う (中身は mathematica 環境と同じ)。
+%%
+%%   本物の Python が要る処理は \begin{pyext} / \begin{pyanim}。物理シミュレーションは protex の \begin{simulation}[kind=...] (純TeX)。
+%%   こちらは初回だけ lualatex の -shell-escape が必要 (結果は _protex_py/ に保存され、2 回目からは不要)。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{protexpy}[2026/12/02 v2.0 Python-style computation on ProTeX]
+\RequirePackage{protex}
+\RequirePackage{graphicx,xcolor,amsmath,amssymb}
+\endinput

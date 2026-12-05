@@ -1,0 +1,27 @@
+\documentclass{ltjsarticle}
+\usepackage{amsmath,siunitx}
+\usepackage{protexmath}
+\begin{document}
+\begin{halfcomment}
+\begin{pyprog}
+\mathrm{L} = \{1078.0, 1075.0, 1075.8\}
+\mathrm{Lm} = \mathrm{mean}(\mathrm{L})
+\mathrm{a} = 13.723 \pm 0.029
+\mathrm{lam} = \frac{\mathrm{a} \cdot 50 \cdot 10^{-3}}{\mathrm{Lm}} \cdot 10^{6}
+\mathrm{xs} = \{1, 2, 3, 4\}
+\mathrm{ys} = \{2.1, 3.9, 6.2, 7.8\}
+\mathrm{fit} = \mathrm{linfit}(\mathrm{xs}, \mathrm{ys})
+\mathrm{sl} = \mathrm{fit}_{2}
+\mathrm{ic} = \mathrm{fit}_{1}
+\mathrm{sq} = \mathrm{table}\left(i^{2}, i, 1, 5\right)
+\mathrm{tot} = \sum_{k=1}^{10} \frac{1}{k^{2}}
+\end{pyprog}
+\mathrm{lam} \cdot 2 \equiv \mathrm{lam2}
+\mathrm{decimals}(\mathrm{L}, 1)
+\end{halfcomment}
+A: \tlv{\mathrm{L}_{2}} B: \tl{\mathrm{Lm}} C: \tl[sig=2]{\mathrm{lam}} D: \tlu{\mathrm{lam}} E: \tlr{\mathrm{lam}}\par
+F: \tl[sci=1]{\mathrm{lam}} G: \tlv[dp=1]{\mathrm{lam2}} H: \tl{\mathrm{sl}} I: \tl{\mathrm{ic}} J: \tlv{\mathrm{sq}_{4}} K: \tlv{\mathrm{tot}}\par
+\begin{align}
+\lambda = \mathrm{lam}\ \mathrm{nm}
+\end{align}
+\end{document}

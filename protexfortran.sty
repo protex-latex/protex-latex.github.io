@@ -1,0 +1,13 @@
+%% protexfortran.sty --- \usepackage{protexfortran} で、文書の中の Fortran (自由形式) をそのまま実行して組版する (LuaLaTeX 専用)
+%%
+%%   \begin{fortran}[input={3 5}]      プログラムをそのまま書く。上にソース、下に実行結果が出る
+%%     program ex1
+%%       integer :: i, j
+%%       read(*,*) i, j
+%%       print *, (2*i+1)**2 - (2*j+1)**2
+%%     end program ex1
+%%   \end{fortran}                     [show=out] 結果だけ / [show=code] ソースだけ。read(10,*) / write(10,*) / open も使える
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{protexfortran}[2026/12/01 v1.0 Fortran-style computation on ProTeX]
+\RequirePackage{protex}
+\endinput

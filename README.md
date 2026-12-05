@@ -1,0 +1,93 @@
+# ProTeX
+
+**Compute inside your TeX document and typeset the results automatically.**
+
+ProTeX is a LuaLaTeX package (other engines through a preprocessor, see below). You write measurements and
+formulas once, in ordinary math notation, inside a hidden block; the body of the document just refers to the
+names, and the numbers (with uncertainties) appear by themselves. Change one measurement and every dependent
+number updates. No external Python, Mathematica, Fortran, or Gnuplot is needed: the computation and the plots run inside Lua.
+
+```latex
+\documentclass{ltjsarticle}
+\usepackage{amsmath,siunitx}
+\usepackage{protexmath}
+\begin{document}
+\begin{halfcomment}            % nothing here appears in the PDF
+\begin{pyprog}
+\mathrm{L}  = \{1078.0, 1075.0, 1075.8\}
+\mathrm{Lm} = \mathrm{mean}(\mathrm{L})            % value ± standard error
+\mathrm{a}  = 13.723 \pm 0.029
+\mathrm{lam} = \frac{\mathrm{a}\cdot 50\cdot 10^{-3}}{\mathrm{Lm}}\cdot 10^{6}
+\end{pyprog}
+\end{halfcomment}
+L = \tl{\mathrm{Lm}}, \quad \lambda = \tl[sig=2]{\mathrm{lam}}\ \mathrm{nm}
+\end{document}
+```
+
+Uncertainties are propagated automatically (correlations through shared symbols are tracked).
+
+## Features
+- Uncertain values (`a \pm da`), `mean` (a column of equal readings gets least count / (2*sqrt(3))), least squares `linfit` / `linfitw`, tables, sums/products, user functions.
+- `\equiv` definitions, `\pt{}` / `\ps{}` (value, signed value), `calcu` (a superset of `align` that computes `{a}{b} =` rows).
+- `data` environment: read Excel ranges (`\import{book.xlsx}`, `\data{T \equiv B2:B20}`), 1-D or 2-D.
+- Built-in plots (`tlplot`, `gnuplot` environment subset): drawn by ProTeX with PDF operators, boxed on four sides with major/minor ticks; no external program.
+- A second output, `<jobname>-half.tex`, typesets the half-comment statements (fractions, substituted numbers) for checking by eye.
+- Small interpreters: `python`, `fortran`, `c` environments (subsets).
+
+## Requirements
+- TeX Live or MiKTeX with **LuaLaTeX** (direct use).
+- Other engines (upLaTeX, pLaTeX, XeLaTeX, pdfLaTeX): use the preprocessor below. It needs `texlua` (always in TeX Live), `protexcompat.sty`, and for upLaTeX/XeLaTeX with PDF figures Ghostscript.
+
+## Installation
+Put the `*.sty` files next to your `.tex` file, or into `texmf/tex/latex/protex/` (MiKTeX: refresh the file-name database).
+Do not leave an old `protex.sty` in a document folder: it hides the installed one.
+Then run `lualatex yourfile.tex`.
+
+## Other TeX engines
+```powershell
+.\protex_build.ps1 report.tex -Engine uplatex     # or xelatex / pdflatex / platex
+```
+`protex_pre.lua` (run by `texlua`) does ProTeX's rewriting ahead of time and writes a plain `report-pre.tex`
+(protex -> `protexcompat`, ltjsarticle -> bxjsarticle, figures via pgfplots, Japanese font for XeLaTeX).
+`protex_build.ps1` also rewrites figure PDFs with Ghostscript into `_protex_fig/` (dvipdfmx cannot read some PDFs).
+Tested on seven lab reports with upLaTeX and XeLaTeX: no errors, same numbers as LuaLaTeX. Compile time is longer than direct LuaLaTeX.
+
+## Files
+| File | Purpose |
+|---|---|
+| `protex.sty` | core engine (generated from `src/`) |
+| `protexmath.sty` | `\usepackage{protexmath}`: `halfcomment`, `pyprog`, `mathematica` environments |
+| `protexpy.sty`, `protexfortran.sty`, `protexc.sty` | `python`, `fortran`, `c` environments |
+| `protexcompat.sty` | minimal package used by preprocessed documents |
+| `protex_pre.lua`, `protex_build.ps1` | preprocessor and build script for other engines |
+| `to_xlsx.ps1` | moves numeric definitions of a half-comment block into an .xlsx and rewrites them as `\data` (Windows + Excel) |
+| `rename_names.lua`, `ma_subscripts.lua`, `frac_convert.lua` | conversion helpers for existing documents |
+| `src/` | Lua sources and `build_sty.ps1` |
+| `examples/` | small working examples |
+| `doc/commands-ja.pdf` / `.tex` | command reference (Japanese) |
+| `CHANGELOG.md` | version history |
+
+## Notes
+- Never redefine `\notag` (e.g. `\renewcommand{\notag\\}{...}` swallows the following `\\`).
+- The documentation and most warning messages are currently in **Japanese**. English documentation is planned.
+- The environment names `mathematica`, `python`, `fortran` only describe the *syntax style*. ProTeX is **not affiliated with, endorsed by, or a replacement for** Wolfram Mathematica, Python, or any Fortran compiler.
+- `pyext` / `pyanim` (real external Python) are optional legacy features and are not included.
+
+## TeX notation rules
+Division is `\frac{a}{b}` or `\dfrac{a}{b}` only (`a/b` and `\div` are errors). Macros you define with `\newcommand` / `\def` in the preamble work inside expressions. `30^\circ` means 30 degrees.
+
+## The C environment
+`\begin{c}[input={...}] ... \end{c}` runs a C program with an interpreter written in Lua (no compiler needed) and typesets the source and its output.
+Supported: int/char/short/long/float/double/_Bool, arrays, pointers, struct/typedef/enum, recursion, function pointers, if/for/while/do/switch, `#define` (also function-like), the common `stdio`/`stdlib`/`string`/`math`/`ctype` functions, `malloc`/`free`, `scanf` (reads the `input` option).
+Not supported: `union`, `goto`, file I/O, bit-fields, user-defined variadic functions, C++.
+
+## Support
+ProTeX is free. If it saves you time, you can support development via GitHub Sponsors / Ko-fi (see the Sponsor button on the repository).
+Bug reports and example documents are also very welcome as issues.
+
+## License
+MIT. See `LICENSE`.
+
+## Website and VS Code extension
+- `docs/` is a static website (open `docs/index.html`; GitHub Pages ready): install steps, guide, the command-reference PDF, and a feedback form that accepts photos.
+- `vscode-extension/` is the VS Code extension (build, diagnostics, snippets); build the .vsix with `package.ps1`.

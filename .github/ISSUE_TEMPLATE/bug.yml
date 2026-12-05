@@ -1,0 +1,32 @@
+name: 不具合報告
+description: エラーが出る・結果が合わない
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が起きましたか
+      description: エラーメッセージがあれば貼り付けてください
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現の手順 (小さな .tex があると助かります)
+  - type: input
+    id: ver
+    attributes:
+      label: ProTeX のバージョン
+      placeholder: "例: 1.10.0"
+  - type: dropdown
+    id: engine
+    attributes:
+      label: 使った TeX
+      options: [LuaLaTeX, upLaTeX, pLaTeX, XeLaTeX, pdfLaTeX]
+  - type: input
+    id: os
+    attributes:
+      label: OS
+  - type: markdown
+    attributes:
+      value: 画面や写真は、この画面に貼り付けて添付できます。個人情報が写っていないか確認してください。

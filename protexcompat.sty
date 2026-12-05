@@ -1,0 +1,12 @@
+%% protexcompat.sty --- protex_pre.lua が作る .tex 用の、最小のパッケージ (どの TeX でも使える)
+%%   ProTeX の書き換えは、前処理 (texlua protex_pre.lua) がすでに済ませている。ここは、その .tex が使う定義だけ。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{protexcompat}[2026/12/05 v1.0 ProTeX output (any engine)]
+\RequirePackage{amsmath,amssymb,graphicx,xcolor}
+\providecommand{\tl}[2][]{\textbf{[ProTeX]}}
+\providecommand{\tlv}[2][]{\tl{}}\providecommand{\tlu}[2][]{\tl{}}\providecommand{\tlr}[2][]{\tl{}}
+\providecommand{\tlcalc}[2][]{\tl{}}\providecommand{\tlprop}[2][]{\tl{}}
+\providecommand{\pt}[2][]{\tl{}}\providecommand{\ps}[2][]{\tl{}}
+\newenvironment{tlout}{\begin{quote}\small}{\end{quote}}
+\newenvironment{tlcode}{\begin{quote}\small}{\end{quote}}
+\endinput
