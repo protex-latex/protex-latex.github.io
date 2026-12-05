@@ -1552,6 +1552,48 @@ def("fgets", ptrto(TCHAR), function(av)
   return topt(av[1])
 end)
 
+-- C++ (Cplpl) の変換器が使う補助 (名前が __ で始まる)
+local function cfmt(v)
+  local s
+  if mtype(v) == "integer" then s = tostring(v)
+  elseif type(v) == "number" then
+    local pr = S.cprec or 6
+    if S.cfixed == 1 then s = sformat("%." .. pr .. "f", v)
+    elseif S.cfixed == 2 then s = sformat("%." .. pr .. "e", v)
+    else s = sformat("%." .. pr .. "g", v) end
+  else s = "?" end
+  if S.cw then local w = S.cw; S.cw = nil; if #s < w then s = string.rep(" ", w - #s) .. s end end
+  return s
+end
+def("__co", TINT, function(av) emit(cfmt(av[1])); return 0 end)
+def("__cos", TINT, function(av)
+  local s = cstr(av[1])
+  if S.cw then local w = S.cw; S.cw = nil; if #s < w then s = string.rep(" ", w - #s) .. s end end
+  emit(s); return 0
+end)
+def("__coc", TINT, function(av) emit(schar(toint(av[1]) & 255)); return 0 end)
+def("__cfixed", TINT, function(av) S.cfixed = toint(av[1]); return 0 end)
+def("__cprec", TINT, function(av) S.cprec = toint(av[1]); return 0 end)
+def("__cw", TINT, function(av) S.cw = toint(av[1]); return 0 end)
+def("__tos", ptrto(TCHAR), function(av)
+  local v = av[1]
+  if mtype(v) == "integer" then return str_obj(tostring(v)) end
+  return str_obj(sformat("%f", v))
+end)
+def("__getline", ptrto(TCHAR), function()
+  if S.ip > #S.inp then return str_obj("") end
+  local e = S.inp:find("\n", S.ip, true)
+  local line = S.inp:sub(S.ip, (e or (#S.inp + 1)) - 1)
+  S.ip = (e or #S.inp) + 1
+  return str_obj((line:gsub("\r$", "")))
+end)
+def("__getword", ptrto(TCHAR), function()
+  inp_skipws()
+  local m = S.inp:match("^%S+", S.ip)
+  if not m then return str_obj("") end
+  S.ip = S.ip + #m
+  return str_obj(m)
+end)
 -- 終了・メモリ
 def("exit", TVOID, function(av) error({ exit = toint(av[1]) }, 0) end)
 def("abort", TVOID, function() error("abort() が呼ばれました", 0) end)
@@ -1770,6 +1812,14 @@ local function run_c(lines, o)
   new_state(o)
   local src = table.concat(lines, "\n")
   local errmsg
+  if o.cpp then                                    -- C++ (Cplpl): 変換器は、使うときだけ読み込む
+    local okc, res = pcall(P.cpp_translate, src)
+    if okc then src = res else
+      warn("C++: " .. tostring(res))
+      src = "int main(void) { return 0; }"
+      errmsg = "変換エラー: " .. tostring(res)
+    end
+  end
   local ok, e = pcall(function()
     local macros = {}
     local toks = scan(src, macros, true)

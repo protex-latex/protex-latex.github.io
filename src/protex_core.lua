@@ -4021,8 +4021,9 @@ local function file_block(fname, lines)
 end
 
 function P.run_program(lines, o)
-  if o.lang == "c" then                                  -- C 言語 (protex_c.lua: ビルド時に末尾へ埋め込まれる)
+  if o.lang == "c" or o.lang == "cpp" then                -- C / C++ (protex_c.lua: ビルド時に末尾へ埋め込まれる。C++ は、使うときだけ変換器を読み込む)
     if not P.run_c then error("C の環境は protexc.sty を読み込んでください") end
+    o.cpp = (o.lang == "cpp") or nil
     return P.run_c(lines, o)
   end
   P.brackets = false
@@ -7389,10 +7390,11 @@ function P.process_line(line)
       return ""
     end
     local pn, pb = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" then
+    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" or pn == "Cplpl" or pn == "cpp" then
       local opts = parse_opts(pb:match("^%[(.*)%]%s*$"))
       if pn == "fortran" then opts.lang = "fortran" end
       if pn == "c" then opts.lang = "c" end
+      if pn == "Cplpl" or pn == "cpp" then opts.lang = "cpp" end
       if pn == "python" then opts.lang = "python" end
       if pn == "mathematica" or pn == "pysym" then
         if opts.sym == nil then opts.sym = true end
@@ -7458,11 +7460,12 @@ function P.process_line(line)
     return "%"
   end
   local pname, pbeg = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" then
+  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" or pname == "Cplpl" or pname == "cpp" then
     local optstr = pbeg:match("^%[(.*)%]%s*$")
     local opts = parse_opts(optstr)
     if pname == "fortran" then opts.lang = "fortran" end
     if pname == "c" then opts.lang = "c" end
+    if pname == "Cplpl" or pname == "cpp" then opts.lang = "cpp" end
     if pname == "python" then opts.lang = "python" end
     if pname == "mathematica" or pname == "pysym" then                   -- Mathematica 風: 記号計算モード・各行の値を表示 (式は TeX で書く)
       if opts.sym == nil then opts.sym = true end

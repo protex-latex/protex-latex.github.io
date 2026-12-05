@@ -1,0 +1,37 @@
+﻿\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage{protexc}
+\begin{document}
+\section*{C++ (Cplpl 環境) の例}
+\begin{Cplpl}
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+class Counter {
+public:
+  int n;
+  Counter(int start) : n(start) {}
+  void add(int d) { n += d; }
+};
+
+void swap_ints(int& a, int& b) { int t = a; a = b; b = t; }
+
+int main() {
+  int a = 1, b = 2;
+  swap_ints(a, b);
+  cout << "a=" << a << " b=" << b << endl;
+  vector<int> v;
+  for (int i = 1; i <= 5; i++) v.push_back(i * i);
+  int s = 0;
+  for (int x : v) s += x;
+  cout << "sum=" << s << endl;
+  string name = "ProTeX";
+  cout << name + " (" << name.size() << ")" << endl;
+  Counter c(10);
+  c.add(5);
+  cout << "counter=" << c.n << endl;
+  return 0;
+}
+\end{Cplpl}
+\end{document}

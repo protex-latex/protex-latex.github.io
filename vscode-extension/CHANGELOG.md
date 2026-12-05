@@ -5,3 +5,6 @@
 
 ## 1.1.0
 - LuaLaTeX 以外のエンジンを、protexbridge 経由で直接組版できるようにした (設定 protex.nonLuaMode = bridge、既定)。
+
+## 1.2.0
+- スニペット ptcpp (C++ の Cplpl 環境) と ptc (C の c 環境)。同梱の .sty を更新。

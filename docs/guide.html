@@ -64,6 +64,27 @@ plot $data using 1:2 with points pt 7
 <p>組版すると <code>名前-half.tex</code> もできます。これを組版すると、式・数値を代入した形・値が、手書きの形 (<code>|x|</code>、<code>σ_x</code>、<code>x̄</code> など) で並んだ PDF になり、計算の確認に使えます。例: <a href="pdf/demo-half.pdf">demo-half.pdf</a>。</p>
 <h2>9. 既存のレポートを ProTeX の形にする</h2>
 <p><code>tools/convert_report.ps1</code> が、手で打った数値を半コメント文の定義に移します。式で出せる値は計算させ、本文の値と一致したものだけを「計算値」にします (一致しないものは入力値のまま。組版結果は変わりません)。詳しくは <a href="reference.html">コマンド一覧</a> の該当の節を見てください。</p>
+<h2>10. C / C++ のプログラムを動かす</h2>
+<p><code>\begin{c} ... \end{c}</code> に C のプログラム、<code>\begin{Cplpl} ... \end{Cplpl}</code> に C++ のプログラムを書くと、ソースと実行結果が出ます (<code>\usepackage{protexc}</code>)。外部のコンパイラは要りません。</p>
+<pre><code>\begin{Cplpl}[input={42}]
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main() {
+  vector&lt;int&gt; v;
+  for (int i = 1; i &lt;= 3; i++) v.push_back(i * i);
+  int k;  cin &gt;&gt; k;
+  cout &lt;&lt; "size=" &lt;&lt; v.size() &lt;&lt; " k=" &lt;&lt; k &lt;&lt; endl;
+  return 0;
+}
+\end{Cplpl}</code></pre>
+<ul>
+ <li><strong>C++ の対応</strong>: <code>cout</code> / <code>cin</code> / <code>endl</code> / <code>getline</code> / <code>fixed</code> / <code>setprecision</code> / <code>setw</code>、<code>bool</code>・<code>auto</code>、参照渡し (<code>T&amp;</code>)、<code>new</code>・<code>delete</code>、既定の引数、範囲 <code>for</code>、<code>class</code>・<code>struct</code> (メンバ関数・コンストラクタ)、<code>vector</code>、<code>string</code>。</li>
+ <li><strong>非対応</strong>: テンプレート、継承、演算子のオーバーロード、デストラクタ、<code>map</code> / <code>set</code> など。</li>
+ <li>C の環境と同じで、割り算は <code>/</code> ではなく <code>\frac{a}{b}</code> で書きます。</li>
+ <li>C++ の変換器は、<code>Cplpl</code> を使ったときだけ読み込まれるので、ほかの機能は重くなりません。</li>
+</ul>
+<p>実際に組版した例: <a href="pdf/cpp-sample.pdf" target="_blank" rel="noopener">cpp-sample.pdf</a> (ソース: <a href="examples/cpp_sample.tex">cpp_sample.tex</a>)。</p>
 </main>
 <script src="assets/config.js"></script><script src="assets/site.js"></script>
 </body></html>

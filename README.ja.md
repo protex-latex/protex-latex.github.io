@@ -54,3 +54,6 @@ TeX の文書の中で計算をして、結果を本文に自動で入れる Lua
 
 ## どの TeX でも、そのまま (1.11)
 - `uplatex -shell-escape doc.tex` (xelatex / pdflatex も): 前文に `\usepackage{protex}` を書いたままで、`protexbridge.sty` が本文を `texlua protex_pre.lua` で書き換えて読み込みます。`-shell-escape`、`protexbridge.sty`、`protexcompat.sty`、`protex_pre.lua` と、そのエンジンで使えるクラスが要ります。確認: upLaTeX・XeLaTeX・pdfLaTeX (小さな例)。未確認: pLaTeX・Overleaf。
+
+## C++ (Cplpl 環境, 1.12)
+- `\begin{Cplpl} ... \end{Cplpl}` で C++ のサブセット (iostream、参照、メンバ関数・コンストラクタつきの class/struct、vector、string、new/delete、範囲 for、auto) が動きます。C に直してから、同じインタプリタで実行します。変換器は、この環境を使ったときだけ読み込みます。非対応: テンプレート、継承、演算子のオーバーロード、デストラクタ、vector・string 以外の STL。

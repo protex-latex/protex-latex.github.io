@@ -65,3 +65,6 @@
 
 ## 1.11.1
 - Added mathematica.sty to the repository (\usepackage{mathematica} is used by the examples and the site but the file was missing from the public tree); the VS Code extension bundles it. Added docs/downloads/overleaf-test.zip (demo + .sty) for trying ProTeX on Overleaf.
+
+## 1.12.0
+- Added the `Cplpl` environment (alias `cpp`): a C++ subset translated to the C subset (src/protex_cpp.lua, embedded in protex.sty as a string and loaded only on first use): iostream (cout/cin/endl/getline/fixed/setprecision/setw), bool/nullptr/auto, reference parameters and variables, new/delete, default arguments, class/struct with member functions, constructors and this, vector<int|double|char|long|string>, string, range-for. Division still uses \frac. Added `\lg` earlier; added tests/test_cpp.lua.

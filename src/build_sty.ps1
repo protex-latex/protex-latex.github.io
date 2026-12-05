@@ -6,7 +6,10 @@ $cblock = "-- ===== C 言語 (protex_c.lua を埋め込み) =====`nP.run_c = (fu
 $lua = (Get-Content "$P\開発用\protex_core.lua" -Raw -Encoding UTF8) -replace "(?m)^return P\s*$",""
 $xlua = (Get-Content "$P\開発用\protex_xl.lua" -Raw -Encoding UTF8) + "`n" + (Get-Content "$P\開発用\protex_plot_native.lua" -Raw -Encoding UTF8)
 $xblock = "-- ===== Excel / Gnuplot (protex_xl.lua を埋め込み) =====`n;(function(...)`n" + $xlua.TrimEnd() + "`nend)(P, esc_text, warn)`n"
-$lua = $lua.TrimEnd() + "`n" + $cblock + $xblock
+$cpplua = (Get-Content "$P\開発用\protex_cpp.lua" -Raw -Encoding UTF8)
+if ($cpplua.Contains("]==]")) { throw "protex_cpp.lua に ]==] が含まれています" }
+$cppblock = "-- ===== C++ (protex_cpp.lua を埋め込み。使うときだけ読み込む) =====`nP.cpp_src = [==[`n" + $cpplua.TrimEnd() + "`n]==]`nP.cpp_translate = function(s) if not P.cpp_mod then P.cpp_mod = assert(load(P.cpp_src, `"protex_cpp`"))() end return P.cpp_mod.translate(s) end`n"
+$lua = $lua.TrimEnd() + "`n" + $cblock + $cppblock + $xblock
 $head = @"
 %% protex.sty --- ProTeX: TeX の文書の中で計算して、結果を自動で組版する (LuaLaTeX 専用・外部プログラム不要)
 %%

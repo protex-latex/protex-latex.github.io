@@ -382,6 +382,32 @@ Gnuplot を呼びます（あれば。図は \verb~_protex_gp/~ に保存され�
 \verb~\begin{c} … \end{c}~ に C のプログラムを書くと，ProTeX が実行して結果を組版します
 （整数・実数・配列・ポインタ・構造体・\verb~malloc~・関数・再帰・\verb~printf~/\verb~scanf~）。割り算は \verb~\frac{a}{b}~。
 
+\subsection{\texttt{Cplpl} 環境（C++ のサブセット）}
+\begin{code}
+\begin{Cplpl}[input={42}]
+#include <iostream>
+#include <vector>
+using namespace std;
+int main() {
+  vector<int> v;
+  for (int i = 1; i <= 3; i++) v.push_back(i * i);
+  int k;  cin >> k;
+  cout << "size=" << v.size() << " k=" << k << endl;
+  return 0;
+}
+\end{Cplpl}
+\end{code}
+C++ の書き方で書くと，C の環境と同じに，ソースと実行結果が出ます（\verb~\begin{cpp}~ でも同じ）。C++ のコードは，C の環境の前に，C に直されてから実行されます。変換器は，\verb~Cplpl~ を使ったときだけ読み込まれるので，ほかの機能は重くなりません。
+\begin{itemize}
+\item \textbf{対応}：\verb~cout~，\verb~cin~，\verb~endl~，\verb~getline~，\verb~fixed~，\verb~setprecision~，\verb~setw~，\verb~using namespace std~，\verb~std::~，\verb~bool~・\verb~true~・\verb~false~・\verb~nullptr~，\verb~auto~（\verb~int~・\verb~double~・\verb~char~・\verb~string~ になる初期化式）。
+\item 参照渡し（\verb~T&~，\verb~const T&~）と参照変数，\verb~new~・\verb~delete~，既定の引数，範囲 \verb~for~（\verb~vector~・配列・文字列。\verb~auto&~ も）。
+\item \verb~class~・\verb~struct~（データメンバ，クラスの中に書いたメンバ関数，コンストラクタ（初期化子リストも），\verb~this~）。
+\item \verb~vector<int|double|char|long|string>~（\verb~push_back~，\verb~size~，\verb~empty~，\verb~back~，\verb~front~，\verb~at~，\verb~[ ]~，\verb~clear~，\verb~pop_back~，\verb~resize~，\verb~vector<int> v(n, 値)~，\verb~{1, 2, 3}~ での初期化）。
+\item \verb~string~（\verb~+~，\verb~+=~，\verb~==~，\verb~<~，\verb~size~・\verb~length~，\verb~substr~，\verb~find~，\verb~[ ]~，\verb~c_str~，\verb~to_string~，\verb~stoi~，\verb~stod~）。
+\item \textbf{非対応}：テンプレート，継承・仮想関数，演算子のオーバーロード，デストラクタ，\verb~namespace~ の定義，例外，\verb~map~・\verb~set~ など，\verb~vector<vector<...>>~，クラスの外に書くメンバ関数の本体，\verb~union~・\verb~goto~・ファイル入出力（C と同じ）。
+\item 割り算は，C の環境と同じに，\verb~/~ ではなく \verb~\frac{a}{b}~ か \verb~\dfrac{a}{b}~ で書きます。
+\item 実行エラーや変換エラーの行番号は，変換したあとのコードの行です（ほぼ元の行と同じ）。
+\end{itemize}
 \subsection{重み付き最小 2 乗}
 \verb~\mathrm{linfitw}(xs, ys, sy, sx)~：$x$ にも $y$ にも不確かさがあるときの最小 2 乗。
 戻り値は $\{a,\,b,\,\chi^2,\,\nu,\,\text{scale}\}$（\verb~f_{\ma{ab},1}~ が切片，\verb~f_{\ma{ab},2}~ が傾き）。$a$ と $b$ には相関まで入った不確かさが付きます。

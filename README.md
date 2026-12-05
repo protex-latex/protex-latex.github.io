@@ -96,3 +96,6 @@ MIT. See `LICENSE`.
 
 ## Any TeX engine, directly (1.11)
 - `uplatex -shell-escape doc.tex` (also xelatex / pdflatex): with `\usepackage{protex}` in the preamble, `protexbridge.sty` rewrites the body with `texlua protex_pre.lua` and reads it back. Needs `-shell-escape`, `protexbridge.sty`, `protexcompat.sty`, `protex_pre.lua` (and a class the engine supports). Tested: upLaTeX, XeLaTeX, pdfLaTeX (small examples). Untested: pLaTeX, Overleaf.
+
+## C++ (Cplpl environment, 1.12)
+- `\begin{Cplpl} ... \end{Cplpl}` runs a C++ subset (iostream, references, class/struct with member functions and constructors, vector, string, new/delete, range-for, auto). It is translated to the C subset and run by the same interpreter; the translator is loaded only when this environment is used. Not supported: templates, inheritance, operator overloading, destructors, STL containers other than vector/string.
