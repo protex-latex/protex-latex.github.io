@@ -258,6 +258,18 @@ local function parse_primary()
     return node("id", t, v)
   elseif t.t == "op" then
     local v = t.v
+    if v == "(" and LANG == "julia" then
+      local d, q = 0, TP
+      while TK[q] do local x = TK[q]; if x.t == "op" and x.v == "(" then d = d + 1 elseif x.t == "op" and x.v == ")" then d = d - 1; if d == 0 then break end elseif x.t == "eof" then break end q = q + 1 end
+      local a = TK[q + 1]
+      if a and a.t == "op" and a.v == "->" then
+        local params = {}
+        TP = TP + 1
+        while not isop(")") do params[#params + 1] = { name = nxt().v }; if not accept(",") then break end end
+        expect(")"); TP = TP + 1; skipnl_only()
+        return node("func", t, params, { k = "block", l = t.l, node("expr", t, parse_expr()) })
+      end
+    end
     if v == "(" then
       TP = TP + 1
       local si, sm = INIDX, INMAT; INMAT = false
@@ -358,11 +370,20 @@ local function parse_mul()
   while true do
     local t = peek()
     local op = t.t == "op" and t.v or nil
-    if not (op == "*" or op == "/" or op == ".*" or op == "./" or op == "%mod" or op == "%%" or op == "%*%" or op == "%/%") then break end
+    if not (op == "*" or op == "/" or op == ".*" or op == "./" or op == "%mod" or op == "%%" or op == "%*%" or op == "%/%") then
+      -- TeX の省略した掛け算: 3x, 2\pi, 2(x+1)  (数のすぐあとに、空白なしで続く名前・命令・括弧)
+      if left.k == "num" and not t.sp and (t.t == "id" or t.t == "cmd" or (t.t == "op" and t.v == "(")) and not INMAT then
+        local right = (LANG == "r") and parse_range_r() or parse_unary()
+        left = node("bin", t, "*", left, right)
+        goto continue
+      end
+      break
+    end
     if INMAT and t.sp and not peek(1).sp and false then break end
     TP = TP + 1
     local right = (LANG == "r") and parse_range_r() or parse_unary()
     left = node("bin", t, op == "%%" and "%mod" or op, left, right)
+    ::continue::
   end
   return left
 end
@@ -1512,6 +1533,13 @@ local function install()
     G.round = G.round
     G.is_null = nil
   end
+  local function cf(fn, l) return function(x) local v = call_fn(fn, { x }, {}, l); return tonum(v, l) end end
+  G.__int = function(a, _, l) return P.calc().nint(cf(a[1], l), tonum(a[2]), tonum(a[3])) end
+  G.__int_indef = function() rerr("不定積分は数値では求められません (\\int_{a}^{b} の形で書いてください)") end
+  G.__lim = function(a, _, l) return P.calc().nlim(cf(a[1], l), tonum(a[2])) end
+  G.__d = function(a, _, l) return P.calc().nder(cf(a[1], l), tonum(a[2]), a[3] and floor(tonum(a[3])) or 1) end
+  G.__sum = function(a, _, l) local acc = (LANG == "julia") and 0 or 0.0; for i = floor(tonum(a[2])), floor(tonum(a[3])) do acc = acc + tonum(call_fn(a[1], { (LANG == "julia") and i or i + 0.0 }, {}, l), l) end return acc end
+  G.__prod = function(a, _, l) local acc = (LANG == "julia") and 1 or 1.0; for i = floor(tonum(a[2])), floor(tonum(a[3])) do acc = acc * tonum(call_fn(a[1], { (LANG == "julia") and i or i + 0.0 }, {}, l), l) end return acc end
   G.exit = function() error({ exitsig = true }, 0) end
   G.error = function(a) rerr(tostring(a[1])) end
   G.stop = G.error
@@ -1639,6 +1667,7 @@ local function run_lang(lines, o, lang)
   S = { depth = 0, steps = 0, maxsteps = tonumber(o.maxsteps) or 3000000, rnd = 12345 }
   install()
   local src = table.concat(lines, "\n")
+  if src:find("\\", 1, true) and P.calc().needed(src, lang) then src = P.calc().rewrite(src, lang) end
   local errmsg
   local ok, e = pcall(function()
     TK, TP, INMAT, INIDX = lex(src), 1, false, nil

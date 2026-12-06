@@ -495,6 +495,15 @@ q = \mathrm{quaternion}(1,2,3,4)
 \item Java・JavaScript（\verb~java~・\verb~js~），MATLAB/Octave・Julia・R（\verb~matlab~・\verb~julia~・\verb~R~），C++（\verb~Cplpl~），\verb~pythonpl~，\verb~mathematicapl~：専用の環境で，使ったときだけ読み込まれます。
 \item Python のビット演算（\verb~\wedge \vee \oplus \ll \gg~）と論理記号（\verb~\land \lor \neg~）は \verb~pythonpl~ でだけ使えます。通常の \verb~python~ では使えません。
 \end{itemize}
+\subsection{TeX の書き方の微積分（言語どれでも）}
+\begin{code}
+\begin{js}
+let x = 2;
+console.log(\int_{0}^{2} (3x^2+2x)\,dx, \frac{d}{dx} x^3, \lim_{x \to 0} \frac{\sin(x)}{x});
+\end{js}
+\end{code}
+\verb~\int_{a}^{b} f\,dx~，\verb~\sum_{k=1}^{n} f~，\verb~\prod_{k=1}^{n} f~，\verb~\lim_{x \to a} f~，\verb~\frac{d}{dx} f~，\verb~\frac{d^2}{dx^2} f~，\verb~\frac{\partial}{\partial x} f~，\verb~\partial_x f~ は，Python・JavaScript・Java・MATLAB・Julia・R のプログラムの中でも，そのまま書けます（Python の \verb~\sum \prod~ は，もとからの TeX 記法で動きます）。数値で計算します（積分は適応シンプソン法，微分は中心差分で 2 階まで，極限は左右から）。\verb~\infty~ の積分・極限も可です。JavaScript・Java・MATLAB・Julia・R では，\verb~3x^2~ や \verb~2\pi~ のように，数のあとの掛け算の記号を省けます。該当する命令がある行だけ処理するので，ふつうのプログラムは軽いままです。
+C・C++・Fortran には，関数を値として渡す仕組みがないため，対応していません。式を分けて書いてください。
 \subsection{TeX 優先の記号（すべての言語に共通）}
 TeX と記号が重なるときは TeX の意味を使い，もとの機能は TeX の命令で書きます。
 \begin{center}\begin{tabular}{ll}

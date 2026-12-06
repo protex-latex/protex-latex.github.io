@@ -4127,6 +4127,7 @@
 %|end
 %|
 %|function P.mathpl() if not P.mpl_mod then P.mpl_mod = assert(load(P.mathpl_src, "protex_mathpl"))() end return P.mpl_mod end
+%|function P.calc() if not P.calc_mod then P.calc_mod = assert(load(P.calc_src, "protex_calc"))() end return P.calc_mod end
 %|function P.hyper() if not P.hc_mod then P.hc_mod = assert(load(P.hyper_src, "protex_hyper"))() end return P.hc_mod end
 %|function P.run_program(lines, o)
 %|  if o.lang == "java" or o.lang == "js" then return P.jsjava_run(lines, o, o.lang) end
@@ -4171,6 +4172,15 @@
 %|    for k in pairs(V) do V[k] = nil end
 %|    for k, v in pairs(P.pystate) do V[k] = v end
 %|    local plines = o.pl and P.pl_prepare(lines, V) or lines
+%|    do                                                         -- TeX の微積分 (\int \lim \frac{d}{dx} ...): 該当する行だけ書き換える
+%|      local need = false
+%|      for _, ln in ipairs(plines) do if ln:find("\\", 1, true) and P.calc_needed(ln) then need = true; break end end
+%|      if need then
+%|        local cp = {}
+%|        for i, ln in ipairs(plines) do cp[i] = (ln:find("\\", 1, true) and P.calc_needed(ln)) and P.calc().rewrite(ln, "python") or ln end
+%|        plines = cp
+%|      end
+%|    end
 %|    P.pyplus = o.pl and true or nil
 %|    local okp, ep = pcall(P.python_run, plines)
 %|    P.pyplus = nil
@@ -6846,6 +6856,12 @@
 %|  end
 %|  return out
 %|end
+%|function P.pyfn(f) if type(f) == "table" and f.__fn then return f.__fn end error("関数ではありません") end
+%|PYF.__int = function(a) local f = P.pyfn(a[1]); return P.calc().nint(function(x) return pynum(f(x)) end, pynum(a[2]), pynum(a[3])) end
+%|PYF.__int_indef = function() error("不定積分は数値では求められません (\\int_{a}^{b} の形で書いてください)") end
+%|PYF.__lim = function(a) local f = P.pyfn(a[1]); return P.calc().nlim(function(x) return pynum(f(x)) end, pynum(a[2])) end
+%|PYF.__d = function(a) local f = P.pyfn(a[1]); return P.calc().nder(function(x) return pynum(f(x)) end, pynum(a[2]), a[3] and math.floor(pynum(a[3])) or 1) end
+%|function P.calc_needed(s) return P.calc_src ~= nil and P.calc().needed(s, "python") end
 %|PYF.dot = function(a) local t = 0; local p, q = pylist(a[1]), pylist(a[2]); for i = 1, #p do t = t + pynum(p[i]) * pynum(q[i]) end; return t end
 %|-- 不確かさ・記号計算 (この言語の機能) はそのまま使える
 %|for _, nm in ipairs({ "meas", "stdev", "sem", "val", "err", "relerr", "meanval" }) do PYF[nm] = function(a) return NAMED[nm](table.unpack(a)) end end
@@ -12067,7 +12083,13 @@
 %|    local t = peek()
 %|    local op = t.t == "op" and t.v or nil
 %|    if op == "&&" then op = "and" elseif op == "&" then op = "and" end
-%|    if t.t == "id" and t.v == "instanceof" and minp <= 6 then
+%|    if (t.t == "id" or t.t == "cmd") and left.k == "num" and 9 >= minp and t.v ~= "instanceof" then   -- TeX の省略した掛け算: 3x, 2\pi
+%|      local right = parse_binary(10)
+%|      left = node("bin", t, "*", left, right)
+%|    elseif t.t == "op" and t.v == "(" and left.k == "num" and 9 >= minp then
+%|      local right = parse_binary(10)
+%|      left = node("bin", t, "*", left, right)
+%|    elseif t.t == "id" and t.v == "instanceof" and minp <= 6 then
 %|      TP = TP + 1; local cn = ident(); left = node("instanceof", t, left, cn)
 %|    else
 %|      local p = op and PREC[op]
@@ -13673,6 +13695,14 @@
 %|  G.__min = native(function(a) local m = numof(a[1]); for i = 2, #a do m = math.min(m, numof(a[i])) end return m end)
 %|  G.__gcd = native(function(a) local x, y = toint(numof(a[1])), toint(numof(a[2])); x, y = math.abs(x), math.abs(y); while y ~= 0 do x, y = y, x % y end return x end)
 %|  G.__deg = fn1(function(x) return x * 180 / math.pi end)
+%|  G.e = math.exp(1)
+%|  local function cf(fn, ...) return function(x) return numof(call_fn(fn, { x })) end end
+%|  G.__int = native(function(a) return P.calc().nint(cf(a[1]), numof(a[2]), numof(a[3])) end)
+%|  G.__int_indef = native(function() throw("不定積分は数値では求められません (\\int_{a}^{b} の形で書いてください)") end)
+%|  G.__lim = native(function(a) return P.calc().nlim(cf(a[1]), numof(a[2])) end)
+%|  G.__d = native(function(a) return P.calc().nder(cf(a[1]), numof(a[2]), a[3] and toint(numof(a[3])) or 1) end)
+%|  G.__sum = native(function(a) local acc = 0; for i = toint(numof(a[2])), toint(numof(a[3])) do acc = acc + numof(call_fn(a[1], { i })) end return acc end)
+%|  G.__prod = native(function(a) local acc = 1; for i = toint(numof(a[2])), toint(numof(a[3])) do acc = acc * numof(call_fn(a[1], { i })) end return acc end)
 %|  G.__floor_ = nil
 %|end
 %|
@@ -13682,6 +13712,7 @@
 %|  S = { depth = 0, steps = 0, maxsteps = tonumber(o.maxsteps) or 5000000, inp = tostring(o.input or ""), ip = 1, rnd = 12345 }
 %|  install_globals()
 %|  local src = table.concat(lines, "\n")
+%|  if src:find("\\", 1, true) and P.calc().needed(src, lang) then src = P.calc().rewrite(src, lang) end
 %|  local errmsg
 %|  local ok, e = pcall(function()
 %|    TK, TP = lex(src, lang), 1
@@ -14024,6 +14055,18 @@
 %|    return node("id", t, v)
 %|  elseif t.t == "op" then
 %|    local v = t.v
+%|    if v == "(" and LANG == "julia" then
+%|      local d, q = 0, TP
+%|      while TK[q] do local x = TK[q]; if x.t == "op" and x.v == "(" then d = d + 1 elseif x.t == "op" and x.v == ")" then d = d - 1; if d == 0 then break end elseif x.t == "eof" then break end q = q + 1 end
+%|      local a = TK[q + 1]
+%|      if a and a.t == "op" and a.v == "->" then
+%|        local params = {}
+%|        TP = TP + 1
+%|        while not isop(")") do params[#params + 1] = { name = nxt().v }; if not accept(",") then break end end
+%|        expect(")"); TP = TP + 1; skipnl_only()
+%|        return node("func", t, params, { k = "block", l = t.l, node("expr", t, parse_expr()) })
+%|      end
+%|    end
 %|    if v == "(" then
 %|      TP = TP + 1
 %|      local si, sm = INIDX, INMAT; INMAT = false
@@ -14124,11 +14167,20 @@
 %|  while true do
 %|    local t = peek()
 %|    local op = t.t == "op" and t.v or nil
-%|    if not (op == "*" or op == "/" or op == ".*" or op == "./" or op == "%mod" or op == "%%" or op == "%*%" or op == "%/%") then break end
+%|    if not (op == "*" or op == "/" or op == ".*" or op == "./" or op == "%mod" or op == "%%" or op == "%*%" or op == "%/%") then
+%|      -- TeX の省略した掛け算: 3x, 2\pi, 2(x+1)  (数のすぐあとに、空白なしで続く名前・命令・括弧)
+%|      if left.k == "num" and not t.sp and (t.t == "id" or t.t == "cmd" or (t.t == "op" and t.v == "(")) and not INMAT then
+%|        local right = (LANG == "r") and parse_range_r() or parse_unary()
+%|        left = node("bin", t, "*", left, right)
+%|        goto continue
+%|      end
+%|      break
+%|    end
 %|    if INMAT and t.sp and not peek(1).sp and false then break end
 %|    TP = TP + 1
 %|    local right = (LANG == "r") and parse_range_r() or parse_unary()
 %|    left = node("bin", t, op == "%%" and "%mod" or op, left, right)
+%|    ::continue::
 %|  end
 %|  return left
 %|end
@@ -15278,6 +15330,13 @@
 %|    G.round = G.round
 %|    G.is_null = nil
 %|  end
+%|  local function cf(fn, l) return function(x) local v = call_fn(fn, { x }, {}, l); return tonum(v, l) end end
+%|  G.__int = function(a, _, l) return P.calc().nint(cf(a[1], l), tonum(a[2]), tonum(a[3])) end
+%|  G.__int_indef = function() rerr("不定積分は数値では求められません (\\int_{a}^{b} の形で書いてください)") end
+%|  G.__lim = function(a, _, l) return P.calc().nlim(cf(a[1], l), tonum(a[2])) end
+%|  G.__d = function(a, _, l) return P.calc().nder(cf(a[1], l), tonum(a[2]), a[3] and floor(tonum(a[3])) or 1) end
+%|  G.__sum = function(a, _, l) local acc = (LANG == "julia") and 0 or 0.0; for i = floor(tonum(a[2])), floor(tonum(a[3])) do acc = acc + tonum(call_fn(a[1], { (LANG == "julia") and i or i + 0.0 }, {}, l), l) end return acc end
+%|  G.__prod = function(a, _, l) local acc = (LANG == "julia") and 1 or 1.0; for i = floor(tonum(a[2])), floor(tonum(a[3])) do acc = acc * tonum(call_fn(a[1], { (LANG == "julia") and i or i + 0.0 }, {}, l), l) end return acc end
 %|  G.exit = function() error({ exitsig = true }, 0) end
 %|  G.error = function(a) rerr(tostring(a[1])) end
 %|  G.stop = G.error
@@ -15405,6 +15464,7 @@
 %|  S = { depth = 0, steps = 0, maxsteps = tonumber(o.maxsteps) or 3000000, rnd = 12345 }
 %|  install()
 %|  local src = table.concat(lines, "\n")
+%|  if src:find("\\", 1, true) and P.calc().needed(src, lang) then src = P.calc().rewrite(src, lang) end
 %|  local errmsg
 %|  local ok, e = pcall(function()
 %|    TK, TP, INMAT, INIDX = lex(src), 1, false, nil
@@ -15841,6 +15901,241 @@
 %|    return true, C.NAMED[name](table.unpack(a))
 %|  end
 %|  return false
+%|end
+%|
+%|return M
+%|]==]
+%|-- ===== TeX の微積分 (使うときだけ読み込む) =====
+%|P.calc_src = [==[
+%|-- ProTeX の「TeX の書き方の微積分」を、プログラムの言語 (Python・JavaScript・Java・MATLAB・Julia・R) で使えるようにする。
+%|--   \int_{a}^{b} f(x) \, dx    \sum_{k=1}^{n} f(k)    \prod_{k=1}^{n} f(k)    \lim_{x \to a} f(x)
+%|--   \frac{d}{dx} f(x)   \frac{d^2}{dx^2} f(x)   \frac{\partial}{\partial x} f   \partial_x f
+%|-- 文字列の書き換えで、__int(関数, a, b) などの呼び出しに直す。計算は数値 (積分は適応シンプソン法、微分は中心差分)。
+%|-- 該当する命令がある行だけを処理するので、ふつうのプログラムは軽いまま。使うときだけ読み込まれる。
+%|local M = {}
+%|local floor, abs, huge = math.floor, math.abs, math.huge
+%|
+%|----------------------------------------------------------------------
+%|-- 数値の道具
+%|----------------------------------------------------------------------
+%|local function tidy(v, sig)
+%|  if type(v) ~= "number" or v ~= v or v == huge or v == -huge then return v end
+%|  local r = tonumber(string.format("%." .. (sig or 10) .. "g", v))
+%|  if abs(r - floor(r + 0.5)) < 10 ^ -(sig or 10) * math.max(1, abs(r)) * 10 then local k = floor(r + 0.5); return math.tointeger(k) or k end
+%|  return r
+%|end
+%|M.tidy = tidy
+%|
+%|function M.nint(f0, lo, hi)
+%|  lo, hi = lo + 0.0, hi + 0.0
+%|  local f = function(x) return f0(x + 0.0) end
+%|  local g = f
+%|  local sign = 1
+%|  if lo > hi then lo, hi = hi, lo; sign = -1 end
+%|  if lo == -huge and hi == huge then
+%|    g = function(t) local u = 1 - t * t; return f(t / u) * (1 + t * t) / (u * u) end; lo, hi = -1 + 1e-9, 1 - 1e-9
+%|  elseif hi == huge then
+%|    local a = lo
+%|    g = function(t) local u = 1 - t; return f(a + t / u) / (u * u) end; lo, hi = 0, 1 - 1e-9
+%|  elseif lo == -huge then
+%|    local b = hi
+%|    g = function(t) local u = 1 - t; return f(b - t / u) / (u * u) end; lo, hi = 0, 1 - 1e-9
+%|  end
+%|  local function simpson(a, b, fa, fm, fb) return (b - a) / 6 * (fa + 4 * fm + fb) end
+%|  local function rec(a, b, fa, fm, fb, whole, eps, depth)
+%|    local m = (a + b) / 2
+%|    local lm, rm = (a + m) / 2, (m + b) / 2
+%|    local flm, frm = g(lm), g(rm)
+%|    local left, right = simpson(a, m, fa, flm, fm), simpson(m, b, fm, frm, fb)
+%|    if depth <= 0 or abs(left + right - whole) <= 15 * eps then return left + right + (left + right - whole) / 15 end
+%|    return rec(a, m, fa, flm, fm, left, eps / 2, depth - 1) + rec(m, b, fm, frm, fb, right, eps / 2, depth - 1)
+%|  end
+%|  local fa, fb, fm = g(lo), g(hi), g((lo + hi) / 2)
+%|  return tidy(sign * rec(lo, hi, fa, fm, fb, simpson(lo, hi, fa, fm, fb), 1e-11, 40), 10)
+%|end
+%|
+%|function M.nder(f, x, n)
+%|  n = n or 1
+%|  x = x + 0.0
+%|  if n == 1 then
+%|    local h = 1e-3 * math.max(1, abs(x))
+%|    return tidy((8 * (f(x + h) - f(x - h)) - (f(x + 2 * h) - f(x - 2 * h))) / (12 * h), 7)
+%|  elseif n == 2 then
+%|    local h = 2e-2 * math.max(1, abs(x))
+%|    local d2 = function(hh) return (f(x + hh) - 2 * f(x) + f(x - hh)) / (hh * hh) end
+%|    return tidy((4 * d2(h / 2) - d2(h)) / 3, 6)
+%|  end
+%|  error("微分は 2 階までです (\\frac{d^n}{dx^n} の n は 1 か 2)", 0)
+%|end
+%|
+%|function M.nlim(f, a)
+%|  if a == huge or a == -huge then
+%|    local sg = a > 0 and 1 or -1
+%|    local v1, v2 = f(sg * 1e5), f(sg * 1e6)
+%|    if abs(v1 - v2) > 1e-3 * math.max(1, abs(v2)) then error("極限が収束しません", 0) end
+%|    return tidy(v2, 8)
+%|  end
+%|  a = a + 0.0
+%|  local s = math.max(1, abs(a))
+%|  local function g(h) return (f(a + h) + f(a - h)) / 2 end
+%|  local r = (4 * g(1e-3 * s / 2) - g(1e-3 * s)) / 3
+%|  local l1, r1 = f(a - 1e-5 * s), f(a + 1e-5 * s)
+%|  if abs(l1 - r1) > 1e-3 * math.max(1, abs(r1)) then
+%|    error(string.format("左右の極限が一致しません (%.6g と %.6g)", l1, r1), 0)
+%|  end
+%|  return tidy(r, 8)
+%|end
+%|
+%|----------------------------------------------------------------------
+%|-- 書き換え
+%|----------------------------------------------------------------------
+%|local LAMBDA = {
+%|  js = "(%s) => (%s)", java = "(%s) -> (%s)", matlab = "@(%s) (%s)", julia = "(%s) -> (%s)",
+%|  r = "function(%s) (%s)", python = "lambda %s: (%s)",
+%|}
+%|local function skipsp(s, i) while s:sub(i, i):match("%s") do i = i + 1 end return i end
+%|local function group(s, i)              -- s[i] == "{" : 対応する } までの中身と、その次の位置
+%|  local d, j = 0, i
+%|  while j <= #s do
+%|    local c = s:sub(j, j)
+%|    if c == "{" then d = d + 1 elseif c == "}" then d = d - 1; if d == 0 then return s:sub(i + 1, j - 1), j + 1 end end
+%|    j = j + 1
+%|  end
+%|  error("TeX の { } が閉じていません", 0)
+%|end
+%|local function token(s, i)              -- {…} か、1 文字・\命令・数
+%|  i = skipsp(s, i)
+%|  if s:sub(i, i) == "{" then return group(s, i) end
+%|  local cmd = s:match("^\\%a+", i)
+%|  if cmd then return cmd, i + #cmd end
+%|  local w = s:match("^[%w_%.]+", i)
+%|  if w then return w, i + #w end
+%|  return s:sub(i, i), i + 1
+%|end
+%|local function limits(s, i)
+%|  local lo, hi
+%|  while true do
+%|    i = skipsp(s, i)
+%|    local c = s:sub(i, i)
+%|    if c == "_" then lo, i = token(s, i + 1)
+%|    elseif c == "^" then hi, i = token(s, i + 1)
+%|    else break end
+%|  end
+%|  return lo, hi, i
+%|end
+%|local function term_end(s, i)           -- 項の終わり: 深さ 0 の + - , ; ) = < > & か、行末
+%|  local d, j = 0, i
+%|  while j <= #s do
+%|    local c = s:sub(j, j)
+%|    if c == "(" or c == "[" or c == "{" then d = d + 1
+%|    elseif c == ")" or c == "]" or c == "}" then
+%|      if d == 0 then return j end
+%|      d = d - 1
+%|    elseif d == 0 and (c == "," or c == ";" or c == "=" or c == "<" or c == ">" or c == "&" or c == "\n") then return j
+%|    elseif d == 0 and (c == "+" or c == "-") and j > i then
+%|      local prev = s:sub(1, j - 1):match("(%S)%s*$")
+%|      if prev ~= "^" and prev ~= "_" and prev ~= "(" and prev ~= "*" and prev ~= "/" then return j end
+%|    end
+%|    j = j + 1
+%|  end
+%|  return j
+%|end
+%|local function int_end(s, i)            -- 被積分関数の終わり: 深さ 0 の  d<変数>   (戻り値: 終わりの位置, 変数, 次の位置)
+%|  local d, j = 0, i
+%|  while j <= #s do
+%|    local c = s:sub(j, j)
+%|    if c == "(" or c == "[" or c == "{" then d = d + 1
+%|    elseif c == ")" or c == "]" or c == "}" then d = d - 1
+%|    elseif d == 0 and c == "d" then
+%|      local m = s:match("^d%s*%a", j)
+%|      local var = s:match("^d%s*(%a)%f[^%w_]", j)
+%|      local prevc = s:sub(j - 1, j - 1)
+%|      local before = s:sub(math.max(1, j - 2), j - 1)
+%|      if var and m and (before:match("\\[,;!:]$") or prevc:match("[%s%)%}%]]") or j == i) then return j, var, j + #m end
+%|    end
+%|    j = j + 1
+%|  end
+%|  error("\\int の dx (積分変数) が見つかりません", 0)
+%|end
+%|
+%|local function trim(x) return (x:gsub("^%s+", ""):gsub("%s+$", "")) end
+%|
+%|-- 書き換えの 1 回分。見つかれば新しい文字列、対応しない形なら nil と飛ばす長さ
+%|local function once(s, lang)
+%|  local best
+%|  for _, pat in ipairs({ "\\int", "\\sum", "\\prod", "\\lim", "\\frac%s*{%s*d", "\\frac%s*{%s*\\partial", "\\partial%s*_" }) do
+%|    local p = s:find(pat)
+%|    if p and (not best or p < best.p) then best = { p = p, pat = pat } end
+%|  end
+%|  if not best then return nil end
+%|  local p = best.p
+%|  local lam = LAMBDA[lang]
+%|  local function mk(var, body) return string.format(lam, var, body) end
+%|  local pre = s:sub(1, p - 1)
+%|  if best.pat == "\\int" then
+%|    local lo, hi, i = limits(s, p + 4)
+%|    local i0 = skipsp(s, i)
+%|    local j, var, after = int_end(s, i0)
+%|    local body = trim((s:sub(i0, j - 1):gsub("\\[,;!:]%s*$", "")))
+%|    if not lo then return pre .. "__int_indef()" .. s:sub(after) end
+%|    return pre .. "__int(" .. mk(var, body) .. ", " .. lo .. ", " .. hi .. ")" .. s:sub(after)
+%|  elseif best.pat == "\\sum" or best.pat == "\\prod" then
+%|    if lang == "python" then return nil, p + #best.pat end
+%|    local lo, hi, i = limits(s, p + #best.pat)
+%|    local var, a = (lo or ""):match("^%s*([%a][%w_]*)%s*=%s*(.-)%s*$")
+%|    if not var then error(best.pat .. " の下端は k=1 の形で書いてください", 0) end
+%|    i = skipsp(s, i)
+%|    local j = term_end(s, i)
+%|    return pre .. "__" .. best.pat:sub(2) .. "(" .. mk(var, trim(s:sub(i, j - 1))) .. ", " .. a .. ", " .. (hi or "") .. ")" .. s:sub(j)
+%|  elseif best.pat == "\\lim" then
+%|    local lo, _, i = limits(s, p + 4)
+%|    local var, a = (lo or ""):match("^%s*([%a][%w_]*)%s*\\to%s*(.-)%s*$")
+%|    if not var then var, a = (lo or ""):match("^%s*([%a][%w_]*)%s*\\rightarrow%s*(.-)%s*$") end
+%|    if not var then error("\\lim の下は x \\to a の形で書いてください", 0) end
+%|    i = skipsp(s, i)
+%|    local j = term_end(s, i)
+%|    return pre .. "__lim(" .. mk(var, trim(s:sub(i, j - 1))) .. ", " .. a .. ")" .. s:sub(j)
+%|  end
+%|  -- 微分
+%|  local var, n, i
+%|  if best.pat == "\\partial%s*_" then
+%|    var, i = token(s, s:find("_", p, true) + 1)
+%|    n = 1
+%|  else
+%|    local a, i1 = group(s, s:find("{", p, true))
+%|    local b, i2 = group(s, skipsp(s, i1))
+%|    local an, ac = a:match("^%s*\\?(%a+)%s*%^?{?(%d*)}?%s*$")
+%|    if an ~= "d" and an ~= "partial" then return nil, p + 5 end
+%|    local v1, c1 = b:match("^%s*d%s*(%a)%s*%^?{?(%d*)}?%s*$")
+%|    if not v1 then v1, c1 = b:match("^%s*\\partial%s*(%a)%s*%^?{?(%d*)}?%s*$") end
+%|    if not v1 then return nil, p + 5 end
+%|    var, n, i = v1, tonumber(c1 ~= "" and c1 or "1") or 1, i2
+%|  end
+%|  i = skipsp(s, i)
+%|  local j = term_end(s, i)
+%|  return pre .. "__d(" .. mk(var, trim(s:sub(i, j - 1))) .. ", " .. var .. ", " .. n .. ")" .. s:sub(j)
+%|end
+%|
+%|local TRIGGERS = { "\\int", "\\sum", "\\prod", "\\lim", "\\frac{d", "\\frac{\\partial", "\\frac {d", "\\partial" }
+%|function M.needed(s, lang)
+%|  for _, t in ipairs(TRIGGERS) do
+%|    if s:find(t, 1, true) and not (lang == "python" and (t == "\\sum" or t == "\\prod")) then return true end
+%|  end
+%|  return false
+%|end
+%|
+%|function M.rewrite(s, lang)
+%|  local guard, from = 0, 1
+%|  while true do
+%|    guard = guard + 1
+%|    if guard > 300 then error("TeX の微積分の書き換えが終わりません", 0) end
+%|    local head, tail = s:sub(1, from - 1), s:sub(from)
+%|    local new, skip = once(tail, lang)
+%|    if new then s = head .. new
+%|    elseif skip then from = from + skip
+%|    else break end
+%|  end
+%|  return s
 %|end
 %|
 %|return M

@@ -4073,6 +4073,7 @@ local function file_block(fname, lines)
 end
 
 function P.mathpl() if not P.mpl_mod then P.mpl_mod = assert(load(P.mathpl_src, "protex_mathpl"))() end return P.mpl_mod end
+function P.calc() if not P.calc_mod then P.calc_mod = assert(load(P.calc_src, "protex_calc"))() end return P.calc_mod end
 function P.hyper() if not P.hc_mod then P.hc_mod = assert(load(P.hyper_src, "protex_hyper"))() end return P.hc_mod end
 function P.run_program(lines, o)
   if o.lang == "java" or o.lang == "js" then return P.jsjava_run(lines, o, o.lang) end
@@ -4117,6 +4118,15 @@ function P.run_program(lines, o)
     for k in pairs(V) do V[k] = nil end
     for k, v in pairs(P.pystate) do V[k] = v end
     local plines = o.pl and P.pl_prepare(lines, V) or lines
+    do                                                         -- TeX の微積分 (\int \lim \frac{d}{dx} ...): 該当する行だけ書き換える
+      local need = false
+      for _, ln in ipairs(plines) do if ln:find("\\", 1, true) and P.calc_needed(ln) then need = true; break end end
+      if need then
+        local cp = {}
+        for i, ln in ipairs(plines) do cp[i] = (ln:find("\\", 1, true) and P.calc_needed(ln)) and P.calc().rewrite(ln, "python") or ln end
+        plines = cp
+      end
+    end
     P.pyplus = o.pl and true or nil
     local okp, ep = pcall(P.python_run, plines)
     P.pyplus = nil
@@ -6792,6 +6802,12 @@ function P.pl_prepare(lines, Vt)
   end
   return out
 end
+function P.pyfn(f) if type(f) == "table" and f.__fn then return f.__fn end error("関数ではありません") end
+PYF.__int = function(a) local f = P.pyfn(a[1]); return P.calc().nint(function(x) return pynum(f(x)) end, pynum(a[2]), pynum(a[3])) end
+PYF.__int_indef = function() error("不定積分は数値では求められません (\\int_{a}^{b} の形で書いてください)") end
+PYF.__lim = function(a) local f = P.pyfn(a[1]); return P.calc().nlim(function(x) return pynum(f(x)) end, pynum(a[2])) end
+PYF.__d = function(a) local f = P.pyfn(a[1]); return P.calc().nder(function(x) return pynum(f(x)) end, pynum(a[2]), a[3] and math.floor(pynum(a[3])) or 1) end
+function P.calc_needed(s) return P.calc_src ~= nil and P.calc().needed(s, "python") end
 PYF.dot = function(a) local t = 0; local p, q = pylist(a[1]), pylist(a[2]); for i = 1, #p do t = t + pynum(p[i]) * pynum(q[i]) end; return t end
 -- 不確かさ・記号計算 (この言語の機能) はそのまま使える
 for _, nm in ipairs({ "meas", "stdev", "sem", "val", "err", "relerr", "meanval" }) do PYF[nm] = function(a) return NAMED[nm](table.unpack(a)) end end

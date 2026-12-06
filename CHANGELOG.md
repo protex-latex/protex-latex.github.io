@@ -104,3 +104,6 @@
 
 ## 1.20.1
 - TeX-style calculus: \lim_{x \to a} f (mathematicapl, numeric), \frac{d}{dx} f, \frac{d^n}{dx^n} f, \frac{\partial}{\partial x} f and \partial_x f (symbolic, every mathematica-style environment). \int and \sum already worked in the plain environment.
+
+## 1.21.0
+- TeX-style calculus in the programming languages: \int \sum \prod \lim \frac{d}{dx} \partial_x work inside python, js, java, matlab, julia and R (src/protex_calc.lua, loaded only when a line uses them; numeric). JavaScript/Java/MATLAB/Julia/R accept implicit multiplication after a number (3x^2, 2\pi). Julia (x) -> ... lambdas. Not available in C, C++ and Fortran.

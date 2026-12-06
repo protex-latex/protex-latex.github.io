@@ -499,7 +499,13 @@ local function parse_binary(minp)
     local t = peek()
     local op = t.t == "op" and t.v or nil
     if op == "&&" then op = "and" elseif op == "&" then op = "and" end
-    if t.t == "id" and t.v == "instanceof" and minp <= 6 then
+    if (t.t == "id" or t.t == "cmd") and left.k == "num" and 9 >= minp and t.v ~= "instanceof" then   -- TeX の省略した掛け算: 3x, 2\pi
+      local right = parse_binary(10)
+      left = node("bin", t, "*", left, right)
+    elseif t.t == "op" and t.v == "(" and left.k == "num" and 9 >= minp then
+      local right = parse_binary(10)
+      left = node("bin", t, "*", left, right)
+    elseif t.t == "id" and t.v == "instanceof" and minp <= 6 then
       TP = TP + 1; local cn = ident(); left = node("instanceof", t, left, cn)
     else
       local p = op and PREC[op]
@@ -2105,6 +2111,14 @@ local function install_globals()
   G.__min = native(function(a) local m = numof(a[1]); for i = 2, #a do m = math.min(m, numof(a[i])) end return m end)
   G.__gcd = native(function(a) local x, y = toint(numof(a[1])), toint(numof(a[2])); x, y = math.abs(x), math.abs(y); while y ~= 0 do x, y = y, x % y end return x end)
   G.__deg = fn1(function(x) return x * 180 / math.pi end)
+  G.e = math.exp(1)
+  local function cf(fn, ...) return function(x) return numof(call_fn(fn, { x })) end end
+  G.__int = native(function(a) return P.calc().nint(cf(a[1]), numof(a[2]), numof(a[3])) end)
+  G.__int_indef = native(function() throw("不定積分は数値では求められません (\\int_{a}^{b} の形で書いてください)") end)
+  G.__lim = native(function(a) return P.calc().nlim(cf(a[1]), numof(a[2])) end)
+  G.__d = native(function(a) return P.calc().nder(cf(a[1]), numof(a[2]), a[3] and toint(numof(a[3])) or 1) end)
+  G.__sum = native(function(a) local acc = 0; for i = toint(numof(a[2])), toint(numof(a[3])) do acc = acc + numof(call_fn(a[1], { i })) end return acc end)
+  G.__prod = native(function(a) local acc = 1; for i = toint(numof(a[2])), toint(numof(a[3])) do acc = acc * numof(call_fn(a[1], { i })) end return acc end)
   G.__floor_ = nil
 end
 
@@ -2114,6 +2128,7 @@ local function jsgo(lines, o, lang)
   S = { depth = 0, steps = 0, maxsteps = tonumber(o.maxsteps) or 5000000, inp = tostring(o.input or ""), ip = 1, rnd = 12345 }
   install_globals()
   local src = table.concat(lines, "\n")
+  if src:find("\\", 1, true) and P.calc().needed(src, lang) then src = P.calc().rewrite(src, lang) end
   local errmsg
   local ok, e = pcall(function()
     TK, TP = lex(src, lang), 1

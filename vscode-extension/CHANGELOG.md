@@ -26,3 +26,6 @@
 
 ## 1.7.0
 - mathematicapl environment (integrate, limit, sum, nsolve, eigenvalues, matrices as nested lists, quaternions). Python bit/logic symbols are now pythonpl-only. Snippet ptmpl.
+
+## 1.7.1
+- Bundled protex.sty updated: TeX-style calculus in all programming environments.

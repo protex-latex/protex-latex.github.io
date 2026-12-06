@@ -79,6 +79,8 @@ print(q * qi, abs(q), (1 + 2j)**2)
 \end{pythonpl}</code></pre><h3>mathematicapl（Mathematica の強化版）</h3>
 <p><code>\begin{mathematicapl} ... \end{mathematicapl}</code> は、<code>mathematica</code> 環境に TeX の書き方の極限 <code>\lim_{x \to 0} f</code>・微分 <code>\frac{d}{dx} f</code> <code>\partial_x f</code>（積分 <code>\int_a^b f\,dx</code> と総和 <code>\sum_{k=1}^{10}</code> は通常の <code>mathematica</code> でも使えます）、<code>nsolve(式, x, 開始点)</code>、<code>eigenvalues</code>、行列を <code>{{1,2},{3,4}}</code> で渡す <code>det</code> / <code>inverse</code>、複素数・4元数（<code>quaternion(w,x,y,z)</code>）を足した環境です。使ったときだけ読み込まれ、通常の <code>mathematica</code> は軽いままです。</p>
 <p>重くならないように、あとから足した機能は専用の環境の中でだけ有効です（Java・JS・MATLAB・Julia・R・Cplpl・pythonpl・mathematicapl）。Python のビット演算と論理記号（<code>\wedge \vee \oplus \land \lor \neg</code>）は <code>pythonpl</code> でだけ使えます。</p>
+<h3>TeX の書き方の微積分（言語どれでも）</h3>
+<p>Python・JavaScript・Java・MATLAB・Julia・R のプログラムの中でも、<code>\int_{0}^{2} (3x^2+2x)\,dx</code>、<code>\sum_{k=1}^{10} k^2</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\frac{d}{dx} x^3</code>、<code>\partial_x f</code> がそのまま書けます（数値で計算）。C・C++・Fortran は未対応です。</p>
 <h3>Java・JavaScript と、TeX 優先の記号</h3>
 <p><code>\begin{java} ... \end{java}</code> と <code>\begin{javascript} ... \end{javascript}</code>（短縮形 <code>\begin{js}</code>）に書くと、実行結果が出ます。使ったときだけ読み込まれます。</p>
 <pre><code>\begin{js}
