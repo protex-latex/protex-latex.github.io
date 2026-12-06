@@ -3497,6 +3497,7 @@ tex_any = function(x, o)
   if type(x) == "number" and not (o and (o.digits or o.unit or o.sci or o.sig)) then return tex_number(x) end
   if type(x) == "boolean" then return x and "\\text{true}" or "\\text{false}" end
   if type(x) == "string" then return "\\text{" .. esc_text(x) .. "}" end
+  if P.hc_mod and P.hc_mod.is(x) then return P.hc_mod.tex(x) end
   if isC(x) then
     local re, im = tex_number(x.re), tex_number(math.abs(x.im))
     return re .. (x.im < 0 and " - " or " + ") .. im .. "\\,\\mathrm{i}"
@@ -4028,6 +4029,7 @@ local function file_block(fname, lines)
   return table.concat(t, "\\par ")
 end
 
+function P.hyper() if not P.hc_mod then P.hc_mod = assert(load(P.hyper_src, "protex_hyper"))() end return P.hc_mod end
 function P.run_program(lines, o)
   if o.lang == "java" or o.lang == "js" then return P.jsjava_run(lines, o, o.lang) end
   if o.lang == "matlab" or o.lang == "julia" or o.lang == "r" then return P.sci_run(lines, o, o.lang) end
@@ -4068,7 +4070,8 @@ function P.run_program(lines, o)
     end
     for k in pairs(V) do V[k] = nil end
     for k, v in pairs(P.pystate) do V[k] = v end
-    local okp, ep = pcall(P.python_run, lines)
+    local plines = o.pl and P.pl_prepare(lines, V) or lines
+    local okp, ep = pcall(P.python_run, plines)
     if not okp then warn("python: " .. tostring(ep)) end
     P.pyon = false
     local newstate = {}
@@ -6535,8 +6538,7 @@ local function pyvec(x)
   if isV(x) then return x end
   return setmetatable({ v = pylist(x) }, Vec)
 end
-local function plt_flush()
-  if #PLT.series == 0 then plt_reset(); return end
+function P.plt_make(PLT)
   local out, names = {}, {}
   for si, s in ipairs(PLT.series) do
     local coords = {}
@@ -6546,17 +6548,20 @@ local function plt_flush()
     if s.scatter then st = "only marks,mark=*,mark size=1.5pt," .. color
     else st = color .. (s.dash and ("," .. s.dash) or "") .. ",thick,no marks" end
     out[#out + 1] = "\\addplot[" .. st .. "] coordinates {" .. table.concat(coords, " ") .. "};"
-    if s.label then out[#out + 1] = "\\addlegendentry{" .. esc_text(tostring(s.label)) .. "}" end
+    if s.label then out[#out + 1] = "\\addlegendentry{" .. (esc_text(tostring(s.label)):gsub("{}", "")) .. "}" end
   end
   local ao = {}
-  if PLT.labels.x then ao.xlabel = esc_text(PLT.labels.x) end
-  if PLT.labels.y then ao.ylabel = esc_text(PLT.labels.y) end
-  if PLT.labels.title then ao.title = esc_text(PLT.labels.title) end
+  if PLT.labels.x then ao.xlabel = (esc_text(PLT.labels.x):gsub("{}", "")) end
+  if PLT.labels.y then ao.ylabel = (esc_text(PLT.labels.y):gsub("{}", "")) end
+  if PLT.labels.title then ao.title = (esc_text(PLT.labels.title):gsub("{}", "")) end
   if PLT.xlim then ao.xmin, ao.xmax = PLT.xlim[1], PLT.xlim[2] end
   if PLT.ylim then ao.ymin, ao.ymax = PLT.ylim[1], PLT.ylim[2] end
   ao.legend = PLT.legend and 1 or nil
-  local fig = "\\begin{center}" .. P.gpfig("\\begin{tikzpicture}\\begin{axis}[" .. axis_options(ao, PLT.legend and 2 or 1) .. "]" .. table.concat(out) .. "\\end{axis}\\end{tikzpicture}") .. "\\end{center}"
-  table.insert(IO.out, { fig = fig })
+  return "\\begin{center}" .. P.gpfig("\\begin{tikzpicture}\\begin{axis}[" .. axis_options(ao, PLT.legend and 2 or 1) .. "]" .. table.concat(out) .. "\\end{axis}\\end{tikzpicture}") .. "\\end{center}"
+end
+local function plt_flush()
+  if #PLT.series == 0 then plt_reset(); return end
+  table.insert(IO.out, { fig = P.plt_make(PLT) })
   plt_reset()
 end
 P.plt_flush = plt_flush
@@ -6690,6 +6695,52 @@ PYF.ones = function(a) local r = {}; for i = 1, math.floor(pynum(a[1])) do r[i] 
 PYF.mean = function(a) local items = pylist(a[1]); local t = 0; for _, x in ipairs(items) do t = t + pynum(x) end; return t / #items end
 PYF.std = function(a) local items, m = pylist(a[1]), PYF.mean(a); local t = 0; for _, x in ipairs(items) do t = t + (pynum(x) - m) ^ 2 end; return math.sqrt(t / #items) end
 PYF.cumsum = function(a) local r, t = {}, 0; for i, x in ipairs(pylist(a[1])) do t = t + pynum(x); r[i] = t end; return setmetatable({ v = r }, Vec) end
+-- pythonpl: 複素数・4 元数 (protex_hyper.lua を、使うときだけ読み込む)
+function P.pl_prepare(lines, Vt)
+  local H = P.hyper()
+  if not P.pl_installed then
+    P.pl_installed = true
+    local function hv(v) if isV(v) then return v.v end return v end
+    local function wrap(name, hf)
+      local orig = PYF[name]
+      PYF[name] = function(a, kw)
+        local x = a[1]
+        if H.is(x) then return hf(x) end
+        if isV(x) then
+          local out = {}
+          for i, e in ipairs(x.v) do out[i] = H.is(e) and hf(e) or orig({ e }, kw) end
+          return setmetatable({ v = out }, Vec)
+        end
+        return orig(a, kw)
+      end
+    end
+    PYF.complex = function(a) return H.new(pynum(a[1] or 0), pynum(a[2] or 0), 0, 0, 2) end
+    PYF.quat = function(a) return H.new(pynum(a[1] or 0), pynum(a[2] or 0), pynum(a[3] or 0), pynum(a[4] or 0), 4) end
+    PYF.conj = function(a) return H.conj(a[1]) end
+    PYF.conjugate = PYF.conj
+    PYF.real = function(a) return H.real(a[1]) end
+    PYF.imag = function(a) return H.imag(a[1]) end
+    PYF.norm = function(a) if H.is(a[1]) then return H.abs(a[1]) end local t = 0; for _, x in ipairs(pylist(a[1])) do t = t + pynum(x) ^ 2 end return math.sqrt(t) end
+    PYF.arg = function(a) return H.arg(a[1]) end
+    PYF.phase = PYF.arg
+    PYF.inv = function(a) return H.inv(a[1]) end
+    PYF.unit = function(a) return H.unit(a[1]) end
+    PYF.vec = function(a) return H.vec(a[1]) end
+    PYF.qaxis = function(a) return H.axis(pynum(a[1]), pynum(a[2]), pynum(a[3]), pynum(a[4])) end
+    PYF.qrotate = function(a) local v = pylist(a[2]); local x, y, z = H.rotate(a[1], pynum(v[1]), pynum(v[2]), pynum(v[3])); return { x, y, z } end
+    PYF.qdot = function(a) return H.dot(a[1], a[2]) end
+    PYF.qcross = function(a) return H.cross(a[1], a[2]) end
+    PYF.slerp = function(a) return H.slerp(a[1], a[2], pynum(a[3])) end
+    wrap("abs", H.abs); wrap("sqrt", H.sqrt); wrap("exp", H.exp); wrap("log", H.log); wrap("sin", H.sin); wrap("cos", H.cos)
+    PYF.cj = function(a) return H.new(0, pynum(a[1]), 0, 0, 2) end        -- 2j は、前処理で cj(2) になる
+  end
+  Vt.qi, Vt.qj, Vt.qk = H.I, H.J, H.K
+  local out = {}
+  for i, ln in ipairs(lines) do
+    out[i] = ln:gsub("(%f[%w_%.]%d[%d%.eE]*)[jJ]%f[^%w_]", "cj(%1)")
+  end
+  return out
+end
 PYF.dot = function(a) local t = 0; local p, q = pylist(a[1]), pylist(a[2]); for i = 1, #p do t = t + pynum(p[i]) * pynum(q[i]) end; return t end
 -- 不確かさ・記号計算 (この言語の機能) はそのまま使える
 for _, nm in ipairs({ "meas", "stdev", "sem", "val", "err", "relerr", "meanval" }) do PYF[nm] = function(a) return NAMED[nm](table.unpack(a)) end end
@@ -7424,7 +7475,7 @@ function P.process_line(line)
       return ""
     end
     local pn, pb = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" or pn == "Cplpl" or pn == "cpp" or pn == "java" or pn == "javascript" or pn == "js" or pn == "matlab" or pn == "octave" or pn == "julia" or pn == "R" then
+    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" or pn == "Cplpl" or pn == "cpp" or pn == "java" or pn == "javascript" or pn == "js" or pn == "matlab" or pn == "octave" or pn == "julia" or pn == "R" or pn == "pythonpl" then
       local opts = parse_opts(pb:match("^%[(.*)%]%s*$"))
       if pn == "fortran" then opts.lang = "fortran" end
       if pn == "c" then opts.lang = "c" end
@@ -7435,6 +7486,7 @@ function P.process_line(line)
       if pn == "julia" then opts.lang = "julia" end
       if pn == "R" then opts.lang = "r" end
       if pn == "python" then opts.lang = "python" end
+      if pn == "pythonpl" then opts.lang = "python"; opts.pl = true end
       if pn == "mathematica" or pn == "pysym" then
         if opts.sym == nil then opts.sym = true end
         if opts.echo == nil then opts.echo = true end
@@ -7499,7 +7551,7 @@ function P.process_line(line)
     return "%"
   end
   local pname, pbeg = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" or pname == "Cplpl" or pname == "cpp" or pname == "java" or pname == "javascript" or pname == "js" or pname == "matlab" or pname == "octave" or pname == "julia" or pname == "R" then
+  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" or pname == "Cplpl" or pname == "cpp" or pname == "java" or pname == "javascript" or pname == "js" or pname == "matlab" or pname == "octave" or pname == "julia" or pname == "R" or pname == "pythonpl" then
     local optstr = pbeg:match("^%[(.*)%]%s*$")
     local opts = parse_opts(optstr)
     if pname == "fortran" then opts.lang = "fortran" end
@@ -7511,6 +7563,7 @@ function P.process_line(line)
     if pname == "julia" then opts.lang = "julia" end
     if pname == "R" then opts.lang = "r" end
     if pname == "python" then opts.lang = "python" end
+    if pname == "pythonpl" then opts.lang = "python"; opts.pl = true end
     if pname == "mathematica" or pname == "pysym" then                   -- Mathematica 風: 記号計算モード・各行の値を表示 (式は TeX で書く)
       if opts.sym == nil then opts.sym = true end
       if opts.echo == nil then opts.echo = true end

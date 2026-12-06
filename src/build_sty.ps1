@@ -15,7 +15,10 @@ $jjblock = "-- ===== Java / JavaScript (使うときだけ読み込む) =====`nP
 $scilua = (Get-Content "$P\開発用\protex_sci.lua" -Raw -Encoding UTF8)
 if ($scilua.Contains("]==]")) { throw "protex_sci.lua に ]==] が含まれています" }
 $sciblock = "-- ===== MATLAB / Julia / R (使うときだけ読み込む) =====`nP.sci_src = [==[`n" + $scilua.TrimEnd() + "`n]==]`nP.sci_run = function(l, o, lang) if not P.sci_mod then P.sci_mod = assert(load(P.sci_src, `"protex_sci`"))(P, esc_text, warn) end return P.sci_mod.run(l, o, lang) end`n"
-$lua = $lua.TrimEnd() + "`n" + $cblock + $cppblock + $jjblock + $sciblock + $xblock
+$hylua = (Get-Content "$P\開発用\protex_hyper.lua" -Raw -Encoding UTF8)
+if ($hylua.Contains("]==]")) { throw "protex_hyper.lua に ]==] が含まれています" }
+$hyblock = "-- ===== 複素数・4 元数 (使うときだけ読み込む) =====`nP.hyper_src = [==[`n" + $hylua.TrimEnd() + "`n]==]`n"
+$lua = $lua.TrimEnd() + "`n" + $cblock + $cppblock + $jjblock + $sciblock + $hyblock + $xblock
 $head = @"
 %% protex.sty --- ProTeX: TeX の文書の中で計算して、結果を自動で組版する (LuaLaTeX 専用・外部プログラム不要)
 %%

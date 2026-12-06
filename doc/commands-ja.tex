@@ -461,6 +461,21 @@ cat("mean =", mean(x), "sd =", sd(x), "\n")
 \item 転置は \verb~A^{\top}~（\verb~'~ は文字列と区別のため MATLAB の \verb~A'~ だけ使えます）。\verb~A^2~ は行列のべき乗（正方行列のとき），\verb~.^~ は要素ごと。
 \item 非対応：構造体・セル配列・リスト・複素数・パッケージ・図（\verb~plot~）・ファイル入出力・3 次元以上の配列。
 \end{itemize}
+\subsection{\texttt{pythonpl} 環境（複素数・4 元数）と、MATLAB/Julia/R の図・複素数}
+\begin{code}
+\begin{pythonpl}
+q = quat(1, 2, 3, 4)
+print(q * qi, abs(q), (1 + 2j)**2)
+print(qrotate(qaxis(3.14159265 / 2, 0, 0, 1), [1, 0, 0]))
+\end{pythonpl}
+\end{code}
+\verb~pythonpl~ は Python 環境に，複素数（\verb~1+2j~，\verb~complex(a,b)~）と 4 元数（\verb~quat(w,x,y,z)~，単位 \verb~qi qj qk~）を足した特別な環境です。通常の \verb~python~ は軽いままで，\verb~pythonpl~ を使ったときだけ読み込まれます。4 元数の積は交換しません（\verb~qi*qj = qk~，\verb~qj*qi = -qk~）。割り算 \verb~a/b~ は \verb~a * b^{-1}~ です。
+\begin{itemize}
+\item 関数：\verb~abs conj real imag arg norm inv unit vec exp log sqrt sin cos~，回転 \verb~qaxis(角, x, y, z)~ と \verb~qrotate(q, [x,y,z])~，\verb~qdot qcross slerp~。
+\item MATLAB（\verb~3+4i~，\verb~i j~）・Julia（\verb~3+4im~）・R（\verb~3+4i~，\verb~complex(real=,imaginary=)~，\verb~Mod Arg Conj Re Im~）でも，複素数と 4 元数（\verb~quat qi qj qk~）が使えます。
+\item 図：MATLAB \verb~plot scatter xlabel ylabel title legend hold on~，Julia \verb~plot(x, y, label="…")~，R \verb~plot(x, y, type="l", xlab=, main=)~ \verb~lines points~ が，内蔵の作図で図になります。
+\item 記号計算（微分・積分・方程式）は，これまでどおり \verb~mathematica~ や \verb~pysym~ 環境を使います。
+\end{itemize}
 \subsection{TeX 優先の記号（すべての言語に共通）}
 TeX と記号が重なるときは TeX の意味を使い，もとの機能は TeX の命令で書きます。
 \begin{center}\begin{tabular}{ll}

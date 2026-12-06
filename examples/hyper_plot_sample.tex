@@ -1,0 +1,22 @@
+\documentclass{article}
+\usepackage{protex}
+\begin{document}
+\begin{matlab}
+x = linspace(0, 2, 5);
+plot(x, x.^2, 'r--'); hold on
+scatter(x, x);
+xlabel('x'); ylabel('y'); legend('x^2', 'x')
+\end{matlab}
+\begin{julia}
+x = 0:0.5:2
+plot(x, x .^ 2, label = "x^2")
+\end{julia}
+\begin{R}
+x <- seq(0, 2, by = 0.5)
+plot(x, x^2, type = "l", xlab = "x", ylab = "y", main = "parabola")
+\end{R}
+\begin{pythonpl}
+q = quat(1, 2, 3, 4)
+print(q * qi, abs(q), (1 + 2j) ** 2)
+\end{pythonpl}
+\end{document}

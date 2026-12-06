@@ -95,3 +95,6 @@
 
 ## 1.18.0
 - Added the matlab (octave), julia and R environments (src/protex_sci.lua, loaded only on first use): vectors, matrices, ranges, functions, control flow, comprehensions (Julia), TeX-style expressions (^ power, \frac, \sqrt, \bmod, \land \lor \oplus \neg, A^{\top} for transpose). Added tests/test_sci.lua and examples/sci_sample.tex. VS Code extension 1.5.0.
+
+## 1.19.0
+- Added the pythonpl environment (Python plus complex numbers and quaternions: quat, qi qj qk, conj, abs, exp, log, sqrt, sin, cos, qaxis/qrotate, slerp; src/protex_hyper.lua, loaded only on first use). matlab/julia/R: complex numbers (3+4i / 3+4im), quaternions, and plots (plot, scatter, xlabel, ylabel, title, legend) drawn by the built-in plotter. Legend/axis labels containing ^ no longer break the native plotter. VS Code extension 1.6.0.

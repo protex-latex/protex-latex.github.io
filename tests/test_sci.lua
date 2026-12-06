@@ -59,4 +59,10 @@ print(m[2, 3])]]), "     [,1] [,2] [,3]\n[1,]    1    3    5\n[2,]    2    4    
 check("julia comp", run("julia", "println([i^2 for i in 1:4 if i \\bmod 2 == 0])"), "[4, 16]\n")
 check("matlab misc", run("matlab", "a = [1 2 3]\nb = a'\nz = a(end)\nt = [1 -2]"), "a =\n\n   1   2   3\n\nb =\n\n   1\n   2\n   3\n\nz = 3\nt =\n\n   1  -2\n\n")
 check("R misc", run("r", "x <- seq(0, 1, by = 0.25)\nx\nsapply(1:3, function(k) k^2)"), "[1] 0.00 0.25 0.50 0.75 1.00\n[1] 1 4 9\n")
+check("matlab complex", run("matlab", "z = (1 + 2i) * (3 - 1i)\nw = sqrt(-4)\ndisp(abs(3+4i))\nq = quat(1,2,3,4);\ndisp(q * qi)\ndisp(conj(q))"), "z = 5 + 5i\nw = 0 + 2i\n5\n-2 + 1i + 4j - 3k\n1 - 2i - 3j - 4k\n")
+check("julia complex", run("julia", "z = (1 + 2im)^2\nprintln(z, \" \", abs(z), \" \", real(z))\nprintln(qi * qj)"), "-3 + 4im 5.0 -3\n0 + 0im + 0j + 1k\n")
+check("R complex", run("r", "z <- complex(real = 1, imaginary = -1)\nprint(Mod(z))\nprint((1+2i) * (3+1i))\nprint(sqrt(as.complex(-1)))"), "[1] 1.414214\n[1] 1+7i\n[1] 0+1i\n")
+check("matlab plot", (function() local l = {"x = 0:0.5:2;", "plot(x, x.^2, 'r--');", "xlabel('x');", "hold on"}; P.sci_run(l, { show = "both" }, "matlab"); return P.c_last_output end)(), "")
+local function pl(code) local l = {}; for s in (code .. "\n"):gmatch("([^\n]*)\n") do l[#l + 1] = s end; return (P.run_program(l, { lang = "python", pl = true, show = "out" }):gsub("\\[;,]%a*", " ")) end
+check("pythonpl", pl("print(qi * qj, qj * qi, (1 + 2j) * (3 - 1j))"):gsub("%s+", " "), "\\begin{tlout}\\ensuremath{0 + 0 \\mathrm{i} + 0 \\mathrm{j} + 1 \\mathrm{k} 0 + 0 \\mathrm{i} + 0 \\mathrm{j} - 1 \\mathrm{k} 5 + 5 \\mathrm{i}}\\end{tlout}")
 print(fails == 0 and "ALL OK" or (fails .. " failed"))

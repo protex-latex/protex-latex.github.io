@@ -6,6 +6,7 @@ local P, esc_text, warn = ...
 local M = {}
 local mtype, sformat, floor = math.type, string.format, math.floor
 local LANG, OUT, S
+local function ishc(v) return type(v) == "table" and P.hc_mod ~= nil and P.hc_mod.is(v) end
 local function perr(msg, line) error(string.format("%d 行目: %s", line or 0, msg), 0) end
 local function rerr(msg, line) error({ rt = true, msg = msg, line = line }, 0) end
 local function emit(s) OUT[#OUT + 1] = s end
@@ -67,6 +68,8 @@ local function lex(src)
       if LANG == "r" and src:sub(i, i) == "L" then i = i + 1 end
       if LANG ~= "julia" then v = v + 0.0
       elseif not s:find("[%.eE]") then v = math.tointeger(v) or v end
+      local iu = (LANG == "julia") and src:match("^im%f[^%w_]", i) or ((LANG ~= "julia") and src:match("^[ij]%f[^%w_]", i) and (LANG == "matlab" or src:sub(i, i) == "i") and src:sub(i, i))
+      if iu then v = P.hyper().new(0, v, 0, 0, 2); i = i + #iu end
       add("num", v, start_sp)
     elseif c:match("[%a_]") then
       local s = src:match("^[%w_%.]+", i)
@@ -463,6 +466,10 @@ end
 
 parse_stmt = function()
   local t = peek()
+  if LANG == "matlab" and t.t == "id" and (t.v == "hold" or t.v == "grid" or t.v == "close" or t.v == "figure" or t.v == "clf" or t.v == "format" or t.v == "clc" or t.v == "clear") and (peek(1).t == "id" or peek(1).t == "nl" or isop(";", 1) or peek(1).t == "eof") then
+    while peek().t ~= "nl" and peek().t ~= "eof" and not isop(";") do TP = TP + 1 end
+    return node("block", t)
+  end
   if t.t == "id" then
     local v = t.v
     if LANG == "r" then
@@ -610,8 +617,14 @@ local function row(list, vec) local a = mk(1, #list); for i, x in ipairs(list) d
 local function col(list) local a = mk(#list, 1); for i, x in ipairs(list) do a[i] = x end; return a end
 local function shortest(x) for p = 1, 17 do local s = sformat("%." .. p .. "g", x); if tonumber(s) == x then return s end end return sformat("%.17g", x) end
 
-local function fmt_scalar(v)
+local fmt_scalar
+fmt_scalar = function(v)
   local ty = type(v)
+  if ty == "table" and ishc(v) then
+    if LANG == "matlab" then return P.hc_mod.plain(v, function(x) if x == floor(x) and math.abs(x) < 1e15 then return sformat("%d", x) end return sformat("%.4f", x) end, "i", true)
+    elseif LANG == "julia" then return P.hc_mod.plain(v, fmt_scalar, "im", true) end
+    return P.hc_mod.plain(v, fmt_scalar, "i", false)
+  end
   if ty == "string" then return v end
   if ty == "boolean" then
     if LANG == "julia" then return tostring(v) elseif LANG == "r" then return v and "TRUE" or "FALSE" end
@@ -747,6 +760,7 @@ end
 ----------------------------------------------------------------------
 local function tonum(v, line)
   if type(v) == "number" then return v end
+  if ishc(v) then return v end
   if type(v) == "boolean" then return v and (LANG == "julia" and 1 or 1.0) or (LANG == "julia" and 0 or 0.0) end
   rerr("数として使えない値です: " .. tostring(type(v) == "string" and '"' .. v .. '"' or v), line)
 end
@@ -760,11 +774,16 @@ local function powop(x, y)
   if x < 0 and y ~= floor(y) then return 0 / 0 end
   return (x + 0.0) ^ y
 end
+local function pw(x, y)
+  if ishc(x) or ishc(y) then return x ^ y end
+  if type(x) == "number" and type(y) == "number" and x < 0 and y ~= floor(y) and LANG ~= "r" then return P.hyper().new(x, 0, 0, 0, 2) ^ y end
+  return powop(x, y)
+end
 local SC = {
   ["+"] = function(a, b, l) return tonum(a, l) + tonum(b, l) end, ["-"] = function(a, b, l) return tonum(a, l) - tonum(b, l) end,
   ["*"] = function(a, b, l) return tonum(a, l) * tonum(b, l) end, [".*"] = function(a, b, l) return tonum(a, l) * tonum(b, l) end,
   ["/"] = function(a, b, l) a, b = tonum(a, l), tonum(b, l); return a / b end, ["./"] = function(a, b, l) a, b = tonum(a, l), tonum(b, l); return a / b end,
-  ["^"] = function(a, b, l) return powop(tonum(a, l), tonum(b, l)) end, [".^"] = function(a, b, l) return powop(tonum(a, l), tonum(b, l)) end,
+  ["^"] = function(a, b, l) return pw(tonum(a, l), tonum(b, l)) end, [".^"] = function(a, b, l) return pw(tonum(a, l), tonum(b, l)) end,
   ["%mod"] = function(a, b, l) return floormod(tonum(a, l), tonum(b, l), l) end,
   ["%/%"] = function(a, b, l) a, b = tonum(a, l), tonum(b, l); return floor(a / b) end,
   ["=="] = function(a, b) return a == b end, ["!="] = function(a, b) return a ~= b end,
@@ -1255,6 +1274,15 @@ local function cfmt(fmt, list, cycle)
   return table.concat(out)
 end
 
+local function hcwrap_apply(nm, hn, a, n, l, o)
+  local x = a[1]
+  local hf = P.hyper()[hn]
+  if ishc(x) then return hf(x) end
+  local r = mk(x.r, x.c)
+  for i = 1, numel(x) do r[i] = ishc(x[i]) and hf(x[i]) or o({ x[i] }, n, l) end
+  return r
+end
+
 local function install()
   G = {}
   G.pi = math.pi; G.Inf = math.huge; G.inf = math.huge; G.NaN = 0 / 0; G.nan = 0 / 0; G.NA = 0 / 0
@@ -1498,6 +1526,111 @@ local function install()
   G.Filter = function(a, _, l) local out = {}; for _, x in ipairs(vals(a[2])) do if truth(call_fn(a[1], { x }, {}, l)) then out[#out + 1] = x end end return row(out, true) end
   G.filter = function(a, _, l) return G.Filter({ a[1], a[2] }, nil, l) end
   G.is_function = nil
+  ---------------------------------------------------------------- 複素数・4 元数
+  local function H() return P.hyper() end
+  local function hcwrap(name, hf)
+    local orig = G[name]
+    G[name] = function(a, n, l)
+      local x = a[1]
+      if ishc(x) then return hf(x) end
+      if isarr(x) then
+        local any = false
+        for i = 1, numel(x) do if ishc(x[i]) then any = true end end
+        if any then
+          local r = mk(x.r, x.c)
+          for i = 1, numel(x) do r[i] = ishc(x[i]) and hf(x[i]) or (orig and orig({ x[i] }, n, l) or x[i]) end
+          return r
+        end
+      end
+      if orig == nil then rerr("関数が使えない値です: " .. name, l) end
+      return orig(a, n, l)
+    end
+  end
+  for nm, fn in pairs({ sqrt = "sqrt", exp = "exp", log = "log", sin = "sin", cos = "cos", abs = "abs" }) do
+    local hn = fn
+    local o = G[nm]
+    G[nm] = function(a, n, l)
+      local x = a[1]
+      if ishc(x) or (isarr(x) and (function() for i = 1, numel(x) do if ishc(x[i]) then return true end end return false end)()) then
+        return hcwrap_apply(nm, hn, a, n, l, o)
+      end
+      if nm == "sqrt" and LANG == "matlab" and type(x) == "number" and x < 0 then return H().sqrt(x) end
+      return o(a, n, l)
+    end
+  end
+  G.real = function(a) local x = a[1]; if ishc(x) then return H().real(x) end return x end
+  G.imag = function(a) local x = a[1]; if ishc(x) then return H().imag(x) end return 0.0 end
+  G.conj = function(a) local x = a[1]; if ishc(x) then return H().conj(x) end return x end
+  G.angle = function(a) return H().arg(a[1]) end; G.arg = G.angle
+  G.Re, G.Im, G.Conj, G.Arg, G.Mod = G.real, G.imag, G.conj, G.angle, function(a) return H().abs(a[1]) end
+  G.complex = function(a, names)
+    local re, im = a[1], a[2]
+    for i, nm in pairs(names or {}) do if nm == "real" then re = a[i] elseif nm == "imaginary" or nm == "imag" then im = a[i] end end
+    return H().new(tonum(re or 0), tonum(im or 0), 0, 0, 2)
+  end
+  G["as.complex"] = function(a) return H().new(tonum(a[1]), 0, 0, 0, 2) end; G.as_complex = G["as.complex"]
+  G.quat = function(a) return H().new(tonum(a[1] or 0), tonum(a[2] or 0), tonum(a[3] or 0), tonum(a[4] or 0), 4) end
+  G.quaternion = G.quat
+  G.vec = function(a) return H().vec(a[1]) end
+  G.unit = function(a) return H().unit(a[1]) end
+  G.qaxis = function(a) return H().axis(tonum(a[1]), tonum(a[2]), tonum(a[3]), tonum(a[4])) end
+  G.qrotate = function(a)
+    local v = a[2]; local x, y, z = H().rotate(a[1], tonum(v[1]), tonum(v[2]), tonum(v[3]))
+    return row({ x, y, z })
+  end
+  G.qdot = function(a) return H().dot(a[1], a[2]) end
+  G.qcross = function(a) return H().cross(a[1], a[2]) end
+  G.slerp = function(a) return H().slerp(a[1], a[2], tonum(a[3])) end
+  local oinv, onorm = G.inv, G.norm
+  G.inv = function(a, n, l) if ishc(a[1]) then return H().inv(a[1]) end return oinv(a, n, l) end
+  G.norm = function(a, n, l) if ishc(a[1]) then return H().abs(a[1]) end return onorm(a, n, l) end
+  setmetatable(G, { __index = function(_, k)
+    if k == "qi" then return H().I elseif k == "qj" then return H().J elseif k == "qk" then return H().K end
+    if (LANG == "matlab" and (k == "i" or k == "j")) or (LANG == "julia" and k == "im") then return H().i2 end
+  end })
+  ---------------------------------------------------------------- 図 (内蔵の作図)
+  S.plt = { series = {}, labels = {} }
+  local CMAP = { r = "red", g = "green", b = "blue", k = "black", y = "orange", m = "magenta", c = "cyan" }
+  local function nums(v) local t = {}; for i, x in ipairs(vals(v)) do t[i] = tonum(x) end return t end
+  local function add_series(a, names, scatter)
+    local x, y, fmt
+    local arrs = {}
+    for _, v in ipairs(a) do if type(v) == "string" then fmt = fmt or v elseif isarr(v) or type(v) == "number" then arrs[#arrs + 1] = v end end
+    if #arrs == 1 then y = nums(arrs[1]); x = {}; for i = 1, #y do x[i] = i end else x, y = nums(arrs[1]), nums(arrs[2]) end
+    local s = { x = x, y = y, scatter = scatter }
+    if fmt and #fmt <= 4 and fmt:match("^[rgbkymcw%-%.:%*ox%+s^v<>d]*$") then
+      local col = fmt:match("^(%a)") or fmt:match("(%a)$")
+      if col and CMAP[col] then s.color = CMAP[col] end
+      if fmt:find("%-%-") then s.dash = "dashed" elseif fmt:find(":") then s.dash = "dotted" end
+      if fmt:find("[o%*x%+]") and not fmt:find("%-") then s.scatter = true end
+    end
+    for i, nm in pairs(names or {}) do
+      local v = a[i]
+      if nm == "label" then s.label = v; S.plt.legend = true
+      elseif nm == "col" or nm == "color" then s.color = CMAP[v] or v
+      elseif nm == "type" and v == "p" then s.scatter = true
+      elseif nm == "xlab" then S.plt.labels.x = v elseif nm == "ylab" then S.plt.labels.y = v elseif nm == "main" then S.plt.labels.title = v
+      elseif nm == "xlim" and isarr(v) then S.plt.xlim = { v[1], v[2] } elseif nm == "ylim" and isarr(v) then S.plt.ylim = { v[1], v[2] } end
+    end
+    S.plt.series[#S.plt.series + 1] = s
+  end
+  G.plot = function(a, names) add_series(a, names, false) end
+  G.lines = G.plot; G["plot!"] = G.plot
+  G.scatter = function(a, names) add_series(a, names, true) end; G["scatter!"] = G.scatter
+  G.points = G.scatter
+  G.xlabel = function(a) S.plt.labels.x = tostring(a[1]) end; G.ylabel = function(a) S.plt.labels.y = tostring(a[1]) end
+  G.title = function(a) S.plt.labels.title = tostring(a[1]) end
+  G["xlabel!"], G["ylabel!"], G["title!"] = G.xlabel, G.ylabel, G.title
+  G.xlim = function(a) local v = a[1]; S.plt.xlim = { v[1], v[2] } end; G.ylim = function(a) local v = a[1]; S.plt.ylim = { v[1], v[2] } end
+  G.legend = function(a, names)
+    S.plt.legend = true
+    local labs = {}
+    local POS = { topright = 1, topleft = 1, bottomright = 1, bottomleft = 1, best = 1, northeast = 1, northwest = 1, southeast = 1, southwest = 1, off = 1, on = 1 }
+    for i, v in ipairs(a) do if type(v) == "string" and not (names and names[i]) and not POS[v] then labs[#labs + 1] = v end end
+    for i, nm in pairs(names or {}) do if nm == "legend" then labs = vals(a[i]) end end
+    for i, s in ipairs(S.plt.series) do if labs[i] then s.label = tostring(labs[i]) end end
+  end
+  for nm in ("figure hold grid close clf axis drawnow subplot savefig box display on off all dev.off png pdf"):gmatch("%S+") do if G[nm] == nil then G[nm] = function() end end end
 end
 
 local function run_lang(lines, o, lang)
@@ -1534,7 +1667,7 @@ local function run_lang(lines, o, lang)
     elseif type(e) == "table" and e.rt then errmsg = tostring(e.msg) .. ((e.line and e.line > 0) and (" (" .. e.line .. " 行目)") or "")
     else errmsg = tostring(e) end
   end
-  return table.concat(OUT), errmsg
+  return table.concat(OUT), errmsg, S.plt
 end
 
 ----------------------------------------------------------------------
@@ -1559,7 +1692,7 @@ local NAMES = { matlab = "MATLAB/Octave", julia = "Julia", r = "R" }
 
 function M.run(lines, o, lang)
   o = o or {}
-  local text, errmsg = run_lang(lines, o, lang)
+  local text, errmsg, plt = run_lang(lines, o, lang)
   if errmsg then warn(NAMES[lang] .. ": " .. errmsg) end
   local olines = {}
   for ln in (text .. "\n"):gmatch("([^\n]*)\n") do olines[#olines + 1] = ln end
@@ -1578,6 +1711,7 @@ function M.run(lines, o, lang)
     for _, ln in ipairs(olines) do body[#body + 1] = disp(ln) end
     if #body > 0 then parts[#parts + 1] = "\\begin{tlout}" .. table.concat(body, "\\par ") .. "\\end{tlout}" end
   end
+  if plt and #plt.series > 0 and show ~= "code" then parts[#parts + 1] = P.plt_make(plt) end
   return table.concat(parts, " ")
 end
 

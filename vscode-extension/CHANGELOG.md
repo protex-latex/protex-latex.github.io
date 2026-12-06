@@ -20,3 +20,6 @@
 
 ## 1.5.0
 - matlab (octave) / julia / R environments. Snippets ptmatlab, ptjulia, ptr. Bundled protex.sty updated.
+
+## 1.6.0
+- pythonpl environment (complex numbers and quaternions), complex/quaternion and plotting in matlab/julia/R. Snippet ptpl. Bundled protex.sty updated.
