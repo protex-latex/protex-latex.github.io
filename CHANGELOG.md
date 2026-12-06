@@ -107,3 +107,7 @@
 
 ## 1.21.0
 - TeX-style calculus in the programming languages: \int \sum \prod \lim \frac{d}{dx} \partial_x work inside python, js, java, matlab, julia and R (src/protex_calc.lua, loaded only when a line uses them; numeric). JavaScript/Java/MATLAB/Julia/R accept implicit multiplication after a number (3x^2, 2\pi). Julia (x) -> ... lambdas. Not available in C, C++ and Fortran.
+
+## 1.22.0
+- Indefinite integrals in the programming languages: `F = \int x^2 \, dx` returns a function F (constant of integration 0).
+- Added vscode-mathematica/: two VS Code notebook extensions that run a Wolfram kernel (wolframscript). Mathematica (.nb) opens and runs ordinary Mathematica notebooks; Mathematica α (.nba) is a superset where input is typed as TeX math (\int, \frac{d}{dx}, \lim, \sum, \mathrm{plot3d}(...), matrices) and translated to the Wolfram language (Wolfram syntax can be mixed in). Plot/3D are images; Animate/Manipulate/ListAnimate are rendered as animated GIFs (3D is static; Manipulate sliders are not interactive).

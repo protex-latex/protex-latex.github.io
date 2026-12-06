@@ -1535,7 +1535,7 @@ local function install()
   end
   local function cf(fn, l) return function(x) local v = call_fn(fn, { x }, {}, l); return tonum(v, l) end end
   G.__int = function(a, _, l) return P.calc().nint(cf(a[1], l), tonum(a[2]), tonum(a[3])) end
-  G.__int_indef = function() rerr("不定積分は数値では求められません (\\int_{a}^{b} の形で書いてください)") end
+  G.__int_indef = function(a, _, l) local fn = a[1]; return function(b, _, l2) return P.calc().nint(cf(fn, l2), 0, tonum(b[1])) end end
   G.__lim = function(a, _, l) return P.calc().nlim(cf(a[1], l), tonum(a[2])) end
   G.__d = function(a, _, l) return P.calc().nder(cf(a[1], l), tonum(a[2]), a[3] and floor(tonum(a[3])) or 1) end
   G.__sum = function(a, _, l) local acc = (LANG == "julia") and 0 or 0.0; for i = floor(tonum(a[2])), floor(tonum(a[3])) do acc = acc + tonum(call_fn(a[1], { (LANG == "julia") and i or i + 0.0 }, {}, l), l) end return acc end

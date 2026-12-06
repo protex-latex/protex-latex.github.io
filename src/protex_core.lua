@@ -6804,7 +6804,7 @@ function P.pl_prepare(lines, Vt)
 end
 function P.pyfn(f) if type(f) == "table" and f.__fn then return f.__fn end error("関数ではありません") end
 PYF.__int = function(a) local f = P.pyfn(a[1]); return P.calc().nint(function(x) return pynum(f(x)) end, pynum(a[2]), pynum(a[3])) end
-PYF.__int_indef = function() error("不定積分は数値では求められません (\\int_{a}^{b} の形で書いてください)") end
+PYF.__int_indef = function(a) local f = P.pyfn(a[1]); return { __fn = function(x) return P.calc().nint(function(t) return pynum(f(t)) end, 0, pynum(x)) end } end
 PYF.__lim = function(a) local f = P.pyfn(a[1]); return P.calc().nlim(function(x) return pynum(f(x)) end, pynum(a[2])) end
 PYF.__d = function(a) local f = P.pyfn(a[1]); return P.calc().nder(function(x) return pynum(f(x)) end, pynum(a[2]), a[3] and math.floor(pynum(a[3])) or 1) end
 function P.calc_needed(s) return P.calc_src ~= nil and P.calc().needed(s, "python") end

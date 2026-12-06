@@ -1,0 +1,28 @@
+{
+  "name": "mathematica-nb",
+  "displayName": "Mathematica (.nb)",
+  "description": "VS Code で Mathematica のノートブック (.nb) を開いて、実行する。Wolfram カーネル (Wolfram Engine / Mathematica) を使い、Plot・3D・Animate・Manipulate (アニメーションとして) の結果も表示する。",
+  "version": "1.0.0",
+  "publisher": "protex",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Notebooks", "Programming Languages", "Other"],
+  "keywords": ["mathematica", "wolfram", "notebook", "nb"],
+  "activationEvents": ["onNotebook:mathematica-nb", "onCommand:mathematica.newNotebook"],
+  "main": "./extension.js",
+  "contributes": {
+    "notebooks": [
+      { "type": "mathematica-nb", "displayName": "Mathematica Notebook", "selector": [{ "filenamePattern": "*.nb" }] }
+    ],
+    "commands": [
+      { "command": "mathematica.newNotebook", "title": "Mathematica: 新しいノートブック" },
+      { "command": "mathematica.restartKernel", "title": "Mathematica: カーネルを再起動する" }
+    ],
+    "configuration": {
+      "title": "Mathematica",
+      "properties": {
+        "mathematica.wolframscriptPath": { "type": "string", "default": "", "description": "wolframscript の場所 (空なら自動で探す)。" }
+      }
+    }
+  }
+}

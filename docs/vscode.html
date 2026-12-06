@@ -47,6 +47,14 @@
 <h2>作り直し</h2>
 <pre><code>cd vscode-extension
 .\package.ps1     # protex-latex-&lt;version&gt;.vsix ができる (npm・ネットワーク不要)</code></pre>
-</main>
+<h2>Mathematica のノートブック (.nb) と Mathematica α (.nba)</h2>
+<p>VS Code で Mathematica のノートブックを開いて実行する拡張が 2 つあります。実行には Wolfram カーネル (Mathematica か、無料の Wolfram Engine) が要ります。</p>
+<ul>
+<li><a href="downloads/mathematica-nb-1.0.0.vsix" download>Mathematica (.nb)</a>：ふつうの Mathematica ノートブックを開いて、実行します。<code>Plot</code>・<code>Plot3D</code> は画像、<code>Animate</code>・<code>Manipulate</code>・<code>ListAnimate</code> は動画 (GIF) で出ます。</li>
+<li><a href="downloads/mathematica-alpha-1.0.0.vsix" download>Mathematica α (.nba)</a>：上位互換です。式を TeX の数式の書き方で打てます (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
+</ul>
+<pre><code>code --install-extension mathematica-nb-1.0.0.vsix
+code --install-extension mathematica-alpha-1.0.0.vsix</code></pre>
+<p>3D の図は静止画で、<code>Manipulate</code> のスライダーは動かせません (動画にします)。</p></main>
 <script src="assets/config.js"></script><script src="assets/site.js"></script>
 </body></html>

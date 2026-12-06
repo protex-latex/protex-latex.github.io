@@ -2114,7 +2114,7 @@ local function install_globals()
   G.e = math.exp(1)
   local function cf(fn, ...) return function(x) return numof(call_fn(fn, { x })) end end
   G.__int = native(function(a) return P.calc().nint(cf(a[1]), numof(a[2]), numof(a[3])) end)
-  G.__int_indef = native(function() throw("不定積分は数値では求められません (\\int_{a}^{b} の形で書いてください)") end)
+  G.__int_indef = native(function(a) local fn = a[1]; return native(function(b) return P.calc().nint(cf(fn), 0, numof(b[1])) end) end)
   G.__lim = native(function(a) return P.calc().nlim(cf(a[1]), numof(a[2])) end)
   G.__d = native(function(a) return P.calc().nder(cf(a[1]), numof(a[2]), a[3] and toint(numof(a[3])) or 1) end)
   G.__sum = native(function(a) local acc = 0; for i = toint(numof(a[2])), toint(numof(a[3])) do acc = acc + numof(call_fn(a[1], { i })) end return acc end)

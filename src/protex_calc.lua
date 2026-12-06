@@ -168,7 +168,7 @@ local function once(s, lang)
     local i0 = skipsp(s, i)
     local j, var, after = int_end(s, i0)
     local body = trim((s:sub(i0, j - 1):gsub("\\[,;!:]%s*$", "")))
-    if not lo then return pre .. "__int_indef()" .. s:sub(after) end
+    if not lo then return pre .. "__int_indef(" .. mk(var, body) .. ")" .. s:sub(after) end
     return pre .. "__int(" .. mk(var, body) .. ", " .. lo .. ", " .. hi .. ")" .. s:sub(after)
   elseif best.pat == "\\sum" or best.pat == "\\prod" then
     if lang == "python" then return nil, p + #best.pat end
