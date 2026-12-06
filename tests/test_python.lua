@@ -74,8 +74,4 @@ plt.xlabel('x')
 plt.legend()
 plt.show()
 print("done")]]), "FIG|done")
-local function pyout(code) local l = {}; for x in (code .. "\n"):gmatch("([^\n]*)\n") do l[#l + 1] = x end; return P.run_program(l, { lang = "python", show = "out" }) end
-local function chk(n, code, want) local got = pyout(code):gsub("\\;","")
-  if not got:find(want, 1, true) then fails = fails + 1; print("NG  " .. n .. " got " .. got) else print("OK  " .. n) end end
-chk("TeX bit ops", "print(2^3, 5 \\wedge 3, 5 \\vee 3, 5 \\oplus 3, 1 \\ll 4, 7 \\bmod 3)", "8176161")
 print(fails == 0 and "全部OK" or (fails .. " 件失敗"))

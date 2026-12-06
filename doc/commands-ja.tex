@@ -476,6 +476,24 @@ print(qrotate(qaxis(3.14159265 / 2, 0, 0, 1), [1, 0, 0]))
 \item 図：MATLAB \verb~plot scatter xlabel ylabel title legend hold on~，Julia \verb~plot(x, y, label="…")~，R \verb~plot(x, y, type="l", xlab=, main=)~ \verb~lines points~ が，内蔵の作図で図になります。
 \item 記号計算（微分・積分・方程式）は，これまでどおり \verb~mathematica~ や \verb~pysym~ 環境を使います。
 \end{itemize}
+\subsection{\texttt{mathematicapl} 環境（Mathematica の強化版）}
+\begin{code}
+\begin{mathematicapl}
+\mathrm{integrate}(3x^2 + 2x, x, 0, 2)
+\mathrm{limit}(\sin(x)/x, x, 0)
+\mathrm{eigenvalues}(\{\{2,1\},\{1,2\}\})
+q = \mathrm{quaternion}(1,2,3,4)
+\end{mathematicapl}
+\end{code}
+通常の \verb~mathematica~ 環境に，次の機能を足した環境です。使ったときだけ読み込まれ，通常の \verb~mathematica~ は軽いままです。
+\verb~integrate~（多項式は不定積分・定積分とも厳密，ほかは定積分を数値で），\verb~limit~（数値の極限。\verb~\infty~ も可），\verb~sum~/\verb~product~（\verb~sum(k^2, k, 1, 10)~），\verb~nsolve(式, x, 開始点)~（多項式でない方程式も），\verb~eigenvalues~，\verb~trace~，\verb~matrixpower~，行列を \verb~{{1,2},{3,4}}~ で渡す \verb~det inverse transpose dot~，複素数・4 元数（\verb~quaternion(w,x,y,z)~，\verb~conj abs exp log sqrt~，\verb~qaxis qrotate slerp~）。
+
+\subsection{強化した機能は、特殊な環境でだけ使えます}
+重くならないように，あとから足した機能は，次の環境の中だけで有効です（ふつうの環境は今までどおり軽いままです）。
+\begin{itemize}
+\item Java・JavaScript（\verb~java~・\verb~js~），MATLAB/Octave・Julia・R（\verb~matlab~・\verb~julia~・\verb~R~），C++（\verb~Cplpl~），\verb~pythonpl~，\verb~mathematicapl~：専用の環境で，使ったときだけ読み込まれます。
+\item Python のビット演算（\verb~\wedge \vee \oplus \ll \gg~）と論理記号（\verb~\land \lor \neg~）は \verb~pythonpl~ でだけ使えます。通常の \verb~python~ では使えません。
+\end{itemize}
 \subsection{TeX 優先の記号（すべての言語に共通）}
 TeX と記号が重なるときは TeX の意味を使い，もとの機能は TeX の命令で書きます。
 \begin{center}\begin{tabular}{ll}
@@ -492,7 +510,7 @@ XOR（もとの \verb~^~） & \verb~\oplus~，代入は \verb~\oplus=~ \\
 比較 & \verb~\le \ge \ne~ \\
 掛け算・割り算 & \verb~\cdot \times~，\verb~/ \div \frac{a}{b}~ \\ \hline
 \end{tabular}\end{center}
-Python では，\verb~^~ は累乗，ビット演算は \verb~\wedge \vee \oplus \ll \gg~ です。Java・JavaScript の \verb~^=~ は累乗の代入です。\verb~\land \lor~ は，Java・JavaScript では整数どうしならビット演算，C・C++ では論理演算です。
+Python では，\verb~^~ は累乗です。ビット演算（\verb~\wedge \vee \oplus \ll \gg~）と論理記号は \verb~pythonpl~ 環境でだけ使えます。Java・JavaScript の \verb~^=~ は累乗の代入です。\verb~\land \lor~ は，Java・JavaScript では整数どうしならビット演算，C・C++ では論理演算です。
 \subsection{重み付き最小 2 乗}
 \verb~\mathrm{linfitw}(xs, ys, sy, sx)~：$x$ にも $y$ にも不確かさがあるときの最小 2 乗。
 戻り値は $\{a,\,b,\,\chi^2,\,\nu,\,\text{scale}\}$（\verb~f_{\ma{ab},1}~ が切片，\verb~f_{\ma{ab},2}~ が傾き）。$a$ と $b$ には相関まで入った不確かさが付きます。

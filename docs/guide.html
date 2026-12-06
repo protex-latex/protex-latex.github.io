@@ -76,7 +76,10 @@ println(f(3), " ", [f(k) for k in 1:3])
 <pre><code>\begin{pythonpl}
 q = quat(1, 2, 3, 4)
 print(q * qi, abs(q), (1 + 2j)**2)
-\end{pythonpl}</code></pre><h3>Java・JavaScript と、TeX 優先の記号</h3>
+\end{pythonpl}</code></pre><h3>mathematicapl（Mathematica の強化版）</h3>
+<p><code>\begin{mathematicapl} ... \end{mathematicapl}</code> は、<code>mathematica</code> 環境に <code>integrate</code>（多項式は厳密）、<code>limit</code>、<code>sum(k^2, k, 1, 10)</code>、<code>nsolve(式, x, 開始点)</code>、<code>eigenvalues</code>、行列を <code>{{1,2},{3,4}}</code> で渡す <code>det</code> / <code>inverse</code>、複素数・4元数（<code>quaternion(w,x,y,z)</code>）を足した環境です。使ったときだけ読み込まれ、通常の <code>mathematica</code> は軽いままです。</p>
+<p>重くならないように、あとから足した機能は専用の環境の中でだけ有効です（Java・JS・MATLAB・Julia・R・Cplpl・pythonpl・mathematicapl）。Python のビット演算と論理記号（<code>\wedge \vee \oplus \land \lor \neg</code>）は <code>pythonpl</code> でだけ使えます。</p>
+<h3>Java・JavaScript と、TeX 優先の記号</h3>
 <p><code>\begin{java} ... \end{java}</code> と <code>\begin{javascript} ... \end{javascript}</code>（短縮形 <code>\begin{js}</code>）に書くと、実行結果が出ます。使ったときだけ読み込まれます。</p>
 <pre><code>\begin{js}
 const f = n =&gt; n &lt; 2 ? n : f(n-1) + f(n-2);

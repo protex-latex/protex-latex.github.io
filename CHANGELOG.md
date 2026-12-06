@@ -98,3 +98,6 @@
 
 ## 1.19.0
 - Added the pythonpl environment (Python plus complex numbers and quaternions: quat, qi qj qk, conj, abs, exp, log, sqrt, sin, cos, qaxis/qrotate, slerp; src/protex_hyper.lua, loaded only on first use). matlab/julia/R: complex numbers (3+4i / 3+4im), quaternions, and plots (plot, scatter, xlabel, ylabel, title, legend) drawn by the built-in plotter. Legend/axis labels containing ^ no longer break the native plotter. VS Code extension 1.6.0.
+
+## 1.20.0
+- Added the mathematicapl environment (src/protex_mathpl.lua, loaded only on first use): integrate, limit, sum/product with a variable, nsolve, eigenvalues, trace, matrixpower, nested-list matrices for det/inverse/transpose/dot, complex numbers and quaternions. Python bit operators and logic symbols are now enabled only in pythonpl (plain python is unchanged and lighter). VS Code extension 1.7.0.

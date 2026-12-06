@@ -65,4 +65,5 @@ check("R complex", run("r", "z <- complex(real = 1, imaginary = -1)\nprint(Mod(z
 check("matlab plot", (function() local l = {"x = 0:0.5:2;", "plot(x, x.^2, 'r--');", "xlabel('x');", "hold on"}; P.sci_run(l, { show = "both" }, "matlab"); return P.c_last_output end)(), "")
 local function pl(code) local l = {}; for s in (code .. "\n"):gmatch("([^\n]*)\n") do l[#l + 1] = s end; return (P.run_program(l, { lang = "python", pl = true, show = "out" }):gsub("\\[;,]%a*", " ")) end
 check("pythonpl", pl("print(qi * qj, qj * qi, (1 + 2j) * (3 - 1j))"):gsub("%s+", " "), "\\begin{tlout}\\ensuremath{0 + 0 \\mathrm{i} + 0 \\mathrm{j} + 1 \\mathrm{k} 0 + 0 \\mathrm{i} + 0 \\mathrm{j} - 1 \\mathrm{k} 5 + 5 \\mathrm{i}}\\end{tlout}")
+check("pythonpl bit ops", (pl("print(2^3, 5 \\wedge 3, 5 \\vee 3, 5 \\oplus 3, 1 \\ll 4, 7 \\bmod 3)"):gsub("%s+", "")), "\\begin{tlout}\\ensuremath{8176161}\\end{tlout}")
 print(fails == 0 and "ALL OK" or (fails .. " failed"))

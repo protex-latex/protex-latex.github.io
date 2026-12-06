@@ -23,3 +23,6 @@
 
 ## 1.6.0
 - pythonpl environment (complex numbers and quaternions), complex/quaternion and plotting in matlab/julia/R. Snippet ptpl. Bundled protex.sty updated.
+
+## 1.7.0
+- mathematicapl environment (integrate, limit, sum, nsolve, eigenvalues, matrices as nested lists, quaternions). Python bit/logic symbols are now pythonpl-only. Snippet ptmpl.

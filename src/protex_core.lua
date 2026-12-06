@@ -2638,6 +2638,12 @@ ev = function(n, env)
       local handled, r = P.pycall(n, env)                                           -- Python の関数 (np.sin, plt.plot, len ...)
       if handled then return r end
     end
+    if P.mpl then                                              -- mathematicapl (強化版): 使うときだけ読み込む
+      P.mpl_ctx = P.mpl_ctx or { P = P, ev = ev, val = val, tofloat = tofloat, numval = numval, nintegrate = nintegrate, poly_coeffs = poly_coeffs, find_root = find_root,
+        s_sym = s_sym, s_subs = s_subs, mk_mat = mk_mat, NAMED = NAMED, qdiv = function(a, b) return mkq(a, b) end }
+      local handled, r = P.mathpl().hook(name, n, env, P.mpl_ctx)
+      if handled then return r end
+    end
     if name == "table" then                                   -- table(式, 変数, 始, 終 [, 刻み])
       local var = n.args[2].name
       local lo, hi = val(ev(n.args[3], env)), val(ev(n.args[4], env))
@@ -4029,6 +4035,7 @@ local function file_block(fname, lines)
   return table.concat(t, "\\par ")
 end
 
+function P.mathpl() if not P.mpl_mod then P.mpl_mod = assert(load(P.mathpl_src, "protex_mathpl"))() end return P.mpl_mod end
 function P.hyper() if not P.hc_mod then P.hc_mod = assert(load(P.hyper_src, "protex_hyper"))() end return P.hc_mod end
 function P.run_program(lines, o)
   if o.lang == "java" or o.lang == "js" then return P.jsjava_run(lines, o, o.lang) end
@@ -4044,17 +4051,19 @@ function P.run_program(lines, o)
   local inp = o.input
   if inp ~= nil then for w in tostring(inp):gmatch("[^%s,]+") do IO.stdin[#IO.stdin + 1] = w end end
   for k in pairs(TYPES) do TYPES[k] = nil end
-  if o.lang == "python" or o.lang == "fortran" then          -- TeX の論理記号 (\land \lor \neg ...) を、その言語の語に直す
+  if o.lang == "fortran" then                                  -- TeX の論理記号 (\land \lor \neg ...) を .and. .or. .not. に直す (Fortran だけ)
     local w = (o.lang == "python") and { " and ", " or ", " not " } or { " .and. ", " .or. ", " .not. " }
     local nl = {}
     for i, ln in ipairs(lines) do
-      nl[i] = ln:gsub("\\(%a+)", function(c)
+      nl[i] = not ln:find("\\", 1, true) and ln or ln:gsub("\\(%a+)", function(c)
         if c == "land" then return w[1] elseif c == "lor" then return w[2] elseif c == "neg" or c == "lnot" then return w[3] end
       end)
     end
     lines = nl
   end
-  local old_sym, old_exact = P.sym, P.exact
+  local old_sym, old_exact, old_mpl = P.sym, P.exact, P.mpl
+  P.mpl = o.mpl and true or nil
+
   P.sym = o.sym and true or false                      -- sym: 未定義の文字を記号として扱い、整数の割り算を分数にする
   P.exact = P.sym
   IO.echo = o.echo and true or false                   -- echo: 式の値を表示 (Mathematica のセルのように)
@@ -4071,7 +4080,9 @@ function P.run_program(lines, o)
     for k in pairs(V) do V[k] = nil end
     for k, v in pairs(P.pystate) do V[k] = v end
     local plines = o.pl and P.pl_prepare(lines, V) or lines
+    P.pyplus = o.pl and true or nil
     local okp, ep = pcall(P.python_run, plines)
+    P.pyplus = nil
     if not okp then warn("python: " .. tostring(ep)) end
     P.pyon = false
     local newstate = {}
@@ -4091,7 +4102,7 @@ function P.run_program(lines, o)
   else
     P.run_hidden(lines)
   end
-  P.sym, P.exact, IO.echo = old_sym, old_exact, false
+  P.sym, P.exact, IO.echo, P.mpl = old_sym, old_exact, false, old_mpl
   flush_files()
   local brackets_used = P.brackets
   P.brackets = false
@@ -5909,7 +5920,8 @@ function PP:cmpx()
   end
   return result or left
 end
-function PP:sum()                                  -- TeX の記号で書くビット演算 (\oplus \wedge \vee \ll \gg)
+function PP:sum()                                  -- TeX の記号で書くビット演算 (\oplus \wedge \vee \ll \gg): pythonpl だけ
+  if not P.pyplus then return self:sum0() end
   local a = self:sum0()
   while self:issym("<<") or self:issym(">>") or self:issym("&&") or self:issym("||") or self:issym("^^") do
     local op = self:next().v
@@ -6737,7 +6749,9 @@ function P.pl_prepare(lines, Vt)
   Vt.qi, Vt.qj, Vt.qk = H.I, H.J, H.K
   local out = {}
   for i, ln in ipairs(lines) do
-    out[i] = ln:gsub("(%f[%w_%.]%d[%d%.eE]*)[jJ]%f[^%w_]", "cj(%1)")
+    out[i] = ln:gsub("(%f[%w_%.]%d[%d%.eE]*)[jJ]%f[^%w_]", "cj(%1)"):gsub("\\(%a+)", function(c)
+      if c == "land" then return " and " elseif c == "lor" then return " or " elseif c == "neg" or c == "lnot" then return " not " end
+    end)
   end
   return out
 end
@@ -7475,7 +7489,7 @@ function P.process_line(line)
       return ""
     end
     local pn, pb = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" or pn == "Cplpl" or pn == "cpp" or pn == "java" or pn == "javascript" or pn == "js" or pn == "matlab" or pn == "octave" or pn == "julia" or pn == "R" or pn == "pythonpl" then
+    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" or pn == "Cplpl" or pn == "cpp" or pn == "java" or pn == "javascript" or pn == "js" or pn == "matlab" or pn == "octave" or pn == "julia" or pn == "R" or pn == "pythonpl" or pn == "mathematicapl" then
       local opts = parse_opts(pb:match("^%[(.*)%]%s*$"))
       if pn == "fortran" then opts.lang = "fortran" end
       if pn == "c" then opts.lang = "c" end
@@ -7487,7 +7501,8 @@ function P.process_line(line)
       if pn == "R" then opts.lang = "r" end
       if pn == "python" then opts.lang = "python" end
       if pn == "pythonpl" then opts.lang = "python"; opts.pl = true end
-      if pn == "mathematica" or pn == "pysym" then
+      if pn == "mathematicapl" then opts.mpl = true end
+      if pn == "mathematica" or pn == "pysym" or pn == "mathematicapl" then
         if opts.sym == nil then opts.sym = true end
         if opts.echo == nil then opts.echo = true end
       end
@@ -7551,7 +7566,7 @@ function P.process_line(line)
     return "%"
   end
   local pname, pbeg = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" or pname == "Cplpl" or pname == "cpp" or pname == "java" or pname == "javascript" or pname == "js" or pname == "matlab" or pname == "octave" or pname == "julia" or pname == "R" or pname == "pythonpl" then
+  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" or pname == "Cplpl" or pname == "cpp" or pname == "java" or pname == "javascript" or pname == "js" or pname == "matlab" or pname == "octave" or pname == "julia" or pname == "R" or pname == "pythonpl" or pname == "mathematicapl" then
     local optstr = pbeg:match("^%[(.*)%]%s*$")
     local opts = parse_opts(optstr)
     if pname == "fortran" then opts.lang = "fortran" end
@@ -7564,7 +7579,8 @@ function P.process_line(line)
     if pname == "R" then opts.lang = "r" end
     if pname == "python" then opts.lang = "python" end
     if pname == "pythonpl" then opts.lang = "python"; opts.pl = true end
-    if pname == "mathematica" or pname == "pysym" then                   -- Mathematica 風: 記号計算モード・各行の値を表示 (式は TeX で書く)
+    if pname == "mathematicapl" then opts.mpl = true end
+    if pname == "mathematica" or pname == "pysym" or pname == "mathematicapl" then                   -- Mathematica 風: 記号計算モード・各行の値を表示 (式は TeX で書く)
       if opts.sym == nil then opts.sym = true end
       if opts.echo == nil then opts.echo = true end
     end

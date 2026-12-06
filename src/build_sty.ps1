@@ -18,7 +18,10 @@ $sciblock = "-- ===== MATLAB / Julia / R (使うときだけ読み込む) =====`
 $hylua = (Get-Content "$P\開発用\protex_hyper.lua" -Raw -Encoding UTF8)
 if ($hylua.Contains("]==]")) { throw "protex_hyper.lua に ]==] が含まれています" }
 $hyblock = "-- ===== 複素数・4 元数 (使うときだけ読み込む) =====`nP.hyper_src = [==[`n" + $hylua.TrimEnd() + "`n]==]`n"
-$lua = $lua.TrimEnd() + "`n" + $cblock + $cppblock + $jjblock + $sciblock + $hyblock + $xblock
+$mplua = (Get-Content "$P\開発用\protex_mathpl.lua" -Raw -Encoding UTF8)
+if ($mplua.Contains("]==]")) { throw "protex_mathpl.lua に ]==] が含まれています" }
+$mpblock = "-- ===== mathematicapl (使うときだけ読み込む) =====`nP.mathpl_src = [==[`n" + $mplua.TrimEnd() + "`n]==]`n"
+$lua = $lua.TrimEnd() + "`n" + $cblock + $cppblock + $jjblock + $sciblock + $hyblock + $mpblock + $xblock
 $head = @"
 %% protex.sty --- ProTeX: TeX の文書の中で計算して、結果を自動で組版する (LuaLaTeX 専用・外部プログラム不要)
 %%
