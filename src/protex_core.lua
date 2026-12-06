@@ -1478,7 +1478,7 @@ local SYMCMD = { prime = "'", cdot = "*", times = "*", le = "<=", leq = "<=", ge
 local KEYWORD = { frac = 1, dfrac = 1, tfrac = 1, sqrt = 1, binom = 1, sum = 1, prod = 1, lfloor = 1, rfloor = 1, int = 1,
                   lceil = 1, rceil = 1, ["to"] = 1, sin = 1, cos = 1, tan = 1, cot = 1, sec = 1, csc = 1, arcsin = 1,
                   arccos = 1, arctan = 1, sinh = 1, cosh = 1, tanh = 1, ln = 1, log = 1, exp = 1, min = 1, max = 1,
-                  gcd = 1, sgn = 1 }
+                  gcd = 1, sgn = 1, lim = 1, partial = 1 }
 local SKIPCMD = { left = 1, right = 1, quad = 1, qquad = 1, displaystyle = 1, hfill = 1, mathstrut = 1 }
 local NAMEDCMD = { mathrm = 1, operatorname = 1, mathit = 1, mathbf = 1, mathsf = 1 }
 -- 文字の上に付ける・字体を変える命令 (\bar{x} \vec{v} \hat{x} ...): 別の名前の文字として扱い、TeX では同じ形で出す
@@ -1870,13 +1870,43 @@ function Parser:primary()
 end
 function Parser:command(v)
   if v == "frac" then
-    local a = self:script(); return { k = "/", a, self:script() }
+    local a = self:script(); local b = self:script()
+    -- 微分: \frac{d}{dx} f , \frac{d^2}{dx^2} f , \frac{\partial}{\partial x} f
+    local function dpart(e)                                     -- d / d^n / partial → 回数
+      local nm, cnt = nil, 1
+      if e.k == "pow" and e[1].k == "var" and e[2].k == "num" then nm, cnt = e[1].name, e[2].v elseif e.k == "var" then nm = e.name end
+      if nm == "d" or nm == "partial" then return nm, cnt end
+    end
+    local an, ac = dpart(a)
+    if an and b.k == "*" then
+      local bl, br, bn = b[1], b[2], nil
+      if bl.k == "var" and bl.name == an then
+        local vn, vc = nil, 1
+        if br.k == "var" then vn = br.name elseif br.k == "pow" and br[1].k == "var" and br[2].k == "num" then vn, vc = br[1].name, br[2].v end
+        if vn and vc == ac then return { k = "deriv", var = vn, cnt = ac, body = self:mul() } end
+      end
+    end
+    return { k = "/", a, b }
   elseif v == "binom" then
     local a = self:script(); return { k = "binom", a, self:script() }
   elseif v == "sqrt" then
     local n = { k = "num", v = 2 }
     if self:eat("sym", "[") then n = self:expr(); self:expect("sym", "]") end
     return { k = "root", n, self:script() }
+  elseif v == "partial" then                              -- \partial_x f  (偏微分)。\frac{\partial}{\partial x} の中では、ただの記号
+    if self:eat("sym", "_") then
+      local var = self:script()
+      if var.k ~= "var" then error("\\partial_x の x は 1 つの文字にしてください") end
+      return { k = "deriv", var = var.name, cnt = 1, body = self:mul() }
+    end
+    return { k = "var", name = "partial" }
+  elseif v == "lim" then                                  -- \lim_{x \to a} f
+    self:expect("sym", "_"); self:expect("sym", "{")
+    local var = self:expect("id").v
+    self:expect("cmd", "to")
+    local a = self:expr()
+    self:expect("sym", "}")
+    return { k = "limit", var = var, to = a, body = self:mul() }
   elseif v == "sum" or v == "prod" then
     self:expect("sym", "_"); self:expect("sym", "{")
     local var = self:expect("id").v
@@ -2791,6 +2821,13 @@ ev = function(n, env)
       out[i] = v; i = i + 1
     end
     return setmetatable({ v = out }, Vec)
+  elseif k == "deriv" then
+    local body = ev(n.body, setmetatable({ [n.var] = s_sym(n.var) }, { __index = env }))
+    return NAMED.D(body, s_sym(n.var), n.cnt)
+  elseif k == "limit" then
+    if not P.mpl then error("\\lim は mathematicapl 環境で使えます (\\begin{mathematicapl})") end
+    local a = tofloat(val(ev(n.to, env)))
+    return P.mathpl().limit_core(function(x) return numval(ev(n.body, setmetatable({ [n.var] = x }, { __index = env }))) end, a)
   elseif k == "int" then
     local var = n.var
     local loc = setmetatable({ [var] = s_sym(var) }, { __index = env })

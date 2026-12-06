@@ -101,3 +101,6 @@
 
 ## 1.20.0
 - Added the mathematicapl environment (src/protex_mathpl.lua, loaded only on first use): integrate, limit, sum/product with a variable, nsolve, eigenvalues, trace, matrixpower, nested-list matrices for det/inverse/transpose/dot, complex numbers and quaternions. Python bit operators and logic symbols are now enabled only in pythonpl (plain python is unchanged and lighter). VS Code extension 1.7.0.
+
+## 1.20.1
+- TeX-style calculus: \lim_{x \to a} f (mathematicapl, numeric), \frac{d}{dx} f, \frac{d^n}{dx^n} f, \frac{\partial}{\partial x} f and \partial_x f (symbolic, every mathematica-style environment). \int and \sum already worked in the plain environment.

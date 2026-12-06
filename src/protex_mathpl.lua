@@ -80,6 +80,23 @@ local function qr_eigs(A, n)
   return out
 end
 
+local function limit_core(f, a)
+    local s = (a == math.huge or a == -math.huge) and 1 or math.max(1, math.abs(a))
+    if a == math.huge or a == -math.huge then
+      local sg = a > 0 and 1 or -1
+      local v1, v2 = f(sg * 1e5), f(sg * 1e6)
+      if math.abs(v1 - v2) > 1e-3 * math.max(1, math.abs(v2)) then error("limit: 収束しません") end
+      return tidy(v2)
+    end
+    local function g(h) return (f(a + h) + f(a - h)) / 2 end
+    local h = 1e-3 * s
+    local r = (4 * g(h / 2) - g(h)) / 3
+    local l1, r1 = f(a - 1e-5 * s), f(a + 1e-5 * s)
+    if math.abs(l1 - r1) > 1e-3 * math.max(1, math.abs(r1)) then error("limit: 左右の極限が一致しません (" .. string.format("%.6g", l1) .. " と " .. string.format("%.6g", r1) .. ")") end
+    return tidy(r)
+end
+M.limit_core = limit_core
+
 function M.hook(name, n, env, C)
   if not installed then install(C) end
   local ev, val, tofloat = C.ev, C.val, C.tofloat
@@ -109,19 +126,7 @@ function M.hook(name, n, env, C)
     local var = args[2].name
     local a = tofloat(val(ev(args[3], env)))
     local function f(x) return C.numval(ev(args[1], setmetatable({ [var] = x }, { __index = env }))) end
-    local s = (a == math.huge or a == -math.huge) and 1 or math.max(1, math.abs(a))
-    if a == math.huge or a == -math.huge then
-      local sg = a > 0 and 1 or -1
-      local v1, v2 = f(sg * 1e5), f(sg * 1e6)
-      if math.abs(v1 - v2) > 1e-3 * math.max(1, math.abs(v2)) then error("limit: 収束しません") end
-      return true, tidy(v2)
-    end
-    local function g(h) return (f(a + h) + f(a - h)) / 2 end
-    local h = 1e-3 * s
-    local r = (4 * g(h / 2) - g(h)) / 3
-    local l1, r1 = f(a - 1e-5 * s), f(a + 1e-5 * s)
-    if math.abs(l1 - r1) > 1e-3 * math.max(1, math.abs(r1)) then error("limit: 左右の極限が一致しません (" .. string.format("%.6g", l1) .. " と " .. string.format("%.6g", r1) .. ")") end
-    return true, tidy(r)
+    return true, M.limit_core(f, a)
   elseif name == "nsolve" and #args == 3 and args[2].k == "var" then
     local var, eq = args[2].name, args[1]
     local x0 = tofloat(val(ev(args[3], env)))

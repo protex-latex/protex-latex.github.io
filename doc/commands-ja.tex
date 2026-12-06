@@ -479,14 +479,15 @@ print(qrotate(qaxis(3.14159265 / 2, 0, 0, 1), [1, 0, 0]))
 \subsection{\texttt{mathematicapl} 環境（Mathematica の強化版）}
 \begin{code}
 \begin{mathematicapl}
-\mathrm{integrate}(3x^2 + 2x, x, 0, 2)
-\mathrm{limit}(\sin(x)/x, x, 0)
+\int_{0}^{2} (3x^2 + 2x)\,dx
+\lim_{x \to 0} \frac{\sin(x)}{x}
+\frac{d}{dx} x^3
 \mathrm{eigenvalues}(\{\{2,1\},\{1,2\}\})
 q = \mathrm{quaternion}(1,2,3,4)
 \end{mathematicapl}
 \end{code}
 通常の \verb~mathematica~ 環境に，次の機能を足した環境です。使ったときだけ読み込まれ，通常の \verb~mathematica~ は軽いままです。
-\verb~integrate~（多項式は不定積分・定積分とも厳密，ほかは定積分を数値で），\verb~limit~（数値の極限。\verb~\infty~ も可），\verb~sum~/\verb~product~（\verb~sum(k^2, k, 1, 10)~），\verb~nsolve(式, x, 開始点)~（多項式でない方程式も），\verb~eigenvalues~，\verb~trace~，\verb~matrixpower~，行列を \verb~{{1,2},{3,4}}~ で渡す \verb~det inverse transpose dot~，複素数・4 元数（\verb~quaternion(w,x,y,z)~，\verb~conj abs exp log sqrt~，\verb~qaxis qrotate slerp~）。
+式は TeX の書き方です：積分 \verb~\int_{0}^{2} f\,dx~（\verb~\int~ は通常の \verb~mathematica~ でも使えます），極限 \verb~\lim_{x \to a} f~（数値で求めます。\verb~\infty~ も可。\verb~mathematicapl~ だけ），微分 \verb~\frac{d}{dx} f~・\verb~\frac{d^2}{dx^2} f~・\verb~\frac{\partial}{\partial x} f~・\verb~\partial_x f~，総和 \verb~\sum_{k=1}^{10} k^2~。関数の形（\verb~integrate limit~）でも書けます。\verb~nsolve(式, x, 開始点)~（多項式でない方程式も），\verb~eigenvalues~，\verb~trace~，\verb~matrixpower~，行列を \verb~{{1,2},{3,4}}~ で渡す \verb~det inverse transpose dot~，複素数・4 元数（\verb~quaternion(w,x,y,z)~，\verb~conj abs exp log sqrt~，\verb~qaxis qrotate slerp~）。
 
 \subsection{強化した機能は、特殊な環境でだけ使えます}
 重くならないように，あとから足した機能は，次の環境の中だけで有効です（ふつうの環境は今までどおり軽いままです）。
