@@ -426,6 +426,37 @@ C++ の書き方で書くと，C の環境と同じに，ソースと実行結�
 \item 割り算は，C の環境と同じに，\verb~a/b~ でも \verb~\frac{a}{b}~ でもかまいません（整数どうしは切り捨て）。
 \item 実行エラーや変換エラーの行番号は，変換したあとのコードの行です（ほぼ元の行と同じ）。
 \end{itemize}
+\subsection{\texttt{java}・\texttt{javascript}（\texttt{js}）環境}
+\begin{code}
+\begin{js}
+const f = n => n < 2 ? n : f(n-1) + f(n-2);
+console.log(f(10), 2^{8}, \frac{1}{8}, 7 \bmod 3);
+\end{js}
+\begin{java}
+public class Main { public static void main(String[] a){
+  int s = 0; for (int i = 1; i <= 10; i++) s += i^{2};
+  System.out.println(s); } }
+\end{java}
+\end{code}
+JavaScript（\verb~let~/\verb~const~，アロー関数，クラス，テンプレート文字列，配列・オブジェクト，\verb~try/catch~）と Java（クラス，\verb~static main~，配列，\verb~ArrayList~，\verb~String~，\verb~Math~，\verb~Scanner~，\verb~printf~）が動きます。使ったときだけ読み込まれます。
+
+\subsection{TeX 優先の記号（すべての言語に共通）}
+TeX と記号が重なるときは TeX の意味を使い，もとの機能は TeX の命令で書きます。
+\begin{center}\begin{tabular}{ll}
+\hline 機能 & 書き方 \\ \hline
+累乗 & \verb~x^{2}~（\verb~**~ は不可） \\
+XOR（もとの \verb~^~） & \verb~\oplus~，代入は \verb~\oplus=~ \\
+論理 and / or & \verb~\land~ / \verb~\lor~ \\
+ビット and / or & \verb~\wedge~ / \verb~\vee~ \\
+否定（もとの \verb~!~ \verb+~+） & \verb~\neg~（\verb~\lnot~） \\
+階乗 & \verb~n!~ （Java・JavaScript） \\
+絶対値 & \verb~|x|~（\verb~||~ は不可） \\
+剰余 & \verb~\bmod~，代入は \verb~\bmod=~ \\
+シフト & \verb~\ll~，\verb~\gg~（\verb~\ggg~ は Java・JS） \\
+比較 & \verb~\le \ge \ne~ \\
+掛け算・割り算 & \verb~\cdot \times~，\verb~/ \div \frac{a}{b}~ \\ \hline
+\end{tabular}\end{center}
+Python では，\verb~^~ は累乗，ビット演算は \verb~\wedge \vee \oplus \ll \gg~ です。Java・JavaScript の \verb~^=~ は累乗の代入です。\verb~\land \lor~ は，Java・JavaScript では整数どうしならビット演算，C・C++ では論理演算です。
 \subsection{重み付き最小 2 乗}
 \verb~\mathrm{linfitw}(xs, ys, sy, sx)~：$x$ にも $y$ にも不確かさがあるときの最小 2 乗。
 戻り値は $\{a,\,b,\,\chi^2,\,\nu,\,\text{scale}\}$（\verb~f_{\ma{ab},1}~ が切片，\verb~f_{\ma{ab},2}~ が傾き）。$a$ と $b$ には相関まで入った不確かさが付きます。

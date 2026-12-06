@@ -4029,6 +4029,7 @@ local function file_block(fname, lines)
 end
 
 function P.run_program(lines, o)
+  if o.lang == "java" or o.lang == "js" then return P.jsjava_run(lines, o, o.lang) end
   if o.lang == "c" or o.lang == "cpp" then                -- C / C++ (protex_c.lua: ビルド時に末尾へ埋め込まれる。C++ は、使うときだけ変換器を読み込む)
     if not P.run_c then error("C の環境は protexc.sty を読み込んでください") end
     o.cpp = (o.lang == "cpp") or nil
@@ -4040,6 +4041,16 @@ function P.run_program(lines, o)
   local inp = o.input
   if inp ~= nil then for w in tostring(inp):gmatch("[^%s,]+") do IO.stdin[#IO.stdin + 1] = w end end
   for k in pairs(TYPES) do TYPES[k] = nil end
+  if o.lang == "python" or o.lang == "fortran" then          -- TeX の論理記号 (\land \lor \neg ...) を、その言語の語に直す
+    local w = (o.lang == "python") and { " and ", " or ", " not " } or { " .and. ", " .or. ", " .not. " }
+    local nl = {}
+    for i, ln in ipairs(lines) do
+      nl[i] = ln:gsub("\\(%a+)", function(c)
+        if c == "land" then return w[1] elseif c == "lor" then return w[2] elseif c == "neg" or c == "lnot" then return w[3] end
+      end)
+    end
+    lines = nl
+  end
   local old_sym, old_exact = P.sym, P.exact
   P.sym = o.sym and true or false                      -- sym: 未定義の文字を記号として扱い、整数の割り算を分数にする
   P.exact = P.sym
@@ -5618,7 +5629,7 @@ local TX = {}
 TX.FN = { sin = "sin", cos = "cos", tan = "tan", exp = "exp", ln = "log", log = "log10", sinh = "sinh", cosh = "cosh",
                 tanh = "tanh", arcsin = "asin", arccos = "acos", arctan = "atan", max = "max", min = "min" }
 TX.SYM = { cdot = " * ", times = " * ", div = " / ", le = " <= ", leq = " <= ", ge = " >= ", geq = " >= ", ne = " != ", neq = " != ",
-                 lambda = "lam", quad = " ", qquad = " ", infty = "inf" }
+                 bmod = " % ", mod = " % ", oplus = " ^^ ", wedge = " && ", vee = " || ", ll = " << ", gg = " >> ", lambda = "lam", quad = " ", qquad = " ", infty = "inf" }
 TX.KW = { ["for"] = 1, ["in"] = 1, ["if"] = 1, ["else"] = 1, ["and"] = 1, ["or"] = 1, ["not"] = 1, ["is"] = 1, ["elif"] = 1 }
 TX.conv = function(s)
   local o, i, n = {}, 1, #s
@@ -5756,7 +5767,7 @@ local function py_logical(lines)
   return out
 end
 
-local PY2 = { ["**"] = 1, ["//"] = 1, ["=="] = 1, ["!="] = 1, ["<="] = 1, [">="] = 1, ["+="] = 1, ["-="] = 1, ["*="] = 1, ["/="] = 1, ["%="] = 1, ["->"] = 1 }
+local PY2 = { ["<<"] = 1, [">>"] = 1, ["^^"] = 1, ["&&"] = 1, ["||"] = 1, ["**"] = 1, ["//"] = 1, ["=="] = 1, ["!="] = 1, ["<="] = 1, [">="] = 1, ["+="] = 1, ["-="] = 1, ["*="] = 1, ["/="] = 1, ["%="] = 1, ["->"] = 1 }
 local function plex(src)
   local toks, i, n = {}, 1, #src
   local function add(t, v, extra) toks[#toks + 1] = { t = t, v = v, x = extra } end
@@ -5894,7 +5905,15 @@ function PP:cmpx()
   end
   return result or left
 end
-function PP:sum()
+function PP:sum()                                  -- TeX の記号で書くビット演算 (\oplus \wedge \vee \ll \gg)
+  local a = self:sum0()
+  while self:issym("<<") or self:issym(">>") or self:issym("&&") or self:issym("||") or self:issym("^^") do
+    local op = self:next().v
+    a = { k = "pbit", op = op, a, self:sum0() }
+  end
+  return a
+end
+function PP:sum0()
   local a = self:term()
   while self:issym("+") or self:issym("-") do
     local op = self:next().v
@@ -6343,6 +6362,13 @@ PYN.idiv = function(n, env)
   local q = a // b
   if math.type(q) == "float" then return q end
   return q
+end
+PYN.pbit = function(n, env)
+  local x, y = ev(n[1], env), ev(n[2], env)
+  if math.type(x) ~= "integer" or math.type(y) ~= "integer" then error("ビット演算は整数にだけ使えます") end
+  local op = n.op
+  if op == "<<" then return x << y elseif op == ">>" then return x >> y elseif op == "&&" then return x & y elseif op == "||" then return x | y end
+  return x ~ y
 end
 PYN.pmod = function(n, env)
   local a, b = ev(n[1], env), ev(n[2], env)
@@ -7397,11 +7423,13 @@ function P.process_line(line)
       return ""
     end
     local pn, pb = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" or pn == "Cplpl" or pn == "cpp" then
+    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" or pn == "Cplpl" or pn == "cpp" or pn == "java" or pn == "javascript" or pn == "js" then
       local opts = parse_opts(pb:match("^%[(.*)%]%s*$"))
       if pn == "fortran" then opts.lang = "fortran" end
       if pn == "c" then opts.lang = "c" end
       if pn == "Cplpl" or pn == "cpp" then opts.lang = "cpp" end
+      if pn == "java" then opts.lang = "java" end
+      if pn == "javascript" or pn == "js" then opts.lang = "js" end
       if pn == "python" then opts.lang = "python" end
       if pn == "mathematica" or pn == "pysym" then
         if opts.sym == nil then opts.sym = true end
@@ -7467,12 +7495,14 @@ function P.process_line(line)
     return "%"
   end
   local pname, pbeg = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" or pname == "Cplpl" or pname == "cpp" then
+  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" or pname == "Cplpl" or pname == "cpp" or pname == "java" or pname == "javascript" or pname == "js" then
     local optstr = pbeg:match("^%[(.*)%]%s*$")
     local opts = parse_opts(optstr)
     if pname == "fortran" then opts.lang = "fortran" end
     if pname == "c" then opts.lang = "c" end
     if pname == "Cplpl" or pname == "cpp" then opts.lang = "cpp" end
+    if pname == "java" then opts.lang = "java" end
+    if pname == "javascript" or pname == "js" then opts.lang = "js" end
     if pname == "python" then opts.lang = "python" end
     if pname == "mathematica" or pname == "pysym" then                   -- Mathematica 風: 記号計算モード・各行の値を表示 (式は TeX で書く)
       if opts.sym == nil then opts.sym = true end

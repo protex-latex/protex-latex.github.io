@@ -9,7 +9,10 @@ $xblock = "-- ===== Excel / Gnuplot (protex_xl.lua を埋め込み) =====`n;(fun
 $cpplua = (Get-Content "$P\開発用\protex_cpp.lua" -Raw -Encoding UTF8)
 if ($cpplua.Contains("]==]")) { throw "protex_cpp.lua に ]==] が含まれています" }
 $cppblock = "-- ===== C++ (protex_cpp.lua を埋め込み。使うときだけ読み込む) =====`nP.cpp_src = [==[`n" + $cpplua.TrimEnd() + "`n]==]`nP.cpp_translate = function(s) if not P.cpp_mod then P.cpp_mod = assert(load(P.cpp_src, `"protex_cpp`"))() end return P.cpp_mod.translate(s) end`n"
-$lua = $lua.TrimEnd() + "`n" + $cblock + $cppblock + $xblock
+$jjlua = (Get-Content "$P\開発用\protex_jsjava.lua" -Raw -Encoding UTF8)
+if ($jjlua.Contains("]==]")) { throw "protex_jsjava.lua に ]==] が含まれています" }
+$jjblock = "-- ===== Java / JavaScript (使うときだけ読み込む) =====`nP.jj_src = [==[`n" + $jjlua.TrimEnd() + "`n]==]`nP.jsjava_run = function(l, o, lang) if not P.jj_mod then P.jj_mod = assert(load(P.jj_src, `"protex_jsjava`"))(P, esc_text, warn) end return P.jj_mod.run(l, o, lang) end`n"
+$lua = $lua.TrimEnd() + "`n" + $cblock + $cppblock + $jjblock + $xblock
 $head = @"
 %% protex.sty --- ProTeX: TeX の文書の中で計算して、結果を自動で組版する (LuaLaTeX 専用・外部プログラム不要)
 %%

@@ -14,3 +14,6 @@
 
 ## 1.3.0
 - 同梱の .sty を更新 (標準の短縮形 \ma \m \f \df など。\newcommand を書かなくてよい)。ptpre から \newcommand{\ma}{\mathrm} を外した。
+
+## 1.4.0
+- java / javascript (js) environments, TeX-first operator symbols in all languages (\oplus \land \lor \wedge \vee \neg \bmod \ll \gg). Snippets ptjs and ptjava. Bundled protex.sty updated.

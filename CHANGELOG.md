@@ -83,3 +83,12 @@
 
 ## 1.16.1
 - Site: feedback pages (qa / feedback / contact) are closed for now: config.js feedbackOpen is false, so they disappear from the menu and show a 'preparing' notice with a link to GitHub Issues; other pages point to Issues. Set feedbackOpen: true together with endpoint to open them.
+
+## 1.17.0
+- Added the `java` and `javascript` (alias `js`) environments (src/protex_jsjava.lua, loaded only on first use). Expressions are TeX-style and TeX wins on conflicts: `^` is power (XOR is `\oplus`), `n!` is factorial (not is `\neg`), `|x|` is absolute value (`||` is rejected; or is `\lor`), and is `\land`, `\bmod` for remainder, `\ll \gg` shifts, `\neq \le \ge`, `\frac \sqrt \cdot \times`. JavaScript: let/const, arrow functions, classes, template strings, arrays/objects, try/catch. Java: classes, static main, arrays, ArrayList, String, Math, Scanner, printf. Added tests/test_jsjava.lua and examples/java_js_sample.tex.
+
+## 1.17.1
+- TeX stand-ins for symbols TeX takes over, in every language: \oplus (XOR), \land \lor (logical and/or), \wedge \vee (bitwise and/or), \neg (not), \bmod, \ll \gg, \le \ge \ne, and compound forms such as \oplus= \bmod= \ll=. Java/JavaScript: ^= is power-assign; C/C++: \oplus etc. mapped to the C symbols; Python/Fortran: \land \lor \neg become and/or/not (.and./.or./.not.).
+
+## 1.17.2
+- Python: bit operators in TeX form (\wedge \vee \oplus \ll \gg \bmod); ^ stays power. VS Code extension 1.4.0 (snippets ptjs, ptjava), command summary and site guide updated.

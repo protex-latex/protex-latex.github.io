@@ -156,6 +156,9 @@ local function topt(v)
   return v
 end
 
+-- TeX の命令で、C の記号を書く (TeX と記号が重なる ^ などの代わり)
+local TEXOPS = { oplus = "^", veebar = "^", land = "&&", lor = "||", wedge = "&", vee = "|", neg = "!", lnot = "!", bmod = "%", mod = "%", ll = "<<", gg = ">>",
+  le = "<=", leq = "<=", ge = ">=", geq = ">=", ne = "!=", neq = "!=", cdot = "*", times = "*", div = "/" }
 local function idiv(a, b)
   if b == 0 then error("整数を 0 で割りました") end
   local q = a // b
@@ -340,7 +343,11 @@ local function scan(src, macros, allow_dir)
     elseif c == "\\" then                                  -- TeX の分数 \frac{a}{b} / \dfrac{a}{b}
       local nm = src:match("^\\(%a+)", i)
       if nm == "frac" or nm == "dfrac" then add("id", "\\frac"); i = i + 1 + #nm
-      else error(line .. " 行目: C の式で使えない TeX 命令です: \\" .. tostring(nm) .. " (使えるのは \\frac と \\dfrac)", 0) end
+      elseif nm and TEXOPS[nm] then
+        local o = TEXOPS[nm]; i = i + 1 + #nm
+        if o ~= "!" and src:sub(i, i) == "=" and src:sub(i + 1, i + 1) ~= "=" and not (o == "<=" or o == ">=" or o == "!=" or o == "&&" or o == "||") then o = o .. "="; i = i + 1 end
+        add("op", o)
+      else error(line .. " 行目: C の式で使えない TeX 命令です: \\" .. tostring(nm) .. " (使えるのは \\frac \\dfrac と、\\oplus \\land \\lor \\wedge \\vee \\neg \\bmod \\ll \\gg \\le \\ge \\ne \\cdot \\times \\div)", 0) end
     else
       local three, two = src:sub(i, i + 2), src:sub(i, i + 1)
       if OPS3[three] then add("op", three); i = i + 3
@@ -1811,6 +1818,15 @@ local function run_c(lines, o)
   local src = table.concat(lines, "\n")
   local errmsg
   if o.cpp then                                    -- C++ (Cplpl): 変換器は、使うときだけ読み込む
+    do                                              -- TeX の演算子 (\oplus \land ...) を、変換の前に C の記号へ (文字列の外のみ)
+      local map = { oplus = "^", veebar = "^", land = "&&", lor = "||", wedge = "&", vee = "|", neg = "!", lnot = "!", bmod = "%", mod = "%", ll = "<<", gg = ">>", le = "<=", leq = "<=", ge = ">=", geq = ">=", ne = "!=", neq = "!=", cdot = "*", times = "*" }
+      local out, inq = {}, false
+      for seg in (src .. "\""):gmatch("(.-)\"") do
+        if not inq then seg = seg:gsub("\\(%a+)(=?)", function(c, eq) if not map[c] then return nil end if eq == "=" and map[c]:find("^[%^&|%%<>*]+$") and map[c] ~= "&&" and map[c] ~= "||" then return " " .. map[c] .. "= " end return " " .. map[c] .. " " .. eq end) end
+        out[#out + 1] = seg; inq = not inq
+      end
+      src = table.concat(out, "\"")
+    end
     local okc, res = pcall(P.cpp_translate, src)
     if okc then src = res else
       warn("C++: " .. tostring(res))

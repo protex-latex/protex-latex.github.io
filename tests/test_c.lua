@@ -239,4 +239,6 @@ check("/ も使える", [[
 int main() { int a = 20; a /= 3; printf("%d %d %.1f\n", 7 / 2, a, 9.0 / 2); }]], "3 6 4.5\n")
 check("\\dfrac も使える", [[
 int main() { printf("%d %.1f\n", \dfrac{9}{2}, \dfrac{9.0}{2}); }]], "4 4.5\n")
+check("TeX operators", [[
+int main() { int a = 6; a \oplus= 3; int b = 7 \bmod 4; int c = 1 \ll 3; int d = (5 \wedge 3) + (5 \vee 3); printf("%d %d %d %d %d %d\n", a, b, c, d, 1 \land 0, \neg 0); }]], "5 3 8 8 0 1\n")
 print(fails == 0 and "全部OK" or (fails .. " 件 NG"))

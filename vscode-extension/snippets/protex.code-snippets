@@ -12,5 +12,7 @@
   "最小 2 乗": { "prefix": "ptfit", "description": "linfit (F_1,1 が切片, F_1,2 が傾き)", "body": ["${1:F_1} = \\mathrm{linfit}(${2:xs}, ${3:ys})"] },
   "gnuplot 環境": { "prefix": "ptgp", "description": "内蔵の作図 (Gnuplot の書き方)", "body": ["\\begin{gnuplot}[width=12, height=8, data=${1:xs ys}]", "set xlabel '${2:x}'", "set ylabel '${3:y}'", "plot \\$data using 1:2 with points pt 7", "\\end{gnuplot}"] },
   "C++ (Cplpl 環境)": { "prefix": "ptcpp", "description": "C++ のプログラム (Cplpl)", "body": ["\\begin{Cplpl}", "#include <iostream>", "using namespace std;", "int main() {", "  cout << \"$1\" << endl;", "  return 0;", "}", "\\end{Cplpl}"] },
-  "C (c 環境)": { "prefix": "ptc", "description": "C のプログラム", "body": ["\\begin{c}", "#include <stdio.h>", "int main(void) {", "  printf(\"$1\\n\");", "  return 0;", "}", "\\end{c}"] }
+  "C (c 環境)": { "prefix": "ptc", "description": "C のプログラム", "body": ["\\begin{c}", "#include <stdio.h>", "int main(void) {", "  printf(\"$1\\n\");", "  return 0;", "}", "\\end{c}"] },
+  "JavaScript (js 環境)": { "prefix": "ptjs", "description": "JavaScript のプログラム", "body": ["\\begin{js}", "const x = ${1:2}^{3};", "console.log(x, \\frac{1}{4});", "\\end{js}"] },
+  "Java (java 環境)": { "prefix": "ptjava", "description": "Java のプログラム", "body": ["\\begin{java}", "public class Main {", "  public static void main(String[] args) {", "    System.out.println($1);", "  }", "}", "\\end{java}"] }
 }

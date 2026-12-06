@@ -66,7 +66,24 @@ plot $data using 1:2 with points pt 7
 <h2>9. 既存のレポートを ProTeX の形にする</h2>
 <p><code>tools/convert_report.ps1</code> が、手で打った数値を半コメント文の定義に移します。式で出せる値は計算させ、本文の値と一致したものだけを「計算値」にします (一致しないものは入力値のまま。組版結果は変わりません)。詳しくは <a href="reference.html">コマンド一覧</a> の該当の節を見てください。</p>
 <h2>10. C / C++ のプログラムを動かす</h2>
-<p><code>\begin{c} ... \end{c}</code> に C のプログラム、<code>\begin{Cplpl} ... \end{Cplpl}</code> に C++ のプログラムを書くと、ソースと実行結果が出ます (<code>\usepackage{protexc}</code>)。外部のコンパイラは要りません。</p>
+<h3>Java・JavaScript と、TeX 優先の記号</h3>
+<p><code>\begin{java} ... \end{java}</code> と <code>\begin{javascript} ... \end{javascript}</code>（短縮形 <code>\begin{js}</code>）に書くと、実行結果が出ます。使ったときだけ読み込まれます。</p>
+<pre><code>\begin{js}
+const f = n =&gt; n &lt; 2 ? n : f(n-1) + f(n-2);
+console.log(f(10), 2^{8}, \frac{1}{8}, 7 \bmod 3);
+\end{js}</code></pre>
+<p>TeX と記号が重なるときは TeX の意味を使い、もとの機能は TeX の命令で書きます（すべての言語に共通）。</p>
+<table><tr><th>機能</th><th>書き方</th></tr>
+<tr><td>累乗</td><td><code>x^{2}</code></td></tr>
+<tr><td>XOR（もとの ^）</td><td><code>\oplus</code>、代入は <code>\oplus=</code></td></tr>
+<tr><td>論理 and / or</td><td><code>\land</code> / <code>\lor</code></td></tr>
+<tr><td>ビット and / or</td><td><code>\wedge</code> / <code>\vee</code></td></tr>
+<tr><td>否定</td><td><code>\neg</code>（<code>\lnot</code>）</td></tr>
+<tr><td>階乗（Java・JS）</td><td><code>n!</code></td></tr>
+<tr><td>絶対値（Java・JS）</td><td><code>|x|</code></td></tr>
+<tr><td>剰余</td><td><code>\bmod</code>、代入は <code>\bmod=</code></td></tr>
+<tr><td>シフト</td><td><code>\ll</code> <code>\gg</code></td></tr>
+<tr><td>比較</td><td><code>\le \ge \ne</code></td></tr></table><p><code>\begin{c} ... \end{c}</code> に C のプログラム、<code>\begin{Cplpl} ... \end{Cplpl}</code> に C++ のプログラムを書くと、ソースと実行結果が出ます (<code>\usepackage{protexc}</code>)。外部のコンパイラは要りません。</p>
 <pre><code>\begin{Cplpl}[input={42}]
 #include &lt;iostream&gt;
 #include &lt;vector&gt;
