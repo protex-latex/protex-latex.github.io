@@ -3974,7 +3974,8 @@
 %|          local rhs = trim(strip_unit(segs[2]))
 %|          if PLAIN_NAME(name) then
 %|            local ok, e = pcall(eval_src, name .. " = " .. rhs)
-%|            if not ok then warn("測定値として登録できません: `" .. trim(sub) .. "` (" .. tostring(e) .. ")") end
+%|            -- 文字 (γ など) を含む式 (解の公式の λ = -γ ± ... など) は、測定値ではなく、ただの数式。未定義の変数が理由なら、警告しない
+%|            if not ok and not tostring(e):find("未定義の変数", 1, true) then warn("測定値として登録できません: `" .. trim(sub) .. "` (" .. tostring(e) .. ")") end
 %|          end
 %|        end
 %|      end

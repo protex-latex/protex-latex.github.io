@@ -3,6 +3,7 @@
 Notebook[{
 Cell["Mathematica sample", "Title"],
 Cell["Integrate[x^2, {x, 0, 1}]", "Input"],
+Cell["1/3", "Output"],
 Cell["Plot3D[Sin[x y], {x, 0, 3}, {y, 0, 3}]", "Input"],
 Cell["Animate[Plot[Sin[x - t], {x, 0, 6}], {t, 0, 6}]", "Input"]
-}, WindowSize -> {800, 800}]
+}, WindowSize -> {800, 800}, FrontEndVersion -> "14.0"]

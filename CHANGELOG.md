@@ -117,3 +117,6 @@
 
 ## 1.22.2
 - Mathematica extensions 1.1.0: the kernel starts when a notebook is opened and graphics export is warmed up (first Plot: ~31-40 s -> 0.4 s; the wait moves to the background). Setting prewarm / timingLog. Benchmarks in vscode-mathematica/tests (bench_vs_mathematica.js, bench/).
+
+## 1.22.3
+- No more false warnings for formulas such as lambda = -gamma +- sqrt(...) written in running text: a line with \pm that cannot be registered as a measurement because of an undefined symbol is just a formula and is left silently as typed (the three reports that showed 2 warnings now show none; output unchanged).
