@@ -440,6 +440,27 @@ public class Main { public static void main(String[] a){
 \end{code}
 JavaScript（\verb~let~/\verb~const~，アロー関数，クラス，テンプレート文字列，配列・オブジェクト，\verb~try/catch~）と Java（クラス，\verb~static main~，配列，\verb~ArrayList~，\verb~String~，\verb~Math~，\verb~Scanner~，\verb~printf~）が動きます。使ったときだけ読み込まれます。
 
+\subsection{\texttt{matlab}（\texttt{octave}）・\texttt{julia}・\texttt{R} 環境}
+\begin{code}
+\begin{matlab}
+x = linspace(0, 1, 5);  fprintf('%.3f\n', sum(x.^2));
+A = [1 2; 3 4];  disp(A^\top * A)
+\end{matlab}
+\begin{julia}
+f(x) = \frac{x^{2}}{2}
+println(f(3), " ", [f(k) for k in 1:3])
+\end{julia}
+\begin{R}
+x <- c(2.5, 3.5, 4.5)
+cat("mean =", mean(x), "sd =", sd(x), "\n")
+\end{R}
+\end{code}
+理系でよく使う 3 つの言語です（Octave 風の MATLAB，Julia，R）。ベクトル・行列・範囲（\verb~1:n~）・関数（無名関数も）・\verb~if~/\verb~for~/\verb~while~・内包表記（Julia）が動きます。使ったときだけ読み込まれます。
+\begin{itemize}
+\item 組込み：\verb~sum prod mean median std var max min sort cumsum diff dot norm det inv zeros ones eye linspace seq rep c matrix reshape sqrt exp log sin cos abs floor round mod~ など。出力は \verb~disp fprintf~（MATLAB），\verb~println print @printf~（Julia），\verb~print cat paste~（R）。
+\item 転置は \verb~A^{\top}~（\verb~'~ は文字列と区別のため MATLAB の \verb~A'~ だけ使えます）。\verb~A^2~ は行列のべき乗（正方行列のとき），\verb~.^~ は要素ごと。
+\item 非対応：構造体・セル配列・リスト・複素数・パッケージ・図（\verb~plot~）・ファイル入出力・3 次元以上の配列。
+\end{itemize}
 \subsection{TeX 優先の記号（すべての言語に共通）}
 TeX と記号が重なるときは TeX の意味を使い，もとの機能は TeX の命令で書きます。
 \begin{center}\begin{tabular}{ll}

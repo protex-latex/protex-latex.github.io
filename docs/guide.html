@@ -66,7 +66,12 @@ plot $data using 1:2 with points pt 7
 <h2>9. 既存のレポートを ProTeX の形にする</h2>
 <p><code>tools/convert_report.ps1</code> が、手で打った数値を半コメント文の定義に移します。式で出せる値は計算させ、本文の値と一致したものだけを「計算値」にします (一致しないものは入力値のまま。組版結果は変わりません)。詳しくは <a href="reference.html">コマンド一覧</a> の該当の節を見てください。</p>
 <h2>10. C / C++ のプログラムを動かす</h2>
-<h3>Java・JavaScript と、TeX 優先の記号</h3>
+<h3>MATLAB/Octave・Julia・R</h3>
+<p>理系でよく使う言語です。<code>\begin{matlab}</code>（<code>octave</code>）、<code>\begin{julia}</code>、<code>\begin{R}</code> に書くと実行結果が出ます。ベクトル・行列・範囲（<code>1:n</code>）・関数・<code>if/for/while</code> が動きます。転置は <code>A^{\top}</code>、累乗は <code>^</code>、割り算は <code>/</code> か <code>\frac</code> です。使ったときだけ読み込まれます。</p>
+<pre><code>\begin{julia}
+f(x) = \frac{x^{2}}{2}
+println(f(3), " ", [f(k) for k in 1:3])
+\end{julia}</code></pre><h3>Java・JavaScript と、TeX 優先の記号</h3>
 <p><code>\begin{java} ... \end{java}</code> と <code>\begin{javascript} ... \end{javascript}</code>（短縮形 <code>\begin{js}</code>）に書くと、実行結果が出ます。使ったときだけ読み込まれます。</p>
 <pre><code>\begin{js}
 const f = n =&gt; n &lt; 2 ? n : f(n-1) + f(n-2);

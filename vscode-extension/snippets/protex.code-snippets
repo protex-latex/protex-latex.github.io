@@ -14,5 +14,8 @@
   "C++ (Cplpl 環境)": { "prefix": "ptcpp", "description": "C++ のプログラム (Cplpl)", "body": ["\\begin{Cplpl}", "#include <iostream>", "using namespace std;", "int main() {", "  cout << \"$1\" << endl;", "  return 0;", "}", "\\end{Cplpl}"] },
   "C (c 環境)": { "prefix": "ptc", "description": "C のプログラム", "body": ["\\begin{c}", "#include <stdio.h>", "int main(void) {", "  printf(\"$1\\n\");", "  return 0;", "}", "\\end{c}"] },
   "JavaScript (js 環境)": { "prefix": "ptjs", "description": "JavaScript のプログラム", "body": ["\\begin{js}", "const x = ${1:2}^{3};", "console.log(x, \\frac{1}{4});", "\\end{js}"] },
-  "Java (java 環境)": { "prefix": "ptjava", "description": "Java のプログラム", "body": ["\\begin{java}", "public class Main {", "  public static void main(String[] args) {", "    System.out.println($1);", "  }", "}", "\\end{java}"] }
+  "Java (java 環境)": { "prefix": "ptjava", "description": "Java のプログラム", "body": ["\\begin{java}", "public class Main {", "  public static void main(String[] args) {", "    System.out.println($1);", "  }", "}", "\\end{java}"] },
+  "MATLAB/Octave (matlab 環境)": { "prefix": "ptmatlab", "description": "MATLAB/Octave 風のプログラム", "body": ["\\begin{matlab}", "x = linspace(0, 1, 5);", "disp(sum(x.^2))", "\\end{matlab}"] },
+  "Julia (julia 環境)": { "prefix": "ptjulia", "description": "Julia のプログラム", "body": ["\\begin{julia}", "println(sum([k^2 for k in 1:${1:5}]))", "\\end{julia}"] },
+  "R (R 環境)": { "prefix": "ptr", "description": "R のプログラム", "body": ["\\begin{R}", "x <- c(${1:1, 2, 3})", "cat(\"mean =\", mean(x), \"\\n\")", "\\end{R}"] }
 }

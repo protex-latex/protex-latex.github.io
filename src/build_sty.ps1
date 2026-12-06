@@ -12,7 +12,10 @@ $cppblock = "-- ===== C++ (protex_cpp.lua を埋め込み。使うときだけ�
 $jjlua = (Get-Content "$P\開発用\protex_jsjava.lua" -Raw -Encoding UTF8)
 if ($jjlua.Contains("]==]")) { throw "protex_jsjava.lua に ]==] が含まれています" }
 $jjblock = "-- ===== Java / JavaScript (使うときだけ読み込む) =====`nP.jj_src = [==[`n" + $jjlua.TrimEnd() + "`n]==]`nP.jsjava_run = function(l, o, lang) if not P.jj_mod then P.jj_mod = assert(load(P.jj_src, `"protex_jsjava`"))(P, esc_text, warn) end return P.jj_mod.run(l, o, lang) end`n"
-$lua = $lua.TrimEnd() + "`n" + $cblock + $cppblock + $jjblock + $xblock
+$scilua = (Get-Content "$P\開発用\protex_sci.lua" -Raw -Encoding UTF8)
+if ($scilua.Contains("]==]")) { throw "protex_sci.lua に ]==] が含まれています" }
+$sciblock = "-- ===== MATLAB / Julia / R (使うときだけ読み込む) =====`nP.sci_src = [==[`n" + $scilua.TrimEnd() + "`n]==]`nP.sci_run = function(l, o, lang) if not P.sci_mod then P.sci_mod = assert(load(P.sci_src, `"protex_sci`"))(P, esc_text, warn) end return P.sci_mod.run(l, o, lang) end`n"
+$lua = $lua.TrimEnd() + "`n" + $cblock + $cppblock + $jjblock + $sciblock + $xblock
 $head = @"
 %% protex.sty --- ProTeX: TeX の文書の中で計算して、結果を自動で組版する (LuaLaTeX 専用・外部プログラム不要)
 %%

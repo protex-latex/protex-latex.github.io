@@ -4030,6 +4030,7 @@ end
 
 function P.run_program(lines, o)
   if o.lang == "java" or o.lang == "js" then return P.jsjava_run(lines, o, o.lang) end
+  if o.lang == "matlab" or o.lang == "julia" or o.lang == "r" then return P.sci_run(lines, o, o.lang) end
   if o.lang == "c" or o.lang == "cpp" then                -- C / C++ (protex_c.lua: ビルド時に末尾へ埋め込まれる。C++ は、使うときだけ変換器を読み込む)
     if not P.run_c then error("C の環境は protexc.sty を読み込んでください") end
     o.cpp = (o.lang == "cpp") or nil
@@ -7423,13 +7424,16 @@ function P.process_line(line)
       return ""
     end
     local pn, pb = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" or pn == "Cplpl" or pn == "cpp" or pn == "java" or pn == "javascript" or pn == "js" then
+    if pn == "tlprogram" or pn == "fortran" or pn == "mathematica" or pn == "python" or pn == "pyprog" or pn == "pysym" or pn == "c" or pn == "Cplpl" or pn == "cpp" or pn == "java" or pn == "javascript" or pn == "js" or pn == "matlab" or pn == "octave" or pn == "julia" or pn == "R" then
       local opts = parse_opts(pb:match("^%[(.*)%]%s*$"))
       if pn == "fortran" then opts.lang = "fortran" end
       if pn == "c" then opts.lang = "c" end
       if pn == "Cplpl" or pn == "cpp" then opts.lang = "cpp" end
       if pn == "java" then opts.lang = "java" end
       if pn == "javascript" or pn == "js" then opts.lang = "js" end
+      if pn == "matlab" or pn == "octave" then opts.lang = "matlab" end
+      if pn == "julia" then opts.lang = "julia" end
+      if pn == "R" then opts.lang = "r" end
       if pn == "python" then opts.lang = "python" end
       if pn == "mathematica" or pn == "pysym" then
         if opts.sym == nil then opts.sym = true end
@@ -7495,7 +7499,7 @@ function P.process_line(line)
     return "%"
   end
   local pname, pbeg = stripped:match("^\\begin%s*{(%a+)}%s*(.*)$")
-  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" or pname == "Cplpl" or pname == "cpp" or pname == "java" or pname == "javascript" or pname == "js" then
+  if pname == "tlprogram" or pname == "fortran" or pname == "mathematica" or pname == "python" or pname == "pyprog" or pname == "pysym" or pname == "c" or pname == "Cplpl" or pname == "cpp" or pname == "java" or pname == "javascript" or pname == "js" or pname == "matlab" or pname == "octave" or pname == "julia" or pname == "R" then
     local optstr = pbeg:match("^%[(.*)%]%s*$")
     local opts = parse_opts(optstr)
     if pname == "fortran" then opts.lang = "fortran" end
@@ -7503,6 +7507,9 @@ function P.process_line(line)
     if pname == "Cplpl" or pname == "cpp" then opts.lang = "cpp" end
     if pname == "java" then opts.lang = "java" end
     if pname == "javascript" or pname == "js" then opts.lang = "js" end
+    if pname == "matlab" or pname == "octave" then opts.lang = "matlab" end
+    if pname == "julia" then opts.lang = "julia" end
+    if pname == "R" then opts.lang = "r" end
     if pname == "python" then opts.lang = "python" end
     if pname == "mathematica" or pname == "pysym" then                   -- Mathematica 風: 記号計算モード・各行の値を表示 (式は TeX で書く)
       if opts.sym == nil then opts.sym = true end

@@ -2,7 +2,7 @@
   "name": "protex-latex",
   "displayName": "ProTeX",
   "description": "ProTeX (LuaLaTeX で計算してレポートの数値を自動で組版する) のビルド・スニペット・診断。LuaLaTeX 以外 (upLaTeX / XeLaTeX / pdfLaTeX) でも前処理を通して組版できる。",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },

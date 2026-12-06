@@ -92,3 +92,6 @@
 
 ## 1.17.2
 - Python: bit operators in TeX form (\wedge \vee \oplus \ll \gg \bmod); ^ stays power. VS Code extension 1.4.0 (snippets ptjs, ptjava), command summary and site guide updated.
+
+## 1.18.0
+- Added the matlab (octave), julia and R environments (src/protex_sci.lua, loaded only on first use): vectors, matrices, ranges, functions, control flow, comprehensions (Julia), TeX-style expressions (^ power, \frac, \sqrt, \bmod, \land \lor \oplus \neg, A^{\top} for transpose). Added tests/test_sci.lua and examples/sci_sample.tex. VS Code extension 1.5.0.

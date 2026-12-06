@@ -17,3 +17,6 @@
 
 ## 1.4.0
 - java / javascript (js) environments, TeX-first operator symbols in all languages (\oplus \land \lor \wedge \vee \neg \bmod \ll \gg). Snippets ptjs and ptjava. Bundled protex.sty updated.
+
+## 1.5.0
+- matlab (octave) / julia / R environments. Snippets ptmatlab, ptjulia, ptr. Bundled protex.sty updated.

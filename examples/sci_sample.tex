@@ -1,0 +1,19 @@
+\documentclass{article}
+\usepackage{protex}
+\begin{document}
+\begin{matlab}
+x = linspace(0, 1, 5);
+y = x.^2;
+fprintf('%.3f\n', sum(y));
+A = [1 2; 3 4];
+disp(A^\top * A)
+\end{matlab}
+\begin{julia}
+f(x) = \frac{x^{2}}{2}
+println(f(3), " ", [f(k) for k in 1:3])
+\end{julia}
+\begin{R}
+x <- c(2.5, 3.5, 4.5)
+cat("mean =", mean(x), "sd =", sd(x), "\n")
+\end{R}
+\end{document}
