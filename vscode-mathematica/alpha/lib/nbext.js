@@ -16,9 +16,14 @@ function activateNotebook(context, cfg) {
   if (cfg.alpha) translate = require('./tex2wl.js').translate;
 
   function getSession() {
-    if (!session) session = new Session(cfg.serverScript, config().get('wolframscriptPath') || '');
+    if (!session) session = new Session(cfg.serverScript, config().get('wolframscriptPath') || '', config().get('prewarm') !== false);
     return session;
   }
+
+  // ノートブックを開いたら、すぐカーネルを起動して (図の初回の遅さも先に済ませて)、最初のセルが待たされないようにする
+  context.subscriptions.push(vscode.workspace.onDidOpenNotebookDocument((nb) => {
+    if ((cfg.types || [cfg.type]).includes(nb.notebookType) && config().get('prewarm') !== false) getSession().start().catch(() => {});
+  }));
 
   // ---------------- 読み書き
   const serializer = {
@@ -65,10 +70,12 @@ function activateNotebook(context, cfg) {
     },
   };
   const options = { transientOutputs: false, transientCellMetadata: {} };
-  context.subscriptions.push(vscode.workspace.registerNotebookSerializer(cfg.type, serializer, options));
+  const types = cfg.types || [cfg.type];
+  for (const ty of types) context.subscriptions.push(vscode.workspace.registerNotebookSerializer(ty, serializer, options));
 
   // ---------------- 実行
-  const controller = vscode.notebooks.createNotebookController(cfg.controllerId, cfg.type, cfg.label);
+  const controllers = types.map((ty, k) => vscode.notebooks.createNotebookController(cfg.controllerId + (k ? '-' + k : ''), ty, cfg.label));
+  const controller = controllers[0];
   controller.supportedLanguages = cfg.alpha ? ['latex', 'tex', 'wolfram', 'plaintext'] : ['wolfram', 'plaintext', 'mathematica'];
   controller.supportsExecutionOrder = true;
   let order = 0;
@@ -94,9 +101,11 @@ function activateNotebook(context, cfg) {
     return new vscode.NotebookCellOutput(items);
   }
 
-  controller.executeHandler = async (cells) => {
+  controller.executeHandler = async function (cells) {
+    const ctl = this && this.createNotebookCellExecution ? this : controller;
     for (const cell of cells) {
-      const exec = controller.createNotebookCellExecution(cell);
+      const exec = ctl.createNotebookCellExecution(cell);
+      const tStart = Date.now();
       exec.executionOrder = ++order;
       exec.start(Date.now());
       exec.clearOutput();
@@ -107,6 +116,11 @@ function activateNotebook(context, cfg) {
           try { code = translate(code, functions); }
           catch (e) { throw new Error('TeX → Wolfram 言語の変換でエラー: ' + e.message); }
         }
+        // ノートブックのあるフォルダを、カーネルの作業フォルダにする (相対パスのファイルが読めるように)
+        try {
+          const dir = cell.notebook && cell.notebook.uri && cell.notebook.uri.scheme === 'file' ? path.dirname(cell.notebook.uri.fsPath) : null;
+          if (dir && getSession().cwd !== dir) { await getSession().run('SetDirectory[' + JSON.stringify(dir.replace(/\\/g, '/')) + '];'); getSession().cwd = dir; }
+        } catch (e) { /* 作業フォルダを変えられなくても、実行は続ける */ }
         const items = await getSession().run(code);
         const outs = outputsOf(items);
         if (cfg.alpha && config().get('showTranslation')) outs.unshift(new vscode.NotebookCellOutput([vscode.NotebookCellOutputItem.text(code, 'text/plain')]));
@@ -116,10 +130,16 @@ function activateNotebook(context, cfg) {
         await exec.replaceOutput([new vscode.NotebookCellOutput([vscode.NotebookCellOutputItem.error(e instanceof Error ? e : new Error(String(e)))])]);
       }
       exec.end(ok, Date.now());
+      try { const lg = config().get('timingLog'); if (lg) require('fs').appendFileSync(lg, JSON.stringify({ type: cfg.type, cell: cell.index, ms: Date.now() - tStart, ok }) + '\\n'); } catch (e) { /* 記録できなくても続ける */ }
     }
   };
   controller.interruptHandler = async () => { if (session) { try { await session.restart(); } catch (e) { /* 次の実行で再度 */ } } };
-  context.subscriptions.push(controller);
+  for (const c of controllers.slice(1)) {
+    c.supportedLanguages = controller.supportedLanguages; c.supportsExecutionOrder = true;
+    c.executeHandler = (cells, nb, ctl) => controller.executeHandler.call(c, cells, nb, ctl);
+    c.interruptHandler = controller.interruptHandler;
+  }
+  controllers.forEach((c) => context.subscriptions.push(c));
 
   context.subscriptions.push(vscode.commands.registerCommand(cfg.commandPrefix + '.restartKernel', async () => {
     if (session) session.stop();

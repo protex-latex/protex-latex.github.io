@@ -1,0 +1,12 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+Notebook[{
+Cell["Expand[(x+y)^12];", "Input"],
+Cell["Integrate[x^2 Exp[-x], {x, 0, Infinity}]", "Input"],
+Cell["Solve[x^2 - 4 == 0, x]", "Input"],
+Cell["Series[Exp[x], {x, 0, 10}]", "Input"],
+Cell["Plot[Sin[x], {x, 0, 2 Pi}]", "Input"],
+Cell["Plot3D[Sin[x y], {x, 0, 3}, {y, 0, 3}]", "Input"],
+Cell["Table[i^2, {i, 1, 2000}];", "Input"],
+Cell["NIntegrate[Sin[x]/x, {x, 0, 100}]", "Input"],
+Cell["Factor[x^20 - 1]", "Input"]
+}, WindowSize -> {700, 700}]

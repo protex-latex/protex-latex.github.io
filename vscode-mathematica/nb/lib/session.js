@@ -20,7 +20,8 @@ function findWolframScript(configured) {
 }
 
 class Session {
-  constructor(serverScript, wolframscript) {
+  constructor(serverScript, wolframscript, prewarm) {
+    this.prewarm = prewarm !== false;
     this.serverScript = serverScript;
     this.exe = findWolframScript(wolframscript);
     this.proc = null;
@@ -33,7 +34,7 @@ class Session {
     if (this.ready) return this.ready;
     this.ready = new Promise((resolve, reject) => {
       let resolved = false;
-      this.proc = spawn(this.exe, ['-file', this.serverScript]);
+      this.proc = spawn(this.exe, ['-file', this.serverScript].concat(this.prewarm ? [] : ['nowarm']));
       this.proc.on('error', (e) => { this.ready = null; this.proc = null; if (!resolved) reject(new Error('wolframscript を起動できません: ' + this.exe + ' (' + e.message + ')')); });
       this.proc.stdout.on('data', (d) => this._onData(d.toString('utf8'), () => { if (!resolved) { resolved = true; resolve(); } }));
       this.proc.stderr.on('data', (d) => { if (this.current) this.current.items.push({ kind: 'stderr', data: d.toString('utf8') }); });

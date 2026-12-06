@@ -2,17 +2,18 @@
   "name": "mathematica-alpha",
   "displayName": "Mathematica α (.nba)",
   "description": "Mathematica の上位互換ノートブック (.nba)。式を TeX の数式の書き方で打てる (\\int_{0}^{1} x^2 \\, dx など) 。Wolfram 言語の書き方も混ぜられ、Wolfram カーネルで実行するので、Plot・3D・Animate・Manipulate もそのまま使える。ふつうの .nb も開ける。",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
   "categories": ["Notebooks", "Programming Languages", "Other"],
   "keywords": ["mathematica", "wolfram", "notebook", "nba", "tex", "latex"],
-  "activationEvents": ["onNotebook:mathematica-alpha", "onCommand:mathematicaAlpha.newNotebook"],
+  "activationEvents": ["onNotebook:mathematica-alpha", "onNotebook:mathematica-alpha-nb", "onCommand:mathematicaAlpha.newNotebook"],
   "main": "./extension.js",
   "contributes": {
     "notebooks": [
-      { "type": "mathematica-alpha", "displayName": "Mathematica α Notebook", "selector": [{ "filenamePattern": "*.nba" }, { "filenamePattern": "*.nb", "priority": "option" }] }
+      { "type": "mathematica-alpha", "displayName": "Mathematica α Notebook", "selector": [{ "filenamePattern": "*.nba" }] },
+      { "type": "mathematica-alpha-nb", "displayName": "Mathematica α Notebook (.nb)", "selector": [{ "filenamePattern": "*.nb" }], "priority": "option" }
     ],
     "commands": [
       { "command": "mathematicaAlpha.newNotebook", "title": "Mathematica α: 新しいノートブック" },
@@ -22,6 +23,8 @@
       "title": "Mathematica α",
       "properties": {
         "mathematicaAlpha.wolframscriptPath": { "type": "string", "default": "", "description": "wolframscript の場所 (空なら自動で探す)。" },
+        "mathematicaAlpha.prewarm": { "type": "boolean", "default": true, "description": "ノートブックを開いたらすぐカーネルを起動し、図の初回の遅さ (約40秒) も先に済ませる。" },
+        "mathematicaAlpha.timingLog": { "type": "string", "default": "", "description": "セルの実行時間 (ミリ秒) を、このファイルに追記する (速度の測定用)。" },
         "mathematicaAlpha.showTranslation": { "type": "boolean", "default": false, "description": "TeX から変換した Wolfram 言語のコードを、出力の先頭に表示する。" }
       }
     }

@@ -884,7 +884,10 @@ local function interp(xs, ys, d)
     q[0] = q[0] + c[i]
     p = q
   end
-  for k = 0, p.deg do if not isint(p[k]) then return nil end end
+  for k = 0, p.deg do
+    if not isint(p[k]) then return nil end
+    if type(p[k]) == "table" then p[k] = p[k].n // p[k].d end         -- 整数の有理数 (0/1 など) は、ふつうの整数にする (0 との比較のため)
+  end
   return p
 end
 -- 原始な整数係数多項式 f (最高次の係数が正) を既約因子のリストに
@@ -911,9 +914,9 @@ local function kronecker(f)
             if found then return end
             if i > d + 1 then
               local g = interp(xs, vals, d)
-              if g and g.deg == d and g[d] ~= 0 then
-                local q = pdiv(f, g)
-                if q then found = { g, q } end
+              if g and g.deg == d and g[d] ~= 0 and f[f.deg] % g[d] == 0 and (g[0] == 0 or f[0] % g[0] == 0) then      -- 最高次と定数項が割り切れない候補は捨てる (有理数の分母のあふれ防止)
+                local okq, q = pcall(pdiv, f, g)
+                if okq and q then found = { g, q } end
               end
               return
             end
@@ -2311,7 +2314,13 @@ local function nintegrate(f0, lo, hi)
     if depth <= 0 or math.abs(left + right - whole) <= 15 * eps then return left + right + (left + right - whole) / 15 end
     return rec(a, m, fa, flm, fm, left, eps / 2, depth - 1) + rec(m, b, fm, frm, fb, right, eps / 2, depth - 1)
   end
-  local fa, fb, fm = g(lo), g(hi), g((lo + hi) / 2)
+  local function ge(x, toward)                     -- 端点で 0/0 などになる関数 (sin(x)/x) は、端点を少し内側へずらして測る
+    local ok, v = pcall(g, x)
+    if ok and v == v and v ~= math.huge and v ~= -math.huge then return v end
+    local h = (hi - lo) * 1e-9
+    return g(x + toward * h)
+  end
+  local fa, fb, fm = ge(lo, 1), ge(hi, -1), g((lo + hi) / 2)
   return rec(lo, hi, fa, fm, fb, simpson(lo, hi, fa, fm, fb), 1e-11, 40)
 end
 

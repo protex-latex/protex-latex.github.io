@@ -27,6 +27,13 @@ pxRun[code_String] := Module[{stream, exprs},
   Close[stream];
   Scan[pxEval, exprs]];
 WriteString["stdout", "<<PXREADY>>\n"];
+(* 図の最初の書き出しは、フロントエンドの起動などで、40 秒ほどかかる。先に小さな図を作って、温めておく (引数に nowarm があれば、しない) *)
+If[Length[$ScriptCommandLine] < 2 || $ScriptCommandLine[[2]] =!= "nowarm",
+  Quiet[
+    UsingFrontEnd[1];
+    ExportString[Graphics[Circle[]], {"Base64", "PNG"}];
+    ExportString[Plot[x, {x, 0, 1}], {"Base64", "PNG"}];
+    ExportString[Plot3D[x y, {x, 0, 1}, {y, 0, 1}], {"Base64", "PNG"}]]];
 While[True,
   line = InputString[""];
   If[line === EndOfFile, Break[]];

@@ -2,7 +2,7 @@
   "name": "mathematica-nb",
   "displayName": "Mathematica (.nb)",
   "description": "VS Code で Mathematica のノートブック (.nb) を開いて、実行する。Wolfram カーネル (Wolfram Engine / Mathematica) を使い、Plot・3D・Animate・Manipulate (アニメーションとして) の結果も表示する。",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
@@ -12,7 +12,7 @@
   "main": "./extension.js",
   "contributes": {
     "notebooks": [
-      { "type": "mathematica-nb", "displayName": "Mathematica Notebook", "selector": [{ "filenamePattern": "*.nb" }] }
+      { "type": "mathematica-nb", "displayName": "Mathematica Notebook", "selector": [{ "filenamePattern": "*.nb" }], "priority": "default" }
     ],
     "commands": [
       { "command": "mathematica.newNotebook", "title": "Mathematica: 新しいノートブック" },
@@ -21,7 +21,9 @@
     "configuration": {
       "title": "Mathematica",
       "properties": {
-        "mathematica.wolframscriptPath": { "type": "string", "default": "", "description": "wolframscript の場所 (空なら自動で探す)。" }
+        "mathematica.wolframscriptPath": { "type": "string", "default": "", "description": "wolframscript の場所 (空なら自動で探す)。" },
+        "mathematica.prewarm": { "type": "boolean", "default": true, "description": "ノートブックを開いたらすぐカーネルを起動し、図の初回の遅さ (約40秒) も先に済ませる。" },
+        "mathematica.timingLog": { "type": "string", "default": "", "description": "セルの実行時間 (ミリ秒) を、このファイルに追記する (速度の測定用)。" }
       }
     }
   }

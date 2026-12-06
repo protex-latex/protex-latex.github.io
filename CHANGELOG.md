@@ -111,3 +111,9 @@
 ## 1.22.0
 - Indefinite integrals in the programming languages: `F = \int x^2 \, dx` returns a function F (constant of integration 0).
 - Added vscode-mathematica/: two VS Code notebook extensions that run a Wolfram kernel (wolframscript). Mathematica (.nb) opens and runs ordinary Mathematica notebooks; Mathematica α (.nba) is a superset where input is typed as TeX math (\int, \frac{d}{dx}, \lim, \sum, \mathrm{plot3d}(...), matrices) and translated to the Wolfram language (Wolfram syntax can be mixed in). Plot/3D are images; Animate/Manipulate/ListAnimate are rendered as animated GIFs (3D is static; Manipulate sliders are not interactive).
+
+## 1.22.1
+- Fixed \mathrm{factor} failing for polynomials such as x^15-1 and x^20-1 (rational overflow in the Kronecker search). \mathrm{nintegrate} no longer fails when the integrand is 0/0 at an endpoint (sin(x)/x). The Mathematica notebook extensions set the kernel's working directory to the notebook folder (1.0.2).
+
+## 1.22.2
+- Mathematica extensions 1.1.0: the kernel starts when a notebook is opened and graphics export is warmed up (first Plot: ~31-40 s -> 0.4 s; the wait moves to the background). Setting prewarm / timingLog. Benchmarks in vscode-mathematica/tests (bench_vs_mathematica.js, bench/).
