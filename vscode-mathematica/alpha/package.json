@@ -2,7 +2,7 @@
   "name": "mathematica-alpha",
   "displayName": "Mathematica α (.nba)",
   "description": "Mathematica の上位互換ノートブック (.nba)。式を TeX の数式の書き方で打てる (\\int_{0}^{1} x^2 \\, dx など) 。Wolfram 言語の書き方も混ぜられ、Wolfram カーネルで実行するので、Plot・3D・Animate・Manipulate もそのまま使える。ふつうの .nb も開ける。",
-  "version": "1.5.0",
+  "version": "1.5.2",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },

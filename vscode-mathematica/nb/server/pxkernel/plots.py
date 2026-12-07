@@ -56,8 +56,8 @@ def apply_font(opts):
         rc['font.family'] = [fam, 'DejaVu Serif']
         rc['mathtext.fontset'] = 'stix' if 'Times' in fam or 'Serif' in fam else 'dejavusans'
     else:
-        rc['font.family'] = ['Arial', 'DejaVu Sans']
-        rc['mathtext.fontset'] = 'dejavusans'
+        rc['font.family'] = ['Times New Roman', 'DejaVu Serif']
+        rc['mathtext.fontset'] = 'stix'
     rc['font.size'] = size
     return fam, size
 

@@ -34,7 +34,7 @@ function createViewer(opts) {
   const legend = document.createElement('div');
   legend.style.cssText = 'position:absolute;left:6px;top:4px;font:11px monospace;color:#333;line-height:1.3;pointer-events:none;white-space:pre;';
   const hint = document.createElement('div');
-  hint.textContent = 'ドラッグ: 回す / ホイール: 拡大縮小 / ダブルクリック: 元に戻す';
+  hint.textContent = 'ドラッグ: 回す / クリックしてホイール (または Ctrl+ホイール): 拡大縮小 / ダブルクリック: 元に戻す';
   hint.style.cssText = 'position:absolute;right:6px;bottom:4px;font:10px sans-serif;color:#777;line-height:1.2;pointer-events:none;';
   wrap.append(canvas, legend, hint);
   const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
@@ -165,7 +165,7 @@ function createViewer(opts) {
     if (!axesInfo || !box) return;
     const [x0, y0, z0, x1, y1, z1] = box;
     const mid = project(center);
-    const fam = axesInfo.font ? `"${axesInfo.font}", serif` : 'sans-serif';
+    const fam = `"${axesInfo.font || 'Times New Roman'}", serif`;
     const lo = [x0, y0, z0], hi = [x1, y1, z1];
     const pick = (k) => {
       // その軸に沿う 4 本の辺のうち、画面でいちばん下 (z 軸は左) にくるものを選ぶ
@@ -209,7 +209,10 @@ function createViewer(opts) {
   canvas.addEventListener('pointermove', (e) => { if (!drag) return; view.rotateBy((e.clientX - drag.x) * 0.012, (e.clientY - drag.y) * 0.012); drag = { x: e.clientX, y: e.clientY }; e.preventDefault(); e.stopPropagation(); });
   const up = (e) => { drag = null; canvas.style.cursor = 'grab'; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', (e) => { view.zoomBy(Math.exp(-e.deltaY * 0.0015)); e.preventDefault(); e.stopPropagation(); }, { passive: false });
+  let activeUntil = 0;
+  canvas.addEventListener('pointerdown', () => { activeUntil = Date.now() + 4000; });
+  canvas.addEventListener('pointerleave', () => { activeUntil = 0; });
+  canvas.addEventListener('wheel', (e) => { if (Date.now() > activeUntil && !e.ctrlKey) return; activeUntil = Date.now() + 4000; view.zoomBy(Math.exp(-e.deltaY * 0.0015)); e.preventDefault(); e.stopPropagation(); }, { passive: false });
   canvas.addEventListener('dblclick', (e) => { view.reset(); e.stopPropagation(); });
   return view;
 }

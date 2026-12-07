@@ -6,10 +6,24 @@ pxEmit[kind_String, s_String] := WriteString["stdout", "<<PX:" <> kind <> ":" <>
 pxEmitJSON[kind_String, a_Association] := pxEmit[kind, ExportString[a, "RawJSON", "Compact" -> True]];
 pxGfxHeads = {Graphics, Image, Image3D, Legended, GraphicsRow, GraphicsColumn, GraphicsGrid, Graph, Graph3D, Histogram, Histogram3D, GeoGraphics, Show};
 pxIsGfx[e_] := MemberQ[pxGfxHeads, Head[e]];
-(* 1 つの結果を、{kind, data} にする *)
+(* 3D の図に、軸の名前・目盛り・フォントを付ける (画面側が、目盛りの数字と軸名を重ねて描く) *)
+pxLabelText[Style[x_, ___]] := pxLabelText[x];
+pxLabelText[x_String] := x;
+pxLabelText[None] := "";
+pxLabelText[x_] := ToString[x];
+pxAxesTag[e_] := Quiet@Check[Module[{pr, lab, nm, tk, fam, def = {"x", "y", "z"}},
+  pr = PlotRange /. AbsoluteOptions[e, PlotRange];
+  lab = AxesLabel /. Options[e, AxesLabel];
+  nm = If[MatchQ[lab, {_, _, _}], MapThread[If[#1 === None, #2, pxLabelText[#1]] &, {lab, def}], def];
+  tk = (N[FindDivisions[#, 5]] & /@ pr);
+  fam = FontFamily /. Flatten[{BaseStyle /. Options[e, BaseStyle]}];
+  If[! StringQ[fam], fam = ""];
+  "<PXAxes names='" <> StringRiffle[nm, "|"] <> "' x='" <> StringRiffle[ToString[#, InputForm] & /@ tk[[1]], " "] <> "' y='" <> StringRiffle[ToString[#, InputForm] & /@ tk[[2]], " "] <> "' z='" <> StringRiffle[ToString[#, InputForm] & /@ tk[[3]], " "] <> "' font='" <> fam <> "'/>"], ""];
+pxX3D[e_] := Module[{s = ExportString[e, "X3D"], tag = pxAxesTag[e]},
+  If[StringQ[tag] && tag =!= "", StringReplace[s, "<Scene>" -> "<Scene>" <> tag, 1], s]];(* 1 つの結果を、{kind, data} にする *)
 pxResult[Null] := <|"kind" -> "none", "data" -> ""|>;
 pxResult[e_] := Which[
-  Head[e] === Graphics3D, <|"kind" -> "x3d", "data" -> ExportString[e, "X3D"]|>,
+  Head[e] === Graphics3D, <|"kind" -> "x3d", "data" -> pxX3D[e]|>,
   pxIsGfx[e], <|"kind" -> "png", "data" -> ExportString[e, {"Base64", "PNG"}]|>,
   True, <|"kind" -> "text", "data" -> ToString[e, InputForm], "tex" -> Quiet@Check[ToString[TeXForm[e]], ""]|>];
 pxOut[e_] := Module[{r = pxResult[e]},

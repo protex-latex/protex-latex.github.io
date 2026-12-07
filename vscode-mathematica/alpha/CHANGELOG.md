@@ -1,3 +1,13 @@
+# 1.5.2
+- 実際の VS Code で、.nb / .nba とも、Manipulate のスライダー・Locator・3D の軸ラベルを確認。
+- 3D のホイール拡大は、クリックから 4 秒間だけ有効 (その外では、ページがスクロールする)。
+- ProTeX カーネル: `a /. x_ /; cond :> rhs` の優先順位を直した。
+
+# 1.5.1
+- Wolfram カーネルの 3D の図にも、軸の名前・目盛りの数字・フォント (BaseStyle の FontFamily) を表示する。
+- 3D の軸ラベルの既定のフォントを Times New Roman にした (ProTeX カーネルの図も)。
+- 3D の図の上で、ホイールでページがスクロールできなくなる問題を直した: クリックしてからホイール (または Ctrl+ホイール) で拡大縮小する。
+
 # 1.5.0
 - ProTeX カーネルに、一般のパターン照合を追加: x_  x_Integer  x_?NumericQ  a|b  pat /; cond  f[x_, y_]  x_^n_ など。/. (ReplaceAll)・//. (ReplaceRepeated)・Cases・DeleteCases・MatchQ・Count・Position・FreeQ、関数定義 (f[x_ /; x > 0] := ... や f[x_] /; cond := ...) に使える。
 - 関数をさらに追加 (逆三角・双曲線、集合 (Intersection / Complement)、Composition・MapThread・MapIndexed・NestWhile・FixedPoint、Reap / Sow、Hypergeometric、Jacobi・Gegenbauer など)。
