@@ -1,3 +1,8 @@
+﻿# 1.3.0
+- **ライセンス不要の計算エンジン「ProTeX カーネル」を追加** (Python + SymPy + NumPy + matplotlib)。Mathematica / Wolfram Engine がなくても、式の計算・微積分・方程式・微分方程式 (DSolve / NDSolve)・行列・Plot / Plot3D / ContourPlot3D / Manipulate / Animate・Export (png / pdf / svg / gif / mp4) が動く。設定 `engine` が `auto` なら、Wolfram があればそれ、なければ ProTeX カーネルを使う。
+- 不確かさつきの値 `Around[値, 不確かさ]` の計算 (足し算・掛け算・べき乗で伝播) と、ListPlot の不確かさの棒。
+- 3D の図に、軸の目盛りの数字と軸名 (Times New Roman などのフォント指定つき) を表示。曲面の色は、頂点ごとのなめらかなグラデーション。
+- Wolfram カーネルで、クリップされた `Plot3D` を `Animate` したときにカーネルが落ちる問題を、`ClippingStyle -> None` で避ける方法を README に追記。
 # Changelog
 
 ## 1.0.0
@@ -14,3 +19,8 @@
 
 ## 1.1.0
 - Open a notebook -> the kernel starts at once and warms up graphics export (first Plot used to take ~40 s). Setting prewarm.
+
+## 1.2.0
+- 3D graphics are shown as interactive WebGL meshes (drag to rotate, wheel to zoom, double-click to reset).
+- Manipulate / Animate / ListAnimate are real: one slider per control (and play/stop for Animate); moving a slider re-evaluates in the kernel.
+

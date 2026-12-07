@@ -1,9 +1,10 @@
-// Mathematica / Mathematica α の VS Code ノートブック (共通部分)
+﻿// Mathematica / Mathematica α の VS Code ノートブック (共通部分)
 'use strict';
 const vscode = require('vscode');
 const path = require('path');
 const { Session } = require('./session.js');
 const { parseNb, toNb } = require('./wlnb.js');
+const { parseX3D } = require('./x3d.js');
 
 function b64ToBytes(b) { return new Uint8Array(Buffer.from(b, 'base64')); }
 
@@ -16,7 +17,7 @@ function activateNotebook(context, cfg) {
   if (cfg.alpha) translate = require('./tex2wl.js').translate;
 
   function getSession() {
-    if (!session) session = new Session(cfg.serverScript, config().get('wolframscriptPath') || '', config().get('prewarm') !== false);
+    if (!session) session = new Session(cfg.serverScript, config().get('wolframscriptPath') || '', config().get('prewarm') !== false, config().get('engine') || 'auto', config().get('pythonPath') || '');
     return session;
   }
 
@@ -80,12 +81,29 @@ function activateNotebook(context, cfg) {
   controller.supportsExecutionOrder = true;
   let order = 0;
 
+  // カーネルが返した 1 コマ ({kind, data}) を、画面 (renderer) に渡す形にする。3D (x3d) は、回せるメッシュに直す
+  function frameOut(fr) {
+    if (!fr) return { kind: 'none' };
+    if (fr.kind === 'x3d') { const mesh = parseX3D(fr.data); return mesh ? { kind: 'mesh', mesh } : { kind: 'text', data: '(3D の図を読み取れませんでした)' }; }
+    if (fr.kind === 'png') return { kind: 'png', data: fr.data };
+    if (fr.kind === 'text') return { kind: 'text', data: fr.data };
+    return { kind: 'none' };
+  }
   function outputsOf(items) {
     const outs = [];
     const texts = [];
     let tex = null, plain = null;
     for (const it of items) {
-      if (it.kind === 'png') outs.push(new vscode.NotebookCellOutput([new vscode.NotebookCellOutputItem(b64ToBytes(it.data), 'image/png')]));
+      if (it.kind === 'x3d') {
+        const mesh = parseX3D(it.data);
+        if (mesh) outs.push(new vscode.NotebookCellOutput([vscode.NotebookCellOutputItem.json(mesh, 'application/x-protex-mesh')]));
+        else texts.push('(3D の図を読み取れませんでした)');
+      }
+      else if (it.kind === 'manip') {
+        try { const j = JSON.parse(it.data); j.frame = frameOut(j.frame); outs.push(new vscode.NotebookCellOutput([vscode.NotebookCellOutputItem.json(j, 'application/x-protex-manip')])); }
+        catch (e) { texts.push('Manipulate を表示できません: ' + e.message); }
+      }
+      else if (it.kind === 'png') outs.push(new vscode.NotebookCellOutput([new vscode.NotebookCellOutputItem(b64ToBytes(it.data), 'image/png')]));
       else if (it.kind === 'gif') outs.push(new vscode.NotebookCellOutput([new vscode.NotebookCellOutputItem(b64ToBytes(it.data), 'image/gif')]));
       else if (it.kind === 'text') { if (plain !== null) { outs.push(textOut(plain, tex)); tex = null; } plain = it.data; }
       else if (it.kind === 'tex') tex = it.data;
@@ -133,6 +151,23 @@ function activateNotebook(context, cfg) {
       try { const lg = config().get('timingLog'); if (lg) require('fs').appendFileSync(lg, JSON.stringify({ type: cfg.type, cell: cell.index, ms: Date.now() - tStart, ok }) + '\\n'); } catch (e) { /* 記録できなくても続ける */ }
     }
   };
+  // Manipulate・Animate のつまみ: 画面 (renderer) からの要求で、カーネルが 1 コマ計算して返す
+  if (cfg.rendererId && vscode.notebooks.createRendererMessaging) {
+    const messaging = vscode.notebooks.createRendererMessaging(cfg.rendererId);
+    context.subscriptions.push(messaging.onDidReceiveMessage(async (e) => {
+      const m = e.message;
+      if (!m || m.type !== 'frame') return;
+      try {
+        const items = await getSession().runFrame(m.id, m.values);
+        const it = items.find((x) => x.kind === 'frame');
+        if (!it) throw new Error('計算結果がありません');
+        const j = JSON.parse(it.data);
+        messaging.postMessage({ type: 'frame', id: m.id, frame: frameOut(j.frame) }, e.editor);
+      } catch (err) {
+        messaging.postMessage({ type: 'frame', id: m.id, error: String(err && err.message || err) }, e.editor);
+      }
+    }));
+  }
   controller.interruptHandler = async () => { if (session) { try { await session.restart(); } catch (e) { /* 次の実行で再度 */ } } };
   for (const c of controllers.slice(1)) {
     c.supportedLanguages = controller.supportedLanguages; c.supportsExecutionOrder = true;
@@ -156,3 +191,4 @@ function activateNotebook(context, cfg) {
 }
 
 module.exports = { activateNotebook };
+

@@ -6,14 +6,15 @@ class NotebookCellData { constructor(kind, value, languageId) { this.kind = kind
 class NotebookData { constructor(cells) { this.cells = cells; } }
 class NotebookCellOutputItem { constructor(data, mime) { this.data = data; this.mime = mime; }
   static text(v, mime) { return new NotebookCellOutputItem(new Uint8Array(Buffer.from(v, 'utf8')), mime || 'text/plain'); }
+  static json(v, mime) { return new NotebookCellOutputItem(new Uint8Array(Buffer.from(JSON.stringify(v), 'utf8')), mime); }
   static stdout(v) { return new NotebookCellOutputItem(new Uint8Array(Buffer.from(v, 'utf8')), 'application/vnd.code.notebook.stdout'); }
   static error(e) { return new NotebookCellOutputItem(new Uint8Array(Buffer.from(JSON.stringify({ name: e.name, message: e.message }), 'utf8')), 'application/vnd.code.notebook.error'); } }
 class NotebookCellOutput { constructor(items) { this.items = items; } }
 let serializer = null, controller = null;
 const vscode = {
   NotebookCellKind: { Markup: 1, Code: 2 }, NotebookCellData, NotebookData, NotebookCellOutput, NotebookCellOutputItem,
-  workspace: { registerNotebookSerializer: (t, s) => { serializer = s; return { dispose() {} }; }, getConfiguration: () => ({ get: () => '' }), openNotebookDocument: async () => ({}) },
-  notebooks: { createNotebookController: () => { controller = { dispose() {}, createNotebookCellExecution: (cell) => ({ start() {}, end(ok) { cell.ok = ok; }, clearOutput() {}, async replaceOutput(o) { cell.out = o; } }) }; return controller; } },
+  workspace: { onDidOpenNotebookDocument: () => ({ dispose() {} }), registerNotebookSerializer: (t, s) => { serializer = s; return { dispose() {} }; }, getConfiguration: () => ({ get: () => '' }), openNotebookDocument: async () => ({}) },
+  notebooks: { createRendererMessaging: () => ({ onDidReceiveMessage: () => ({ dispose() {} }), postMessage() {} }), createNotebookController: () => { controller = { dispose() {}, createNotebookCellExecution: (cell) => ({ start() {}, end(ok) { cell.ok = ok; }, clearOutput() {}, async replaceOutput(o) { cell.out = o; } }) }; return controller; } },
   commands: { registerCommand: () => ({ dispose() {} }) },
   window: { showInformationMessage() {}, showNotebookDocument: async () => {} },
 };

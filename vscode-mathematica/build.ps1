@@ -12,16 +12,20 @@ foreach ($name in "nb", "alpha") {
   $dir = Join-Path $here $name
   # 共通部分をコピー
   New-Item -ItemType Directory -Force (Join-Path $dir "lib"), (Join-Path $dir "server") | Out-Null
-  foreach ($f in "session.js", "wlnb.js", "nbext.js") { Copy-Item (Join-Path $here "shared\lib\$f") (Join-Path $dir "lib") -Force }
+  foreach ($f in "session.js", "wlnb.js", "nbext.js", "x3d.js") { Copy-Item (Join-Path $here "shared\lib\$f") (Join-Path $dir "lib") -Force }
   if ($name -eq "alpha") { Copy-Item (Join-Path $here "shared\lib\tex2wl.js") (Join-Path $dir "lib") -Force }
   Copy-Item (Join-Path $here "shared\wlserver.wls") (Join-Path $dir "server") -Force
+  New-Item -ItemType Directory -Force (Join-Path $dir "server\pxkernel") | Out-Null
+  Copy-Item (Join-Path $here "shared\pxkernel\*.py") (Join-Path $dir "server\pxkernel") -Force
+  New-Item -ItemType Directory -Force (Join-Path $dir "renderer") | Out-Null
+  Copy-Item (Join-Path $here "shared\renderer\index.js") (Join-Path $dir "renderer") -Force
   $pkg = Get-Content (Join-Path $dir "package.json") -Raw -Encoding UTF8 | ConvertFrom-Json
   $vsix = Join-Path $dist ($pkg.name + "-" + $pkg.version + ".vsix")
   if (Test-Path $vsix) { Remove-Item $vsix -Force }
   $zip = [IO.Compression.ZipFile]::Open($vsix, "Create")
   function Add-Bytes([string]$entry, [byte[]]$bytes) { $e = $zip.CreateEntry($entry, [IO.Compression.CompressionLevel]::Optimal); $s = $e.Open(); $s.Write($bytes, 0, $bytes.Length); $s.Close() }
   function Add-File([string]$entry, [string]$path) { Add-Bytes $entry ([IO.File]::ReadAllBytes($path)) }
-  $ct = '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".js" ContentType="application/javascript"/><Default Extension=".md" ContentType="text/markdown"/><Default Extension=".txt" ContentType="text/plain"/><Default Extension=".vsixmanifest" ContentType="text/xml"/><Default Extension=".wls" ContentType="text/plain"/></Types>'
+  $ct = '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".js" ContentType="application/javascript"/><Default Extension=".md" ContentType="text/markdown"/><Default Extension=".txt" ContentType="text/plain"/><Default Extension=".vsixmanifest" ContentType="text/xml"/><Default Extension=".wls" ContentType="text/plain"/><Default Extension=".py" ContentType="text/plain"/></Types>'
   Add-Bytes "[Content_Types].xml" ($utf8.GetBytes($ct))
   $desc = [Security.SecurityElement]::Escape($pkg.description)
   $manifest = @"
@@ -57,7 +61,10 @@ foreach ($name in "nb", "alpha") {
   Add-File "extension/changelog.md" (Join-Path $dir "CHANGELOG.md")
   Add-File "extension/LICENSE.txt" (Join-Path $root "LICENSE")
   Get-ChildItem (Join-Path $dir "lib") -File | ForEach-Object { Add-File ("extension/lib/" + $_.Name) $_.FullName }
+  Get-ChildItem (Join-Path $dir "renderer") -File | ForEach-Object { Add-File ("extension/renderer/" + $_.Name) $_.FullName }
   Get-ChildItem (Join-Path $dir "server") -File | ForEach-Object { Add-File ("extension/server/" + $_.Name) $_.FullName }
+  Get-ChildItem (Join-Path $dir "server\pxkernel") -File | ForEach-Object { Add-File ("extension/server/pxkernel/" + $_.Name) $_.FullName }
   $zip.Dispose()
   "作成: $vsix ($([int]((Get-Item $vsix).Length/1KB)) KB)"
 }
+

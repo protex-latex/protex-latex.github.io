@@ -1,8 +1,8 @@
-{
+﻿{
   "name": "mathematica-nb",
   "displayName": "Mathematica (.nb)",
   "description": "VS Code で Mathematica のノートブック (.nb) を開いて、実行する。Wolfram カーネル (Wolfram Engine / Mathematica) を使い、Plot・3D・Animate・Manipulate (アニメーションとして) の結果も表示する。",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
@@ -14,6 +14,9 @@
     "notebooks": [
       { "type": "mathematica-nb", "displayName": "Mathematica Notebook", "selector": [{ "filenamePattern": "*.nb" }], "priority": "default" }
     ],
+    "notebookRenderer": [
+      { "id": "mathematica-renderer-nb", "displayName": "Mathematica 出力 (3D・Manipulate)", "entrypoint": "./renderer/index.js", "mimeTypes": ["application/x-protex-mesh", "application/x-protex-manip"], "requiresMessaging": "optional" }
+    ],
     "commands": [
       { "command": "mathematica.newNotebook", "title": "Mathematica: 新しいノートブック" },
       { "command": "mathematica.restartKernel", "title": "Mathematica: カーネルを再起動する" }
@@ -21,6 +24,8 @@
     "configuration": {
       "title": "Mathematica",
       "properties": {
+        "mathematica.engine": { "type": "string", "enum": ["auto", "wolfram", "python"], "default": "auto", "description": "計算エンジン。auto: Wolfram があればそれ、なければライセンス不要の ProTeX カーネル (Python)。python: 常に ProTeX カーネル。" },
+        "mathematica.pythonPath": { "type": "string", "default": "", "description": "ProTeX カーネル用の Python (SymPy・NumPy・matplotlib 入り)。空なら自動で探す。" },
         "mathematica.wolframscriptPath": { "type": "string", "default": "", "description": "wolframscript の場所 (空なら自動で探す)。" },
         "mathematica.prewarm": { "type": "boolean", "default": true, "description": "ノートブックを開いたらすぐカーネルを起動し、図の初回の遅さ (約40秒) も先に済ませる。" },
         "mathematica.timingLog": { "type": "string", "default": "", "description": "セルの実行時間 (ミリ秒) を、このファイルに追記する (速度の測定用)。" }
