@@ -47,18 +47,18 @@
 <h2>作り直し</h2>
 <pre><code>cd vscode-extension
 .\package.ps1     # protex-latex-&lt;version&gt;.vsix ができる (npm・ネットワーク不要)</code></pre>
-<h2>Mathematica のノートブック (.nb) と Mathematica α (.nba)</h2>
-<p>VS Code で Mathematica のノートブックを開いて実行する拡張が 2 つあります。<strong>ライセンスは要りません。</strong>Mathematica / Wolfram Engine があればそのカーネルを使い、なければ、同梱の計算エンジン「ProTeX カーネル」(Python + SymPy + NumPy + matplotlib) で動きます (設定 <code>engine</code>: <code>auto</code> / <code>wolfram</code> / <code>python</code>)。</p>
+<h2>MaTX (.nb) と MathTeX (.nba)</h2>
+<p>VS Code で数式の計算・グラフ・3D・アニメーションを動かす拡張が 2 つあります。<strong>有料のライセンスは、一切要りません。</strong>計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。</p>
 <ul>
-<li><a href="downloads/mathematica-nb-1.5.2.vsix" download>Mathematica (.nb)</a>：ふつうの Mathematica ノートブックを開いて、実行します。<code>Plot</code>・<code>Plot3D</code>・<code>ContourPlot3D</code>、<code>Manipulate</code>・<code>Animate</code>・<code>ListAnimate</code> が出ます。</li>
-<li><a href="downloads/mathematica-alpha-1.5.2.vsix" download>Mathematica α (.nba)</a>：上位互換です。式を TeX の数式の書き方で打てます (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
+<li><a href="downloads/matx-2.0.0.vsix" download>MaTX (.nb)</a>：Wolfram 言語の書き方で打つ版。<code>.nb</code> ノートブックを開いて実行できます。</li>
+<li><a href="downloads/mathtex-2.0.0.vsix" download>MathTeX (.nba)</a>：<strong>式を TeX の数式の書き方で打てる</strong>版 (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
 </ul>
-<pre><code>code --install-extension mathematica-nb-1.5.2.vsix
-code --install-extension mathematica-alpha-1.5.2.vsix</code></pre>
-<p>ProTeX カーネルを使うには、Python に次を入れてください (どれも無料)。</p>
+<pre><code>code --install-extension matx-2.0.0.vsix
+code --install-extension mathtex-2.0.0.vsix</code></pre>
+<p><strong>準備 (最初の 1 回)</strong>：Python 3 を入れて、次を実行してください (どれも無料)。拡張の中でも、足りないときに案内が出ます (コマンド「計算エンジンの準備」)。</p>
 <pre><code>pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffmpeg</code></pre>
-<p>3D の図は、マウスのドラッグで回し、ホイールで拡大縮小できます (ダブルクリックで元に戻す)。軸の目盛りの数字と軸名 (フォント指定つき) も表示します。<code>Manipulate</code>・<code>Animate</code> はスライダーと再生ボタンで動き、動かすたびにカーネルで計算し直します。</p>
-<p>ProTeX カーネルでできること：式の計算、<code>Integrate</code>・<code>D</code>・<code>Limit</code>・<code>Series</code>・<code>Sum</code>、<code>Solve</code>、<code>DSolve</code>・<code>NDSolve</code>、行列、<code>Around</code> (不確かさつきの値の計算)、<code>Plot</code>・<code>ListPlot</code>・<code>Plot3D</code>・<code>ContourPlot3D</code>、<code>Export</code> (png / pdf / svg / gif / mp4)。パターン照合 (<code>/.</code>・<code>Cases</code>・関数定義の条件) にも対応しています。Mathematica の関数の一部で、<code>Locator</code> (2 次元の点をドラッグ)・チェックボックス・選択肢は <code>Manipulate</code> のつまみとして使えます。画面の外の <code>Dynamic</code> は、ただ評価します。</p>
-<p>速度 (Wolfram カーネル使用時)：カーネルが温まった後の実行時間は、Mathematica アプリとほぼ同じです。ノートブックを開くとすぐカーネルを起動し、図の初回の遅さも先に済ませます (設定 <code>prewarm</code>)。</p></main>
+<p><strong>Ctrl+Enter</strong>：ふつうのファイルで、右下の言語モードを「MaTX」または「MathTeX」にして、式の行で Ctrl+Enter を押すと、その式 (選択範囲、なければ、空行で区切られたかたまり) が実行されます。結果は行の右に出て、図・3D・Manipulate は、横の出力パネルに出ます。</p>
+<p>3D の図は、マウスのドラッグで回し、クリックしてからホイール (または Ctrl+ホイール) で拡大縮小できます (ダブルクリックで元に戻す)。軸の目盛りの数字と軸名 (フォント指定つき) も表示します。<code>Manipulate</code>・<code>Animate</code> はスライダーと再生ボタンで動き、動かすたびに計算し直します。<code>Locator</code> (点のドラッグ)・チェックボックス・選択肢も使えます。</p>
+<p>できること：式の計算、<code>Integrate</code>・<code>D</code>・<code>Limit</code>・<code>Series</code>・<code>Sum</code>、<code>Solve</code>、<code>DSolve</code>・<code>NDSolve</code>、行列、<code>Around</code> (不確かさつきの値の計算)、パターン照合 (<code>/.</code>・<code>Cases</code>・関数定義の条件)、<code>Plot</code>・<code>ListPlot</code>・<code>Plot3D</code>・<code>ContourPlot3D</code>・<code>Graphics</code>、<code>Export</code> (png / pdf / svg / gif / mp4)。Wolfram 言語の関数の一部です (<code>Dataset</code> や本物の <code>Dynamic</code> 連動は使えません)。</p></main>
 <script src="assets/config.js"></script><script src="assets/site.js"></script>
 </body></html>

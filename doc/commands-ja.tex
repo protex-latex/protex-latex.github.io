@@ -504,11 +504,11 @@ console.log(\int_{0}^{2} (3x^2+2x)\,dx, \frac{d}{dx} x^3, \lim_{x \to 0} \frac{\
 \end{code}
 \verb~\int_{a}^{b} f\,dx~，\verb~\sum_{k=1}^{n} f~，\verb~\prod_{k=1}^{n} f~，\verb~\lim_{x \to a} f~，\verb~\frac{d}{dx} f~，\verb~\frac{d^2}{dx^2} f~，\verb~\frac{\partial}{\partial x} f~，\verb~\partial_x f~ は，Python・JavaScript・Java・MATLAB・Julia・R のプログラムの中でも，そのまま書けます（Python の \verb~\sum \prod~ は，もとからの TeX 記法で動きます）。数値で計算します（積分は適応シンプソン法，微分は中心差分で 2 階まで，極限は左右から）。\verb~\infty~ の積分・極限も可です。JavaScript・Java・MATLAB・Julia・R では，\verb~3x^2~ や \verb~2\pi~ のように，数のあとの掛け算の記号を省けます。該当する命令がある行だけ処理するので，ふつうのプログラムは軽いままです。
 C・C++・Fortran には，関数を値として渡す仕組みがないため，対応していません。式を分けて書いてください。
-\subsection{VS Code の Mathematica (.nb) と Mathematica α (.nba)}
-VS Code の拡張が 2 つあります（\verb~vscode-mathematica/~，\verb~code --install-extension~ で入れます）。実行には Wolfram カーネル（Mathematica か Wolfram Engine）が要ります。
+\subsection{VS Code の MaTX (.nb) と MathTeX (.nba)}
+VS Code の拡張が 2 つあります（\verb~vscode-matx/~，\verb~code --install-extension~ で入れます）。有料のライセンスは要りません（無料の計算エンジン＝Python + SymPy で動きます）。Python に \verb~pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffmpeg~ を実行してください。
 \begin{itemize}
-\item \textbf{Mathematica (.nb)}：ふつうの Mathematica ノートブック。\verb~Plot~・\verb~Plot3D~ は画像，\verb~Animate~・\verb~Manipulate~・\verb~ListAnimate~ は動画（GIF）で出ます。
-\item \textbf{Mathematica α (.nba)}：上位互換。式を TeX の数式の書き方で打てます。
+\item \textbf{MaTX (.nb)}：Wolfram 言語の書き方の \verb~.nb~ ノートブック。\verb~Plot~・\verb~Plot3D~・\verb~Animate~・\verb~Manipulate~ が動きます。ふつうのファイルでは，言語モードを「MaTX」にして Ctrl+Enter で実行します。
+\item \textbf{MathTeX (.nba)}：式を TeX の数式の書き方で打てる版。言語モード「MathTeX」の Ctrl+Enter でも実行できます。
 \begin{code}
 \int_{0}^{1} x^2 \, dx
 \frac{d}{dx} x^3
@@ -516,7 +516,7 @@ VS Code の拡張が 2 つあります（\verb~vscode-mathematica/~，\verb~code
 \mathrm{plot3d}(\sin(x y), x, 0, 3, y, 0, 3)
 \end{code}
 Wolfram 言語の書き方（\verb~Plot[Sin[x], {x, 0, 1}]~）も混ぜられます。ふつうの \verb~.nb~ も開けます。
-\item 3D は静止画で，\verb~Manipulate~ のスライダーは動かせません（動画にします）。
+\item 3D はマウスで回せます。\verb~Manipulate~ はスライダー・点のドラッグ・チェックボックスで動きます。
 \end{itemize}
 Python・JavaScript などの中の不定積分は，\verb~F = \int x^2 \, dx~ で関数 \verb~F~ (積分定数は 0) が返ります。
 \subsection{TeX 優先の記号（すべての言語に共通）}

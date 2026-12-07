@@ -1,0 +1,117 @@
+{
+  "name": "matx",
+  "displayName": "MaTX (.nb) - ライセンス不要",
+  "description": "VS Code で、Wolfram 言語の書き方の .nb ノートブックを開いて、実行する。有料のライセンスは要らない: 無料の計算エンジン (Python + SymPy) で、式の計算・微積分・微分方程式・Plot・3D (回せる)・Animate・Manipulate を動かす。",
+  "version": "2.0.0",
+  "publisher": "protex",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Notebooks",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "matx",
+    "notebook",
+    "nb",
+    "sympy",
+    "free",
+    "wolfram-language"
+  ],
+  "activationEvents": [
+    "onNotebook:matx-nb",
+    "onLanguage:matx",
+    "onCommand:matx.newNotebook",
+    "onCommand:matx.installDependencies",
+    "onCommand:matx.runSelection"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "matx-nb",
+        "displayName": "MaTX Notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.nb"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "notebookRenderer": [
+      {
+        "id": "matx-renderer",
+        "displayName": "MaTX 出力 (3D・Manipulate)",
+        "entrypoint": "./renderer/index.js",
+        "mimeTypes": [
+          "application/x-protex-mesh",
+          "application/x-protex-manip"
+        ],
+        "requiresMessaging": "optional"
+      }
+    ],
+    "commands": [
+      {
+        "command": "matx.newNotebook",
+        "title": "MaTX: 新しいノートブック"
+      },
+      {
+        "command": "matx.restartKernel",
+        "title": "MaTX: カーネルを再起動する"
+      },
+      {
+        "command": "matx.installDependencies",
+        "title": "MaTX: 計算エンジンの準備 (Python のライブラリを入れる)"
+      },
+      {
+        "command": "matx.runSelection",
+        "title": "MaTX: 選択範囲 (または、カーソルのある式) を実行する"
+      }
+    ],
+    "configuration": {
+      "title": "MaTX",
+      "properties": {
+        "matx.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "計算エンジン用の Python (SymPy・NumPy・matplotlib 入り)。空なら自動で探す。"
+        },
+        "matx.prewarm": {
+          "type": "boolean",
+          "default": true,
+          "description": "ノートブックを開いたらすぐ計算エンジンを起動する。"
+        },
+        "matx.timingLog": {
+          "type": "string",
+          "default": "",
+          "description": "セルの実行時間 (ミリ秒) を、このファイルに追記する (速度の測定用)。"
+        }
+      }
+    },
+    "languages": [
+      {
+        "id": "matx",
+        "aliases": [
+          "MaTX"
+        ],
+        "extensions": [
+          ".wl",
+          ".wls"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "matx.runSelection",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && editorLangId == matx"
+      }
+    ]
+  }
+}
