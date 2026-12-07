@@ -10,6 +10,8 @@ import builtins_wl
 import plots
 import builtins2
 import plots2
+import builtins3
+import patterns
 from parser import parse, ParseError
 
 

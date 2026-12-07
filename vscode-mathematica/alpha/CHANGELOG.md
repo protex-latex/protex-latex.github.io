@@ -1,3 +1,8 @@
+# 1.5.0
+- ProTeX カーネルに、一般のパターン照合を追加: x_  x_Integer  x_?NumericQ  a|b  pat /; cond  f[x_, y_]  x_^n_ など。/. (ReplaceAll)・//. (ReplaceRepeated)・Cases・DeleteCases・MatchQ・Count・Position・FreeQ、関数定義 (f[x_ /; x > 0] := ... や f[x_] /; cond := ...) に使える。
+- 関数をさらに追加 (逆三角・双曲線、集合 (Intersection / Complement)、Composition・MapThread・MapIndexed・NestWhile・FixedPoint、Reap / Sow、Hypergeometric、Jacobi・Gegenbauer など)。
+- 試験ページ (shared/renderer_test.html) を、ダブルクリックで開くだけで動くようにし、スライダー・点のドラッグ・チェックボックスを試せるようにした。
+
 # 1.4.0
 - ProTeX カーネルに、多くの関数を追加: 連想配列 <| |>・型パターン (_Integer など)・文字列・リスト・線形代数 (LinearSolve, Eigenvectors, SVD, QR)・統計 (Quantile, Correlation, LinearModelFit, NonlinearModelFit)・数論・特殊関数 (Bessel, Legendre, Hermite ...)・積分変換 (Laplace, Fourier)・Minimize / Maximize・Dynamic。
 - 図を追加: Graphics (点・線・円・文字・矢印)・Show・GraphicsRow / Column / Grid・LogPlot 系・ParametricPlot3D・ListPlot3D・Histogram・BarChart・PieChart・ArrayPlot・VectorPlot・StreamPlot・RegionPlot。Plot に Filling / PlotLegends / Epilog。

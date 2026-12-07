@@ -14,12 +14,12 @@ TOKEN = re.compile(r'''
  |(?P<slot>\#\#|\#\d*)
  |(?P<sym>[A-Za-z$][A-Za-z0-9$]*(?:`[A-Za-z0-9$]+)*)
  |(?P<blank>_{1,3})
- |(?P<op><\||\|>|===|=!=|//\.|@@@|\.\.\.|/;|/\.|//|->|:>|/@|@@|<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=|:=|\+\+|--|<>|;;|\[\[|[-+*/^=<>!&|;,.@:()\[\]{}'×÷])
+ |(?P<op><\||\|>|===|=!=|//\.|@@@|\.\.\.|/;|/\.|//|->|:>|/@|@@|<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=|:=|\+\+|--|<>|;;|\[\[|[-+*/^=<>!&|;,.@:()\[\]{}'?×÷])
 ''', re.X | re.S)
 
 PREC = {
     ';': 1, '=': 2, ':=': 2, '+=': 2, '-=': 2, '*=': 2, '/=': 2, '//': 3, '&': 4,
-    '/.': 6, '//.': 6, '->': 7, ':>': 7, '/;': 5, '||': 8, '&&': 9,
+    '/.': 6, '//.': 6, '->': 7, ':>': 7, '/;': 5, '|': 10, '||': 8, '&&': 9,
     '===': 11, '=!=': 11, '==': 11, '!=': 11, '<': 11, '>': 11, '<=': 11, '>=': 11,
     '<>': 12, '+': 13, '-': 13, '*': 14, '/': 14, '.': 16, '^': 17,
     '@': 18, '/@': 18, '@@': 18, '@@@': 18, '!': 20,
@@ -192,7 +192,7 @@ class Parser:
              '<=': 'LessEqual', '>=': 'GreaterEqual', '&&': 'And', '||': 'Or', '->': 'Rule', ':>': 'RuleDelayed',
              '/.': 'ReplaceAll', '//.': 'ReplaceRepeated', '=': 'Set', ':=': 'SetDelayed', '<>': 'StringJoin',
              '.': 'Dot', '/@': 'Map', '@@': 'Apply', '@@@': 'Apply1', '===': 'SameQ', '=!=': 'UnsameQ',
-             '+=': 'AddTo', '-=': 'SubtractFrom', '*=': 'TimesBy', '/=': 'DivideBy', '/;': 'Condition'}
+             '+=': 'AddTo', '-=': 'SubtractFrom', '*=': 'TimesBy', '/=': 'DivideBy', '/;': 'Condition', '|': 'Alternatives'}
         if op == '-':
             return ('call', ('sym', 'Plus'), [a, ('call', ('sym', 'Times'), [('num', '-1'), b])])
         if op == '/':
@@ -230,7 +230,11 @@ class Parser:
             head = None
             if self.peek()[0] == 'sym' and self.peek()[1] in ('Integer', 'Real', 'List', 'String', 'Symbol', 'Rational', 'Complex'):
                 head = self.next()[1]
-            return ('blank', None, head)
+            bl = ('blank', None, head)
+            if self.peek() == ('op', '?'):
+                self.next()
+                bl = ('ptest', bl, self.prefix())
+            return bl
         if k == 'sym':
             nk = self.peek()
             if nk[0] == 'blank':
@@ -238,7 +242,11 @@ class Parser:
                 head = None
                 if self.peek()[0] == 'sym' and self.peek()[1] in ('Integer', 'Real', 'List', 'String', 'Symbol', 'Rational', 'Complex'):
                     head = self.next()[1]
-                return ('blank', v.split('`')[-1], head)
+                bl = ('blank', v.split('`')[-1], head)
+                if self.peek() == ('op', '?'):
+                    self.next()
+                    bl = ('ptest', bl, self.prefix())
+                return bl
             return ('sym', v.split('`')[-1])
         if k == 'op':
             if v == '(':
