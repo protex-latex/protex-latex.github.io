@@ -32,7 +32,8 @@ function register(context, cfg, h) {
       "  const hd = document.createElement('div'); hd.textContent = m.title; hd.style.cssText = 'font:12px monospace;opacity:.7;white-space:pre-wrap'; box.appendChild(hd);",
       '  for (const it of m.items) {',
       "    const d = document.createElement('div'); d.style.margin = '4px 0';",
-      "    if (it.kind === 'text') { const p = document.createElement('pre'); p.style.cssText = 'margin:0;font:14px monospace;white-space:pre-wrap'; p.textContent = it.text; d.appendChild(p); }",
+      "    if (it.kind === 'head') { const p = document.createElement('div'); p.style.cssText = 'font:12px monospace;opacity:.75;margin-top:8px;white-space:pre-wrap;border-left:3px solid #8aa;padding-left:6px'; p.textContent = it.text; d.appendChild(p); }",
+      "    else if (it.kind === 'text') { const p = document.createElement('pre'); p.style.cssText = 'margin:0;font:14px monospace;white-space:pre-wrap'; p.textContent = it.text; d.appendChild(p); }",
       "    else if (it.kind === 'png') { const im = document.createElement('img'); im.src = 'data:image/png;base64,' + it.data; im.style.maxWidth = '100%'; im.style.background = '#fff'; d.appendChild(im); }",
       "    else if (it.kind === 'mesh') r.renderOutputItem(mk('application/x-protex-mesh', it.mesh), d);",
       "    else if (it.kind === 'manip') r.renderOutputItem(mk('application/x-protex-manip', it.json), d);",
@@ -84,24 +85,31 @@ function register(context, cfg, h) {
     return out;
   }
 
-  async function run() {
-    const ed = vscode.window.activeTextEditor;
-    if (!ed) return;
-    const doc = ed.document;
-    let range;
-    if (!ed.selection.isEmpty) range = new vscode.Range(ed.selection.start, ed.selection.end);
-    else {
-      const blank = (n) => doc.lineAt(n).text.trim() === '';
-      let a = ed.selection.active.line, b = a;
-      if (blank(a)) { vscode.window.setStatusBarMessage('空行です。式のある行にカーソルを置いてください', 2500); return; }
-      while (a > 0 && !blank(a - 1)) a--;
-      while (b < doc.lineCount - 1 && !blank(b + 1)) b++;
-      range = new vscode.Range(a, 0, b, doc.lineAt(b).text.length);
+  // 空行で区切られた「段落」の範囲を、上から順に返す
+  function paragraphs(doc) {
+    const out = [];
+    let a = -1;
+    for (let n = 0; n < doc.lineCount; n++) {
+      const blank = doc.lineAt(n).text.trim() === '';
+      if (!blank && a < 0) a = n;
+      if ((blank || n === doc.lineCount - 1) && a >= 0) {
+        const b = blank ? n - 1 : n;
+        out.push(new vscode.Range(a, 0, b, doc.lineAt(b).text.length));
+        a = -1;
+      }
     }
+    return out;
+  }
+  function paragraphAt(doc, line) {
+    return paragraphs(doc).find((r) => r.start.line <= line && line <= r.end.line) || null;
+  }
+
+  // 1 つのかたまりを実行して、行の右に結果を出す。戻り値: { title, web, rich, long, err } (パネルへ送る材料)
+  async function runBlock(ed, range) {
+    const doc = ed.document;
     let code = doc.getText(range);
-    if (!code.trim()) return;
-    const endLine = range.end.line, endCol = doc.lineAt(endLine).text.length;
-    const at = new vscode.Range(endLine, endCol, endLine, endCol);
+    if (!code.trim()) return null;
+    const endLine = range.end.line;
     const key = doc.uri.toString();
     if (!marks.has(key)) marks.set(key, new Map());
     const mark = (text) => {
@@ -129,14 +137,54 @@ function register(context, cfg, h) {
       if (line.length > 140) line = line.slice(0, 140) + ' …';
       mark((err && !items.find((i) => i.kind === 'text') ? '⚠ ' : '→ ') + line);
       const long = items.some((i) => i.data && i.data.length > 140) || items.filter((i) => i.kind === 'stdout' || i.kind === 'text').length > 1;
-      if (panel || rich || long || err) send({ type: 'items', title: title, items: web });
+      return { title, web, rich, long, err: !!err };
     } catch (e) {
       mark('⚠ ' + String((e && e.message) || e).split('\n')[0]);
       if (e && (e.code === 'NO_LIBS' || e.code === 'NO_PYTHON') && h.offerInstall) h.offerInstall(e);
+      return null;
     }
   }
 
-  context.subscriptions.push(vscode.commands.registerCommand(cfg.commandPrefix + '.runSelection', run));
-}
+  // Ctrl+Enter: 選択範囲、なければ、カーソルのある段落 (空行で区切られたかたまり) を実行
+  async function run(moveNext) {
+    const ed = vscode.window.activeTextEditor;
+    if (!ed) return;
+    const doc = ed.document;
+    let range;
+    if (!ed.selection.isEmpty) range = new vscode.Range(ed.selection.start, ed.selection.end);
+    else {
+      range = paragraphAt(doc, ed.selection.active.line);
+      if (!range) { vscode.window.setStatusBarMessage('空行です。式のある行にカーソルを置いてください', 2500); return; }
+    }
+    const r = await runBlock(ed, range);
+    if (r && (panel || r.rich || r.long || r.err)) send({ type: 'items', title: r.title, items: r.web });
+    if (moveNext) {
+      const next = paragraphs(doc).find((p) => p.start.line > range.end.line);
+      const pos = next ? next.start : new vscode.Position(doc.lineCount - 1, doc.lineAt(doc.lineCount - 1).text.length);
+      ed.selection = new vscode.Selection(pos, pos);
+      ed.revealRange(new vscode.Range(pos, pos));
+    }
+  }
 
+  // Ctrl+Shift+Enter: ファイルの段落を、上から順にすべて実行 (変数や定義は、続けて使える)。結果は、各段落の行の右に出る
+  async function runAll() {
+    const ed = vscode.window.activeTextEditor;
+    if (!ed) return;
+    const doc = ed.document;
+    const ps = paragraphs(doc);
+    if (!ps.length) return;
+    const items = [];
+    let n = 0;
+    for (const p of ps) {
+      const r = await runBlock(ed, p);
+      n++;
+      if (r) { items.push({ kind: 'head', text: '[' + n + '/' + ps.length + '] ' + r.title }); for (const w of r.web) items.push(w); }
+    }
+    if (items.some((i) => i.kind !== 'text' && i.kind !== 'head') || panel) send({ type: 'items', title: 'すべて実行 (' + ps.length + ' 段落)', items });
+  }
+
+  context.subscriptions.push(vscode.commands.registerCommand(cfg.commandPrefix + '.runSelection', () => run(false)));
+  context.subscriptions.push(vscode.commands.registerCommand(cfg.commandPrefix + '.runAndNext', () => run(true)));
+  context.subscriptions.push(vscode.commands.registerCommand(cfg.commandPrefix + '.runAll', runAll));
+}
 module.exports = { register };

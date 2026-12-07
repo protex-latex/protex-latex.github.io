@@ -1,8 +1,8 @@
 {
   "name": "matx",
-  "displayName": "MaTX (.nb) - ライセンス不要",
+  "displayName": "MaTX (.matx) - ライセンス不要",
   "description": "VS Code で、Wolfram 言語の書き方の .nb ノートブックを開いて、実行する。有料のライセンスは要らない: 無料の計算エンジン (Python + SymPy) で、式の計算・微積分・微分方程式・Plot・3D (回せる)・Animate・Manipulate を動かす。",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "publisher": "protex",
   "license": "MIT",
   "engines": {
@@ -22,24 +22,37 @@
     "wolfram-language"
   ],
   "activationEvents": [
+    "onNotebook:matx",
     "onNotebook:matx-nb",
     "onLanguage:matx",
     "onCommand:matx.newNotebook",
     "onCommand:matx.installDependencies",
-    "onCommand:matx.runSelection"
+    "onCommand:matx.runSelection",
+    "onCommand:matx.runAndNext",
+    "onCommand:matx.runAll"
   ],
   "main": "./extension.js",
   "contributes": {
     "notebooks": [
       {
-        "type": "matx-nb",
+        "type": "matx",
         "displayName": "MaTX Notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.matx"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "type": "matx-nb",
+        "displayName": "MaTX Notebook (.nb を開く)",
         "selector": [
           {
             "filenamePattern": "*.nb"
           }
         ],
-        "priority": "default"
+        "priority": "option"
       }
     ],
     "notebookRenderer": [
@@ -69,8 +82,17 @@
       },
       {
         "command": "matx.runSelection",
-        "title": "MaTX: 選択範囲 (または、カーソルのある式) を実行する",
+        "title": "MaTX: カーソルのある段落 (または選択範囲) を実行する",
         "icon": "$(play)"
+      },
+      {
+        "command": "matx.runAndNext",
+        "title": "MaTX: 段落を実行して、次の段落へ進む"
+      },
+      {
+        "command": "matx.runAll",
+        "title": "MaTX: すべての段落を、上から順に実行する",
+        "icon": "$(run-all)"
       }
     ],
     "configuration": {
@@ -100,8 +122,7 @@
           "MaTX"
         ],
         "extensions": [
-          ".wl",
-          ".wls"
+          ".matxs"
         ],
         "configuration": "./language-configuration.json"
       }
@@ -112,6 +133,17 @@
         "key": "ctrl+enter",
         "mac": "cmd+enter",
         "when": "editorTextFocus && editorLangId == matx"
+      },
+      {
+        "command": "matx.runAndNext",
+        "key": "shift+enter",
+        "when": "editorTextFocus && editorLangId == matx"
+      },
+      {
+        "command": "matx.runAll",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "editorTextFocus && editorLangId == matx"
       }
     ],
     "menus": {
@@ -119,7 +151,12 @@
         {
           "command": "matx.runSelection",
           "when": "editorLangId == matx",
-          "group": "navigation"
+          "group": "navigation@1"
+        },
+        {
+          "command": "matx.runAll",
+          "when": "editorLangId == matx",
+          "group": "navigation@2"
         }
       ]
     }

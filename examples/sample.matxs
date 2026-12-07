@@ -1,0 +1,8 @@
+Integrate[x^2 Sin[x], x]
+
+f[x_] := x^2 + 1
+f[3]
+
+Plot[Sin[x], {x, 0, 6}]
+
+Plot3D[Exp[-(x^2 + y^2)], {x, -2, 2}, {y, -2, 2}]

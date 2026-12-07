@@ -1,8 +1,8 @@
 {
   "name": "mathtex",
-  "displayName": "MathTeX (.nba) - ライセンス不要",
+  "displayName": "MathTeX (.mtex) - ライセンス不要",
   "description": "式を TeX の数式の書き方で打てるノートブック (.nba)。\\int_{0}^{1} x^2 \\, dx のように書く。Wolfram 言語の書き方も混ぜられ、ふつうの .nb も開ける。有料のライセンスは要らない: 無料の計算エンジン (Python + SymPy) で、微積分・微分方程式・Plot・3D (回せる)・Animate・Manipulate を動かす。",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "publisher": "protex",
   "license": "MIT",
   "engines": {
@@ -28,7 +28,9 @@
     "onLanguage:mathtex",
     "onCommand:mathtex.newNotebook",
     "onCommand:mathtex.installDependencies",
-    "onCommand:mathtex.runSelection"
+    "onCommand:mathtex.runSelection",
+    "onCommand:mathtex.runAndNext",
+    "onCommand:mathtex.runAll"
   ],
   "main": "./extension.js",
   "contributes": {
@@ -38,13 +40,17 @@
         "displayName": "MathTeX Notebook",
         "selector": [
           {
+            "filenamePattern": "*.mtex"
+          },
+          {
             "filenamePattern": "*.nba"
           }
-        ]
+        ],
+        "priority": "default"
       },
       {
         "type": "mathtex-nb",
-        "displayName": "MathTeX Notebook (.nb)",
+        "displayName": "MathTeX Notebook (.nb を開く)",
         "selector": [
           {
             "filenamePattern": "*.nb"
@@ -80,8 +86,17 @@
       },
       {
         "command": "mathtex.runSelection",
-        "title": "MathTeX: 選択範囲 (または、カーソルのある式) を実行する",
+        "title": "MathTeX: カーソルのある段落 (または選択範囲) を実行する",
         "icon": "$(play)"
+      },
+      {
+        "command": "mathtex.runAndNext",
+        "title": "MathTeX: 段落を実行して、次の段落へ進む"
+      },
+      {
+        "command": "mathtex.runAll",
+        "title": "MathTeX: すべての段落を、上から順に実行する",
+        "icon": "$(run-all)"
       }
     ],
     "configuration": {
@@ -116,7 +131,7 @@
           "MathTeX"
         ],
         "extensions": [
-          ".nbat"
+          ".mtexs"
         ],
         "configuration": "./language-configuration.json"
       }
@@ -127,6 +142,17 @@
         "key": "ctrl+enter",
         "mac": "cmd+enter",
         "when": "editorTextFocus && editorLangId == mathtex"
+      },
+      {
+        "command": "mathtex.runAndNext",
+        "key": "shift+enter",
+        "when": "editorTextFocus && editorLangId == mathtex"
+      },
+      {
+        "command": "mathtex.runAll",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "editorTextFocus && editorLangId == mathtex"
       }
     ],
     "menus": {
@@ -134,7 +160,12 @@
         {
           "command": "mathtex.runSelection",
           "when": "editorLangId == mathtex",
-          "group": "navigation"
+          "group": "navigation@1"
+        },
+        {
+          "command": "mathtex.runAll",
+          "when": "editorLangId == mathtex",
+          "group": "navigation@2"
         }
       ]
     }

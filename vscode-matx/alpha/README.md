@@ -1,8 +1,8 @@
-# MathTeX (.nba) - ライセンス不要
+# MathTeX (.mtex) - ライセンス不要
 
-**式を TeX の数式の書き方で打てる**ノートブック (`.nba`) です。**有料のライセンスは要りません**: 計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。Wolfram 言語の書き方も混ぜられ、ふつうの `.nb` も開けます (「エディターを選ぶ」から MathTeX を選びます)。
+**式を TeX の数式の書き方で打てる**ノートブック (拡張子 **`.mtex`**。旧名の `.nba` も開けます) です。**有料のライセンスは要りません**: 計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。Wolfram 言語の書き方も混ぜられ、他のソフトの `.nb` も、「エディターを選ぶ」から開けます。
 
-Wolfram 言語の書き方で打つ版は、**MaTX (.nb)** です。
+Wolfram 言語の書き方で打つ版は、**MaTX (.matx)** です。
 
 ```
 \int_{0}^{1} x^2 \, dx
@@ -27,8 +27,12 @@ pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffm
 
 ## 使い方
 
-- **ノートブック**: `.nba` (または `.nb`) を開いて、セルを実行します (Shift+Enter)。
-- **ふつうのファイル**: 右下の言語モードを「**MathTeX**」にして、式の行で **Ctrl+Enter** を押すと、その式 (選択範囲、なければ、空行で区切られたかたまり) が実行されます。結果は、行の右に 1 行で出ます。図・3D・Manipulate・長い結果は、横の出力パネルに出ます。
+- **ノートブック**: `.mtex` を開いて、セルを実行します (Shift+Enter)。
+- **ふつうのファイル** (拡張子 `.mtexs`、または右下の言語モードを「**MathTeX**」にする): 空行で区切って、段落に分けて書きます。
+  - **Ctrl+Enter**: カーソルのある段落 (選択範囲があれば、その範囲) を実行。
+  - **Shift+Enter**: 実行して、次の段落へ進む。
+  - **Ctrl+Shift+Enter**: すべての段落を、上から順に実行 (前の段落の定義が、次の段落で使える)。
+  - 結果は、各段落の行の右に 1 行で出ます。図・3D・Manipulate・長い結果は、横の出力パネルに出ます。
 
 ## できること
 
@@ -39,7 +43,7 @@ pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffm
 
 ## コマンドと設定
 
-- コマンド: `MathTeX: 新しいノートブック`、`MathTeX: カーネルを再起動する`、`MathTeX: 計算エンジンの準備`、`MathTeX: 選択範囲 (または、カーソルのある式) を実行する` (Ctrl+Enter)
+- コマンド: `MathTeX: 新しいノートブック`、`MathTeX: カーネルを再起動する`、`MathTeX: 計算エンジンの準備`、`MathTeX: カーソルのある段落を実行する` (Ctrl+Enter)、`MathTeX: 段落を実行して、次の段落へ進む` (Shift+Enter)、`MathTeX: すべての段落を、上から順に実行する` (Ctrl+Shift+Enter)
 - 設定: `mathtex.showTranslation` (TeX から変換した Wolfram 言語のコードも出力する)、`mathtex.pythonPath` (Python の場所。空なら自動で探す)
 
 ## 使えないもの

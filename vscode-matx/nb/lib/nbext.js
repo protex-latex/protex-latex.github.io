@@ -40,7 +40,7 @@ function activateNotebook(context, cfg) {
     deserializeNotebook(content) {
       const text = Buffer.from(content).toString('utf8');
       const lang = cfg.alpha ? 'latex' : 'wolfram';
-      if (cfg.alpha && /^\s*\{/.test(text) && !/Notebook\s*\[/.test(text.slice(0, 400))) {
+      if (/^\s*\{/.test(text) && !/Notebook\s*\[/.test(text.slice(0, 400))) {
         let j;
         try { j = JSON.parse(text); } catch (e) { j = { cells: [] }; }
         const cells = (j.cells || []).map((c) => {
@@ -59,7 +59,7 @@ function activateNotebook(context, cfg) {
       return new vscode.NotebookData(cells);
     },
     serializeNotebook(data, token, uri) {
-      const isNba = cfg.alpha && (!uri || !/\.nb$/i.test(uri.fsPath || ''));
+      const isNba = !uri || !/\.nb$/i.test(uri.fsPath || '');
       if (isNba) {
         const cells = data.cells.map((c) => ({
           kind: c.kind === vscode.NotebookCellKind.Markup ? 'markup' : 'code',

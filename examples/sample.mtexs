@@ -1,0 +1,8 @@
+\int_{0}^{1} x^2 \, dx
+
+\frac{d}{dx} x^3
+
+f(x) = x^2 + 1
+f(3)
+
+\mathrm{plot3d}(\sin(x y), x, 0, 3, y, 0, 3)

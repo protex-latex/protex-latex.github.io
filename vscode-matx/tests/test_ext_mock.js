@@ -58,6 +58,14 @@ async function main() {
       }
       await new Promise((r) => setTimeout(r, 300));
       console.log('ok  出力パネルへ ' + posted.length + ' 件 (図あり: ' + posted.some((m) => m.items && m.items.some((i) => i.kind === 'png')) + ')');
+    }    // すべての段落を上から順に実行 (定義が次の段落に引き継がれる)
+    {
+      const lines = ['q = 5;', '', 'q^2 + 1', '', 'Table[q k, {k, 1, 3}]'];
+      const decos = [];
+      fakeEditor = { selection: { isEmpty: true, active: { line: 0 }, start: { line: 0 }, end: { line: 0 } }, document: { uri: { scheme: 'untitled', toString: () => 'untitled:all' }, lineCount: lines.length, lineAt: (n) => ({ text: lines[n] }), getText: (r) => lines.slice(r.start.line, r.end.line + 1).join('\n') }, setDecorations: (d, a) => decos.push(a.map((x) => x.renderOptions.after.contentText.trim())) };
+      await cmds['m.runAll']();
+      const last = decos[decos.length - 1];
+      console.log('ok  すべて実行 => ' + JSON.stringify(last));
     }  process.exit(0);
 }
 main().catch((e) => { console.error(e); process.exit(1); });
