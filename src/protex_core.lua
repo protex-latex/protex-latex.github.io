@@ -556,7 +556,7 @@ local function s_fn(name, x)
   local f = FUNC[name]
   if not f then error("未対応の関数: " .. name) end
   local r = f[1](tofloat(x))
-  if P.exact and math.abs(r) < 1e-14 then return 0 end    -- sin(π) などの丸め誤差は 0
+  if P.exact and math.abs(r) < 1e-14 then return 0 end    -- sin(π) などの丸めの影響は 0
   return r
 end
 CX.fn = s_fn
@@ -2046,7 +2046,7 @@ local function sym_name(s)           -- 文字 x を表す S から名前を取�
 end
 local function ident(x) return x end
 NAMED.expand, NAMED.simplify, NAMED.normal, NAMED.collect, NAMED.matrixform = ident, ident, ident, ident, ident
--- 最小二乗直線 y = a + b x: 傾きと切片に標準誤差 (残差のばらつきから) を付けて { a, b } を返す
+-- 最小二乗直線 y = a + b x: 傾きと切片に標準不確かさ (残差のばらつきから) を付けて { a, b } を返す
 function P.linfit(xs, ys)
   local n = #xs
   if n < 2 or #ys ~= n then error("linfit: x と y は同じ個数 (2 個以上) のリストにしてください") end
@@ -4631,7 +4631,7 @@ local function plot_functions(optstr, body)
   return figure("\\begin{tikzpicture}\\begin{axis}[" .. axis_options(o, #exprs) .. "]" .. table.concat(out) .. "\\end{axis}\\end{tikzpicture}")
 end
 
--- 測定データの散布図 (不確かさがあれば誤差棒、fit=1 で最小二乗直線)
+-- 測定データの散布図 (不確かさがあれば不確かさの棒、fit=1 で最小二乗直線)
 local function plot_data(optstr, body)
   local o = parse_opts(optstr)
   local parts = split_top(body, ",")
@@ -4684,7 +4684,7 @@ local function plot_data(optstr, body)
     series = 2
     do
       local okf, r = pcall(P.linfit, xs, ys)
-      if okf then V.fit_a, V.fit_b = r[1], r[2] else V.fit_a, V.fit_b = a, b end    -- 直線 y = fit_a + fit_b x の係数 (標準誤差つき)
+      if okf then V.fit_a, V.fit_b = r[1], r[2] else V.fit_a, V.fit_b = a, b end    -- 直線 y = fit_a + fit_b x の係数 (標準不確かさつき)
     end
   end
   return figure("\\begin{tikzpicture}\\begin{axis}[" .. axis_options(o, series) .. "]" .. table.concat(out) .. "\\end{axis}\\end{tikzpicture}")

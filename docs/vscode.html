@@ -50,15 +50,15 @@
 <h2>Mathematica のノートブック (.nb) と Mathematica α (.nba)</h2>
 <p>VS Code で Mathematica のノートブックを開いて実行する拡張が 2 つあります。<strong>ライセンスは要りません。</strong>Mathematica / Wolfram Engine があればそのカーネルを使い、なければ、同梱の計算エンジン「ProTeX カーネル」(Python + SymPy + NumPy + matplotlib) で動きます (設定 <code>engine</code>: <code>auto</code> / <code>wolfram</code> / <code>python</code>)。</p>
 <ul>
-<li><a href="downloads/mathematica-nb-1.3.0.vsix" download>Mathematica (.nb)</a>：ふつうの Mathematica ノートブックを開いて、実行します。<code>Plot</code>・<code>Plot3D</code>・<code>ContourPlot3D</code>、<code>Manipulate</code>・<code>Animate</code>・<code>ListAnimate</code> が出ます。</li>
-<li><a href="downloads/mathematica-alpha-1.3.0.vsix" download>Mathematica α (.nba)</a>：上位互換です。式を TeX の数式の書き方で打てます (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
+<li><a href="downloads/mathematica-nb-1.4.0.vsix" download>Mathematica (.nb)</a>：ふつうの Mathematica ノートブックを開いて、実行します。<code>Plot</code>・<code>Plot3D</code>・<code>ContourPlot3D</code>、<code>Manipulate</code>・<code>Animate</code>・<code>ListAnimate</code> が出ます。</li>
+<li><a href="downloads/mathematica-alpha-1.4.0.vsix" download>Mathematica α (.nba)</a>：上位互換です。式を TeX の数式の書き方で打てます (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
 </ul>
-<pre><code>code --install-extension mathematica-nb-1.3.0.vsix
-code --install-extension mathematica-alpha-1.3.0.vsix</code></pre>
+<pre><code>code --install-extension mathematica-nb-1.4.0.vsix
+code --install-extension mathematica-alpha-1.4.0.vsix</code></pre>
 <p>ProTeX カーネルを使うには、Python に次を入れてください (どれも無料)。</p>
 <pre><code>pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffmpeg</code></pre>
 <p>3D の図は、マウスのドラッグで回し、ホイールで拡大縮小できます (ダブルクリックで元に戻す)。軸の目盛りの数字と軸名 (フォント指定つき) も表示します。<code>Manipulate</code>・<code>Animate</code> はスライダーと再生ボタンで動き、動かすたびにカーネルで計算し直します。</p>
-<p>ProTeX カーネルでできること：式の計算、<code>Integrate</code>・<code>D</code>・<code>Limit</code>・<code>Series</code>・<code>Sum</code>、<code>Solve</code>、<code>DSolve</code>・<code>NDSolve</code>、行列、<code>Around</code> (不確かさつきの値の計算)、<code>Plot</code>・<code>ListPlot</code>・<code>Plot3D</code>・<code>ContourPlot3D</code>、<code>Export</code> (png / pdf / svg / gif / mp4)。Mathematica の関数のごく一部で、<code>Dynamic</code>・<code>Locator</code> は未対応です。</p>
+<p>ProTeX カーネルでできること：式の計算、<code>Integrate</code>・<code>D</code>・<code>Limit</code>・<code>Series</code>・<code>Sum</code>、<code>Solve</code>、<code>DSolve</code>・<code>NDSolve</code>、行列、<code>Around</code> (不確かさつきの値の計算)、<code>Plot</code>・<code>ListPlot</code>・<code>Plot3D</code>・<code>ContourPlot3D</code>、<code>Export</code> (png / pdf / svg / gif / mp4)。Mathematica の関数のごく一部で、<code>Locator</code> (2 次元の点をドラッグ)・チェックボックス・選択肢は <code>Manipulate</code> のつまみとして使えます。画面の外の <code>Dynamic</code> は、ただ評価します。</p>
 <p>速度 (Wolfram カーネル使用時)：カーネルが温まった後の実行時間は、Mathematica アプリとほぼ同じです。ノートブックを開くとすぐカーネルを起動し、図の初回の遅さも先に済ませます (設定 <code>prewarm</code>)。</p></main>
 <script src="assets/config.js"></script><script src="assets/site.js"></script>
 </body></html>

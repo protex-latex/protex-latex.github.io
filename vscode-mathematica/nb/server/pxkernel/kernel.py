@@ -8,6 +8,8 @@ import core
 from core import *
 import builtins_wl
 import plots
+import builtins2
+import plots2
 from parser import parse, ParseError
 
 

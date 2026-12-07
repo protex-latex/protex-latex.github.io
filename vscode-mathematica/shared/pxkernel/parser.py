@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Wolfram 言語の式を読み取って、木 (タプル) にする。
 木の形:  ('num', 文字列) ('str', 文字列) ('sym', 名前) ('slot', 番号) ('blank', 名前, 頭)
          ('call', 頭, [引数...]) ('list', [...]) ('part', 式, [添字...])
@@ -14,7 +14,7 @@ TOKEN = re.compile(r'''
  |(?P<slot>\#\#|\#\d*)
  |(?P<sym>[A-Za-z$][A-Za-z0-9$]*(?:`[A-Za-z0-9$]+)*)
  |(?P<blank>_{1,3})
- |(?P<op>===|=!=|//\.|@@@|\.\.\.|/;|/\.|//|->|:>|/@|@@|<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=|:=|\+\+|--|<>|;;|\[\[|[-+*/^=<>!&|;,.@:()\[\]{}'×÷])
+ |(?P<op><\||\|>|===|=!=|//\.|@@@|\.\.\.|/;|/\.|//|->|:>|/@|@@|<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=|:=|\+\+|--|<>|;;|\[\[|[-+*/^=<>!&|;,.@:()\[\]{}'×÷])
 ''', re.X | re.S)
 
 PREC = {
@@ -227,7 +227,10 @@ class Parser:
         if k == 'slot':
             return ('slot', 0 if v == '##' else (int(v[1:]) if len(v) > 1 else 1))
         if k == 'blank':
-            return ('blank', None, None)
+            head = None
+            if self.peek()[0] == 'sym' and self.peek()[1] in ('Integer', 'Real', 'List', 'String', 'Symbol', 'Rational', 'Complex'):
+                head = self.next()[1]
+            return ('blank', None, head)
         if k == 'sym':
             nk = self.peek()
             if nk[0] == 'blank':
@@ -242,6 +245,10 @@ class Parser:
                 e = self.expr(0)
                 self.expect(')')
                 return e
+            if v == '<|':
+                items = self.args('|>')
+                self.expect('|>')
+                return ('assoc', items)
             if v == '{':
                 items = self.args('}')
                 self.expect('}')

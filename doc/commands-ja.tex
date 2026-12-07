@@ -41,7 +41,7 @@
 \begin{halfcomment}
 \begin{pyprog}
 \mathrm{L} = \{1078.0, 1075.0, 1075.8\}          % 距離 [mm] を 3 回測定
-\mathrm{Lm} = \mathrm{mean}(\mathrm{L})           % 平均 (標準誤差つき)
+\mathrm{Lm} = \mathrm{mean}(\mathrm{L})           % 平均 (標準不確かさつき)
 \mathrm{a} = 13.723 \pm 0.029                     % 最小2乗の傾き [mm]
 \mathrm{lam} = \frac{\mathrm{a} \cdot 50 \cdot 10^{-3}}{\mathrm{Lm}} \cdot 10^{6}
 \end{pyprog}
@@ -118,7 +118,7 @@
 \toprule 書き方 & 意味 \\ \midrule \endhead
 \verb~\mathrm{x} = \{1.2, 3.4, 5.6\}~ & リスト（配列）の定義。\verb~\mathrm{x}_{2}~ で 2 番目を取り出す \\
 \verb~\mathrm{D} = \mathrm{table}(式, i, 1, 20)~ & $i=1,\dots,20$ で式を計算してリストを作る。例：\verb~table(i^{2}, i, 1, 5)~ は $\{1,4,9,16,25\}$ \\
-\verb~\mathrm{mean}(\mathrm{リスト})~ & 平均。不確かさとして\textbf{標準誤差}（標準偏差 $/\sqrt{n}$）が付く。全部同じ値のときは「最小の目盛り $/\,2\sqrt{3}$」 \\
+\verb~\mathrm{mean}(\mathrm{リスト})~ & 平均。不確かさとして\textbf{標準不確かさ}（標準偏差 $/\sqrt{n}$）が付く。全部同じ値のときは「最小の目盛り $/\,2\sqrt{3}$」 \\
 \verb~\mathrm{val}(x)~，\verb~\mathrm{err}(x)~ & 値だけ，不確かさだけを取り出す \\
 \bottomrule
 \end{longtable}
@@ -127,8 +127,8 @@
 \begin{longtable}{L{86mm}L{74mm}}
 \toprule 書き方 & 意味 \\ \midrule \endhead
 \verb~\mathrm{fit} = \mathrm{linfit}(xs, ys)~ & $y=b+ax$ の最小 2 乗直線 \\
-\verb~\mathrm{sl} = \mathrm{fit}_{2}~ & 傾き $a$（標準誤差つき） \\
-\verb~\mathrm{ic} = \mathrm{fit}_{1}~ & 切片 $b$（標準誤差つき） \\
+\verb~\mathrm{sl} = \mathrm{fit}_{2}~ & 傾き $a$（標準不確かさつき） \\
+\verb~\mathrm{ic} = \mathrm{fit}_{1}~ & 切片 $b$（標準不確かさつき） \\
 \bottomrule
 \end{longtable}
 たとえば $x=\{1,2,3,4\}$，$y=\{2.1,3.9,6.2,7.8\}$ では，傾き $1.94\pm0.09$，切片 $0.2\pm0.2$ になります。
@@ -294,7 +294,7 @@
 \end{longtable}
 \verb~\cites~（参考文献の番号）は，natbib が要るので，標準には入れていません。
 \subsection{不確かさのない値の不確かさ}
-\verb~\mathrm{mean}(リスト)~ は，値が違うときは標準誤差（標準偏差 $/\sqrt{n}$）。
+\verb~\mathrm{mean}(リスト)~ は，値が違うときは標準不確かさ（標準偏差 $/\sqrt{n}$）。
 \textbf{何回測っても（または 1 回で）全部同じ値のとき}は，ばらつきから不確かさが出ないので，
 $\dfrac{\text{最小の目盛り}}{2\sqrt{3}}$（$2\sqrt{3}=3.4641016$）を不確かさにします。
 最小の目盛りは，値の最も細かい小数の桁です（\verb~2.000~ と書けば $0.001$。末尾の 0 も数えます）。

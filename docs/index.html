@@ -6,7 +6,7 @@
 <p><strong>TeX の文書の中で計算して、結果を自動で組版する</strong>ためのパッケージです。測定値と式を「半コメント文」(PDF に出ない部分) に TeX の数式で一度だけ書くと、本文では名前を打つだけで、値と不確かさが入ります。測定値を 1 つ直せば、それに依存する数値がすべて更新されます。</p>
 <div class="cards">
  <div class="card"><h3>外部ソフト不要</h3><p>Python・Mathematica・Gnuplot は要りません。計算も作図も、LuaLaTeX の中の Lua が行います。</p></div>
- <div class="card"><h3>不確かさを自動で</h3><p>誤差伝播、同じ値が並ぶときの扱い (最小の目盛り ÷ 2√3)、最小 2 乗 (<code>linfit</code>) まで。</p></div>
+ <div class="card"><h3>不確かさを自動で</h3><p>不確かさの伝播、同じ値が並ぶときの扱い (最小の目盛り ÷ 2√3)、最小 2 乗 (<code>linfit</code>) まで。</p></div>
  <div class="card"><h3>Excel を読む</h3><p><code>data</code> 環境で xlsx の範囲を読めます。生データを Excel に置いたまま使えます。</p></div>
  <div class="card"><h3>他の TeX でも</h3><p>前処理を通せば、upLaTeX・XeLaTeX・pdfLaTeX でも組版できます。</p></div>
 </div>

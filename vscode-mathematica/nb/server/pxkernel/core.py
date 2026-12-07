@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """ProTeX カーネル: Mathematica のライセンスなしで動く、Wolfram 言語の計算エンジン (Python + SymPy + NumPy + matplotlib)。
 wlserver.wls と同じ会話の仕方をする:  標準入力  RUN:<base64 のコード> / FRAME:<base64 の JSON>
 標準出力  <<PX:種類:base64>>  (text tex png gif x3d manip frame stdout) と <<PXREADY>> <<PXEND>>。"""
@@ -222,6 +222,11 @@ def call(n, env):
         local = env.get(name, KeyError)
         if local is not KeyError and isinstance(local, PyFunc):
             return apply(local, vals)
+        if local is not KeyError and (isinstance(local, dict) or type(local).__name__ == 'Interp'):
+            if isinstance(local, dict):
+                k = vals[0]
+                return local.get(tuple(k) if isinstance(k, list) else k)
+            return sp.Float(local.fn(float(sp.N(vals[0]))))
         if name in FUNCS:
             return FUNCS[name](*vals)
         return unevaluated(name, vals)
@@ -235,6 +240,11 @@ def call(n, env):
     vals = [ev(a, env) for a in args]
     if isinstance(f, PyFunc):
         return apply(f, vals)
+    if isinstance(f, dict):
+        k = vals[0]
+        return f.get(tuple(k) if isinstance(k, list) else k)
+    if type(f).__name__ == 'Interp':
+        return sp.Float(f.fn(float(sp.N(vals[0]))))
     if isinstance(f, sp.Symbol):
         return unevaluated(f.name, vals)
     raise WLError('関数として呼べません')
@@ -347,6 +357,8 @@ def wl(v, p=0):
         return str(v)
     if isinstance(v, float):
         return fnum(v)
+    if isinstance(v, dict):
+        return '<|' + ', '.join('%s -> %s' % (wl(list(k) if isinstance(k, tuple) else k), wl(x)) for k, x in v.items()) + '|>'
     if isinstance(v, (list, tuple)):
         return '{' + ', '.join(wl(x) for x in v) + '}'
     if isinstance(v, Rule):
@@ -505,6 +517,10 @@ def tofloat(v):
 
 def numeric(v, prec=15):
     return sp.N(v, prec)
+
+
+def fl(x):
+    return float(sp.N(x))
 
 
 def is_list(v):

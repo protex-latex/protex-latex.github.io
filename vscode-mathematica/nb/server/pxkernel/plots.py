@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """図 (Plot, Plot3D, ContourPlot3D ...)・書き出し (Export)・Manipulate / Animate。matplotlib を使う。"""
 import os, io, math, base64
 import numpy as np
@@ -124,7 +124,11 @@ def mk_gfx(build, opts, aspect, mesh=None):
         fig, w = new_fig(opts, aspect)
         build(fig)
         return to_bytes(fig, fmt, dpi)
-    return Gfx(draw, mesh, 360)
+    g = Gfx(draw, mesh, 360)
+    g.build = build
+    g.opts = opts
+    g.aspect = aspect
+    return g
 
 
 def numeric_fn(expr, var):
@@ -685,6 +689,10 @@ def mk_control(spec_ast, env):
     else:
         name, v0, rest = s[0], None, s[1:]
     nm = name.name
+    if len(rest) >= 3 and getattr(rest[-1], 'name', None) == 'Locator':
+        lo, hi = rest[0], rest[1]
+        init = v0 if isinstance(v0, list) else [(float(sp.N(lo[0])) + float(sp.N(hi[0]))) / 2, (float(sp.N(lo[1])) + float(sp.N(hi[1]))) / 2]
+        return {'name': nm, 'kind': 'locator', 'min': [float(sp.N(lo[0])), float(sp.N(lo[1]))], 'max': [float(sp.N(hi[0])), float(sp.N(hi[1]))], 'init': [float(sp.N(init[0])), float(sp.N(init[1]))]}
     if len(rest) >= 3:
         a, b, d = [float(sp.N(x)) for x in rest[:3]]
         return {'name': nm, 'min': a, 'max': b, 'step': d, 'init': float(sp.N(v0)) if v0 is not None else a}
@@ -692,8 +700,9 @@ def mk_control(spec_ast, env):
         a, b = [float(sp.N(x)) for x in rest]
         return {'name': nm, 'min': a, 'max': b, 'step': (b - a) / 60, 'init': float(sp.N(v0)) if v0 is not None else a}
     if len(rest) == 1 and isinstance(rest[0], list):
-        vals = [float(sp.N(x)) if isinstance(x, (sp.Basic, int, float)) else x for x in rest[0]]
-        return {'name': nm, 'values': vals, 'init': float(sp.N(v0)) if v0 is not None else vals[0]}
+        vals = [x if isinstance(x, (bool, str)) else (float(sp.N(x)) if isinstance(x, (sp.Basic, int, float)) else x) for x in rest[0]]
+        i0 = v0 if isinstance(v0, (bool, str)) else (float(sp.N(v0)) if v0 is not None else vals[0])
+        return {'name': nm, 'values': vals, 'init': i0}
     return None
 
 
@@ -706,17 +715,25 @@ def manip_start(args, env, play):
     MANIP_ID[0] += 1
     i = MANIP_ID[0]
     MANIPS[i] = (body, env, [c['name'] for c in ctr])
-    init = [sp.Float(c['init']) for c in ctr]
+    init = [conv_val(c['init']) for c in ctr]
     first = run_manip(i, init)
     emit('manip', json.dumps({'id': i, 'controls': ctr, 'play': play, 'frame': frame_of(first)}))
     return None
+
+
+def conv_val(v):
+    if isinstance(v, bool) or isinstance(v, str) or isinstance(v, sp.Basic):
+        return v
+    if isinstance(v, list):
+        return [conv_val(x) for x in v]
+    return sp.Float(v)
 
 
 def run_manip(i, vals):
     body, env, names = MANIPS[i]
     e = Env(env)
     for n, v in zip(names, vals):
-        e.d[n] = sp.Float(v) if not isinstance(v, sp.Basic) else v
+        e.d[n] = conv_val(v)
     return ev(body, e)
 
 
@@ -760,7 +777,7 @@ def frame_request(a):
     i = int(a['id'])
     if i not in MANIPS:
         return
-    r = run_manip(i, [sp.Float(v) if isinstance(v, (int, float)) else v for v in a['values']])
+    r = run_manip(i, a['values'])
     emit('frame', json.dumps({'id': i, 'frame': frame_of(r)}))
 
 

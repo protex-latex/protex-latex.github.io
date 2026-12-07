@@ -1,4 +1,4 @@
-﻿// ノートブックの出力を、画面 (webview) 側で描く:
+// ノートブックの出力を、画面 (webview) 側で描く:
 //   application/x-protex-mesh   : 3D の図 (WebGL)。ドラッグで回す・ホイールで拡大縮小・ダブルクリックで元に戻す。
 //   application/x-protex-manip  : Manipulate / Animate / ListAnimate。変数ごとのスライダーと、再生ボタン。つまみを動かすと、カーネルで計算し直す。
 const MIME_MESH = 'application/x-protex-mesh';
@@ -253,6 +253,44 @@ function createManipulate(data, ctx, onDispose) {
     if (dirty) request();
   }
   data.controls.forEach((c, k) => {
+    // 特別なつまみ: 2 次元の点 (Locator)・チェックボックス・選択肢
+    if (c.kind === 'locator' || (c.values && c.values.length && c.values.every((v) => typeof v !== 'number'))) {
+      const row0 = document.createElement('div');
+      row0.style.cssText = 'display:flex;align-items:center;gap:8px;margin:2px 0;';
+      const nm = document.createElement('span'); nm.style.cssText = 'min-width:60px;font-family:monospace;'; nm.textContent = c.name;
+      row0.appendChild(nm);
+      if (c.kind === 'locator') {
+        const S = 160;
+        const pad = document.createElement('div');
+        pad.style.cssText = `position:relative;width:${S}px;height:${S}px;border:1px solid #888;background:#f7f7f7;touch-action:none;`;
+        const dot = document.createElement('div'); dot.style.cssText = 'position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#d33;border:1px solid #700;cursor:grab;';
+        const lab = document.createElement('span'); lab.style.cssText = 'font:11px monospace;';
+        pad.appendChild(dot);
+        const place = (v) => { dot.style.left = ((v[0] - c.min[0]) / (c.max[0] - c.min[0]) * S) + 'px'; dot.style.top = ((1 - (v[1] - c.min[1]) / (c.max[1] - c.min[1])) * S) + 'px'; lab.textContent = '{' + (+v[0].toPrecision(3)) + ', ' + (+v[1].toPrecision(3)) + '}'; };
+        place(c.init);
+        let dr = false;
+        const move = (e) => { const r = pad.getBoundingClientRect(); const fx = Math.min(1, Math.max(0, (e.clientX - r.left) / S)), fy = Math.min(1, Math.max(0, (e.clientY - r.top) / S)); const v = [c.min[0] + fx * (c.max[0] - c.min[0]), c.min[1] + (1 - fy) * (c.max[1] - c.min[1])]; values[k] = v; place(v); request(); };
+        pad.addEventListener('pointerdown', (e) => { dr = true; pad.setPointerCapture(e.pointerId); move(e); e.preventDefault(); e.stopPropagation(); });
+        pad.addEventListener('pointermove', (e) => { if (dr) { move(e); e.stopPropagation(); } });
+        pad.addEventListener('pointerup', () => { dr = false; });
+        row0.append(pad, lab);
+      } else if (c.values.length === 2 && c.values.every((v) => typeof v === 'boolean')) {
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!c.init;
+        cb.addEventListener('change', () => { values[k] = cb.checked; request(); });
+        cb.addEventListener('pointerdown', (e) => e.stopPropagation());
+        row0.appendChild(cb);
+      } else {
+        const sel = document.createElement('select');
+        c.values.forEach((v) => { const o = document.createElement('option'); o.textContent = String(v); o.value = String(v); sel.appendChild(o); });
+        sel.value = String(c.init);
+        sel.addEventListener('change', () => { values[k] = c.values[sel.selectedIndex]; request(); });
+        sel.addEventListener('pointerdown', (e) => e.stopPropagation());
+        row0.appendChild(sel);
+      }
+      panel.appendChild(row0);
+      c.__set = (v) => { values[k] = v; };
+      return;
+    }
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;gap:8px;margin:2px 0;';
     const name = document.createElement('span'); name.style.cssText = 'min-width:60px;font-family:monospace;';

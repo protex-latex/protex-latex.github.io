@@ -1,8 +1,8 @@
-﻿{
+{
   "name": "mathematica-nb",
   "displayName": "Mathematica (.nb)",
   "description": "VS Code で Mathematica のノートブック (.nb) を開いて、実行する。Wolfram カーネル (Wolfram Engine / Mathematica) を使い、Plot・3D・Animate・Manipulate (アニメーションとして) の結果も表示する。",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },

@@ -1,4 +1,10 @@
-﻿# 1.3.0
+# 1.4.0
+- ProTeX カーネルに、多くの関数を追加: 連想配列 <| |>・型パターン (_Integer など)・文字列・リスト・線形代数 (LinearSolve, Eigenvectors, SVD, QR)・統計 (Quantile, Correlation, LinearModelFit, NonlinearModelFit)・数論・特殊関数 (Bessel, Legendre, Hermite ...)・積分変換 (Laplace, Fourier)・Minimize / Maximize・Dynamic。
+- 図を追加: Graphics (点・線・円・文字・矢印)・Show・GraphicsRow / Column / Grid・LogPlot 系・ParametricPlot3D・ListPlot3D・Histogram・BarChart・PieChart・ArrayPlot・VectorPlot・StreamPlot・RegionPlot。Plot に Filling / PlotLegends / Epilog。
+- Manipulate のつまみに、Locator (2 次元の点をドラッグ)・チェックボックス・選択肢を追加。
+- 説明文から「誤差」の語をなくし、不確かさに統一。
+
+# 1.3.0
 - **ライセンス不要の計算エンジン「ProTeX カーネル」を追加** (Python + SymPy + NumPy + matplotlib)。Mathematica / Wolfram Engine がなくても、式の計算・微積分・方程式・微分方程式 (DSolve / NDSolve)・行列・Plot / Plot3D / ContourPlot3D / Manipulate / Animate・Export (png / pdf / svg / gif / mp4) が動く。設定 `engine` が `auto` なら、Wolfram があればそれ、なければ ProTeX カーネルを使う。
 - 不確かさつきの値 `Around[値, 不確かさ]` の計算 (足し算・掛け算・べき乗で伝播) と、ListPlot の不確かさの棒。
 - 3D の図に、軸の目盛りの数字と軸名 (Times New Roman などのフォント指定つき) を表示。曲面の色は、頂点ごとのなめらかなグラデーション。
