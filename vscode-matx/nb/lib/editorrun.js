@@ -12,6 +12,7 @@ function register(context, cfg, h) {
   let ready = false;
   const deco = vscode.window.createTextEditorDecorationType({ after: { margin: '0 0 0 2em', color: new vscode.ThemeColor('editorCodeLens.foreground') } });
   context.subscriptions.push(deco);
+  const marks = new Map();       // ファイル → { 行 → 結果の文字 } (前に実行した行の結果も、残しておく)
 
   function html(webview) {
     const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -101,7 +102,13 @@ function register(context, cfg, h) {
     if (!code.trim()) return;
     const endLine = range.end.line, endCol = doc.lineAt(endLine).text.length;
     const at = new vscode.Range(endLine, endCol, endLine, endCol);
-    const mark = (text) => ed.setDecorations(deco, [{ range: at, renderOptions: { after: { contentText: '  ' + text } } }]);
+    const key = doc.uri.toString();
+    if (!marks.has(key)) marks.set(key, new Map());
+    const mark = (text) => {
+      const m = marks.get(key);
+      m.set(endLine, text);
+      ed.setDecorations(deco, [...m.entries()].map(([ln, t]) => { const col = doc.lineAt(Math.min(ln, doc.lineCount - 1)).text.length; const rg = new vscode.Range(ln, col, ln, col); return { range: rg, renderOptions: { after: { contentText: '  ' + t } } }; }));
+    };
     mark('⏳ 実行中…');
     const title = code.length > 200 ? code.slice(0, 200) + ' …' : code;
     try {

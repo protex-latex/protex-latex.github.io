@@ -50,11 +50,11 @@
 <h2>MaTX (.nb) と MathTeX (.nba)</h2>
 <p>VS Code で数式の計算・グラフ・3D・アニメーションを動かす拡張が 2 つあります。<strong>有料のライセンスは、一切要りません。</strong>計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。</p>
 <ul>
-<li><a href="downloads/matx-2.0.0.vsix" download>MaTX (.nb)</a>：Wolfram 言語の書き方で打つ版。<code>.nb</code> ノートブックを開いて実行できます。</li>
-<li><a href="downloads/mathtex-2.0.0.vsix" download>MathTeX (.nba)</a>：<strong>式を TeX の数式の書き方で打てる</strong>版 (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
+<li><a href="downloads/matx-2.0.2.vsix" download>MaTX (.nb)</a>：Wolfram 言語の書き方で打つ版。<code>.nb</code> ノートブックを開いて実行できます。</li>
+<li><a href="downloads/mathtex-2.0.2.vsix" download>MathTeX (.nba)</a>：<strong>式を TeX の数式の書き方で打てる</strong>版 (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
 </ul>
-<pre><code>code --install-extension matx-2.0.0.vsix
-code --install-extension mathtex-2.0.0.vsix</code></pre>
+<pre><code>code --install-extension matx-2.0.2.vsix
+code --install-extension mathtex-2.0.2.vsix</code></pre>
 <p><strong>準備 (最初の 1 回)</strong>：Python 3 を入れて、次を実行してください (どれも無料)。拡張の中でも、足りないときに案内が出ます (コマンド「計算エンジンの準備」)。</p>
 <pre><code>pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffmpeg</code></pre>
 <p><strong>Ctrl+Enter</strong>：ふつうのファイルで、右下の言語モードを「MaTX」または「MathTeX」にして、式の行で Ctrl+Enter を押すと、その式 (選択範囲、なければ、空行で区切られたかたまり) が実行されます。結果は行の右に出て、図・3D・Manipulate は、横の出力パネルに出ます。</p>

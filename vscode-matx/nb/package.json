@@ -2,7 +2,7 @@
   "name": "matx",
   "displayName": "MaTX (.nb) - ライセンス不要",
   "description": "VS Code で、Wolfram 言語の書き方の .nb ノートブックを開いて、実行する。有料のライセンスは要らない: 無料の計算エンジン (Python + SymPy) で、式の計算・微積分・微分方程式・Plot・3D (回せる)・Animate・Manipulate を動かす。",
-  "version": "2.0.0",
+  "version": "2.0.2",
   "publisher": "protex",
   "license": "MIT",
   "engines": {
@@ -69,7 +69,8 @@
       },
       {
         "command": "matx.runSelection",
-        "title": "MaTX: 選択範囲 (または、カーソルのある式) を実行する"
+        "title": "MaTX: 選択範囲 (または、カーソルのある式) を実行する",
+        "icon": "$(play)"
       }
     ],
     "configuration": {
@@ -112,6 +113,15 @@
         "mac": "cmd+enter",
         "when": "editorTextFocus && editorLangId == matx"
       }
-    ]
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "matx.runSelection",
+          "when": "editorLangId == matx",
+          "group": "navigation"
+        }
+      ]
+    }
   }
 }

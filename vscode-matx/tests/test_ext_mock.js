@@ -52,7 +52,7 @@ async function main() {
       const lines = alpha ? ['\\int_{0}^{1} x^2 \\, dx', '', '\\mathrm{plot}(\\sin(x), x, 0, 6)'] : ['Integrate[x^2, {x, 0, 1}]', '', 'Plot[Sin[x], {x, 0, 6}]'];
       const decos = [];
       for (const cur of [0, 2]) {
-        fakeEditor = { selection: { isEmpty: true, active: { line: cur } }, document: { uri: { scheme: 'untitled' }, lineCount: lines.length, lineAt: (n) => ({ text: lines[n] }), getText: (r) => lines.slice(r.start.line, r.end.line + 1).join('\n') }, setDecorations: (d, a) => decos.push(a[0].renderOptions.after.contentText) };
+        fakeEditor = { selection: { isEmpty: true, active: { line: cur } }, document: { uri: { scheme: 'untitled', toString: () => 'untitled:t' }, lineCount: lines.length, lineAt: (n) => ({ text: lines[n] }), lineCount: lines.length, getText: (r) => lines.slice(r.start.line, r.end.line + 1).join('\n') }, setDecorations: (d, a) => decos.push(a[a.length - 1].renderOptions.after.contentText) };
         await cmds['m.runSelection']();
         console.log('ok  Ctrl+Enter 行 ' + (cur + 1) + ' => ' + decos[decos.length - 1].trim());
       }
