@@ -7,7 +7,8 @@
 <h2>入れ方</h2>
 <ol class="steps">
  <li><h3>.vsix を入手する</h3><p><a href="downloads/protex-latex-1.7.1.vsix" download>protex-latex-1.7.1.vsix をダウンロード</a> (リポジトリの <code>vscode-extension/</code> を <code>package.ps1</code> でまとめたものと同じです)。</p></li>
- <li><h3>VS Code に入れる</h3><pre><code>code --install-extension protex-latex-1.7.1.vsix</code></pre>
+ <li><h3>VS Code に入れる</h3><p>VS Code の拡張機能の検索で、<code>mthmtc</code> または <code>MaTeX</code> と入れても、入れられます (公開者: ProTeX)。</p>
+<pre><code>code --install-extension protex-latex-1.7.1.vsix</code></pre>
   <p>または、VS Code の拡張機能の画面の「…」→「VSIX からのインストール」で選びます。</p></li>
  <li><h3>パッケージを入れる (最初の 1 回)</h3><p>コマンドパレット (<code>Ctrl+Shift+P</code>) で「ProTeX: パッケージを texmf に入れる」を実行します。<code>.sty</code> 一式が <code>TEXMFHOME</code> に入ります。</p></li>
  <li><h3>組版する</h3><p>.tex を開いて <code>Ctrl+Alt+P</code> (または右上の ProTeX ボタン)。</p></li>
@@ -51,10 +52,10 @@
 <p>VS Code で数式の計算・グラフ・3D・アニメーションを動かす拡張が 2 つあります。<strong>有料のライセンスは、一切要りません。</strong>計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。</p>
 <ul>
 <li><a href="downloads/mthmtc-2.1.0.vsix" download>mthmtc (.mth)</a>：Wolfram 言語の書き方で打つ版。<code>.nb</code> ノートブックを開いて実行できます。</li>
-<li><a href="downloads/matex-2.1.0.vsix" download>MaTeX (.mtex)</a>：<strong>式を TeX の数式の書き方で打てる</strong>版 (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
+<li><a href="downloads/matex-protex-2.1.0.vsix" download>MaTeX (.mtex)</a>：<strong>式を TeX の数式の書き方で打てる</strong>版 (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
 </ul>
 <pre><code>code --install-extension mthmtc-2.1.0.vsix
-code --install-extension matex-2.1.0.vsix</code></pre>
+code --install-extension matex-protex-2.1.0.vsix</code></pre>
 <p><strong>準備 (最初の 1 回)</strong>：Python 3 を入れて、次を実行してください (どれも無料)。拡張の中でも、足りないときに案内が出ます (コマンド「計算エンジンの準備」)。</p>
 <pre><code>pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffmpeg</code></pre>
 <p><strong>段落ごとの実行</strong>：ふつうのファイル (拡張子 <code>.mths</code> / <code>.mtexs</code>、または右下の言語モードを「mthmtc」「MaTeX」にする) を、空行で区切った段落に分けて書きます。<strong>Ctrl+Enter</strong>＝カーソルのある段落 (または選択範囲) を実行、<strong>Shift+Enter</strong>＝実行して次の段落へ、<strong>Ctrl+Shift+Enter</strong>＝すべての段落を上から順に実行 (前の段落の定義が、次で使えます)。結果は各段落の行の右に出て、図・3D・Manipulate は、横の出力パネルに出ます。</p>
