@@ -1,14 +1,14 @@
-# MaTX (.matx) - ライセンス不要
+# mthmtc (.mthmtc) - ライセンス不要
 
-VS Code で、Wolfram 言語に似た書き方で、式の計算・グラフ・3D・アニメーションを動かします。ノートブックの拡張子は **`.matx`** です (他のソフトの `.nb` も、「エディターを選ぶ」から開けます)。**有料のライセンスは要りません。** 計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。
+VS Code で、Wolfram 言語に似た書き方で、式の計算・グラフ・3D・アニメーションを動かします。ノートブックの拡張子は **`.mthmtc`** です (他のソフトの `.nb` も、「エディターを選ぶ」から開けます)。**有料のライセンスは要りません。** 計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。
 
-式を **TeX の数式の書き方で打てる**版は、**MathTeX (.mtex)** です。
+式を **TeX の数式の書き方で打てる**版は、**MaTeX (.matex)** です。
 
 ## 準備 (最初の 1 回)
 
 1. **Python 3** を入れる (https://www.python.org/downloads/)。
 2. 拡張を入れて、ノートブックを開いて、セルを実行する。ライブラリが足りないときは、案内が出るので「ライブラリをインストール」を押す。
-   (コマンドパレットの「MaTX: 計算エンジンの準備」でも、同じことができます。手で入れるなら、次のとおり。)
+   (コマンドパレットの「mthmtc: 計算エンジンの準備」でも、同じことができます。手で入れるなら、次のとおり。)
 
 ```
 pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffmpeg
@@ -16,8 +16,8 @@ pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffm
 
 ## 使い方
 
-- **ノートブック**: `.matx` を開いて、セルを実行します (Shift+Enter)。新しいノートブックは、コマンド「MaTX: 新しいノートブック」。
-- **ふつうのファイル** (拡張子 `.matxs`、または右下の言語モードを「**MaTX**」にする): 空行で区切って、段落に分けて書きます。
+- **ノートブック**: `.mthmtc` を開いて、セルを実行します (Shift+Enter)。新しいノートブックは、コマンド「mthmtc: 新しいノートブック」。
+- **ふつうのファイル** (拡張子 `.mthmtcs`、または右下の言語モードを「**mthmtc**」にする): 空行で区切って、段落に分けて書きます。
   - **Ctrl+Enter**: カーソルのある段落 (選択範囲があれば、その範囲) を実行。
   - **Shift+Enter**: 実行して、次の段落へ進む。
   - **Ctrl+Shift+Enter**: すべての段落を、上から順に実行 (前の段落の定義が、次の段落で使える)。
@@ -37,5 +37,5 @@ Wolfram 言語の関数のすべてではありません (一部です)。`Datas
 
 ## コマンドと設定
 
-- コマンド: `MaTX: 新しいノートブック`、`MaTX: カーネルを再起動する`、`MaTX: 計算エンジンの準備`、`MaTX: カーソルのある段落を実行する` (Ctrl+Enter)、`MaTX: 段落を実行して、次の段落へ進む` (Shift+Enter)、`MaTX: すべての段落を、上から順に実行する` (Ctrl+Shift+Enter)
-- 設定: `matx.pythonPath` (Python の場所。空なら自動で探す)
+- コマンド: `mthmtc: 新しいノートブック`、`mthmtc: カーネルを再起動する`、`mthmtc: 計算エンジンの準備`、`mthmtc: カーソルのある段落を実行する` (Ctrl+Enter)、`mthmtc: 段落を実行して、次の段落へ進む` (Shift+Enter)、`mthmtc: すべての段落を、上から順に実行する` (Ctrl+Shift+Enter)
+- 設定: `mthmtc.pythonPath` (Python の場所。空なら自動で探す)

@@ -1,17 +1,17 @@
 # 2.1.0
 - **段落ごとの実行**: ふつうのファイルを、空行で区切った段落に分けて書く。Ctrl+Enter: カーソルのある段落を実行 / Shift+Enter: 実行して次の段落へ / Ctrl+Shift+Enter: すべての段落を上から順に実行 (定義が引き継がれる)。エディター右上の再生ボタンは、同じ実行 (全段落の実行ボタンも追加)。
-- **独自の拡張子**: ノートブックは `.mtex` (JSON 形式)、ふつうのファイルは `.mtexs`。他のソフトと同じ拡張子 (`.nb` など) を、既定で受け持つのをやめた: `.nb` は、「エディターを選ぶ」から、選んだときだけ開く。旧名の `.nba` も、そのまま開ける。
+- **独自の拡張子**: ノートブックは `.matex` (JSON 形式)、ふつうのファイルは `.matexs`。他のソフトと同じ拡張子 (`.nb` など) を、既定で受け持つのをやめた: `.nb` は、「エディターを選ぶ」から、選んだときだけ開く。旧名の `.nba` も、そのまま開ける。
 
 # 2.0.2
 - 実際の VS Code で、Ctrl+Enter と同じ「選択範囲 (または式) を実行する」を、エディター右上の再生ボタンで確認 (結果が行の右に出て、図・3D は横の出力パネルに出る)。前に実行した行の結果も、残るようにした。
 
 # 2.0.1
-- エディター右上に、実行ボタン (再生) を追加 (言語モードが MaTX / MathTeX のとき)。
+- エディター右上に、実行ボタン (再生) を追加 (言語モードが mthmtc / MaTeX のとき)。
 
 # 2.0.0
-- **名前を変えた**: 拡張の名前を、MathTeX にした (旧: Mathematica 系の名前。商標への配慮)。もう一方は、MaTX (Wolfram 言語の書き方)。コマンド・設定の名前も、mathtex に変わった。
+- **名前を変えた**: 拡張の名前を、MaTeX にした (旧: Mathematica 系の名前。商標への配慮)。もう一方は、mthmtc (Wolfram 言語の書き方)。コマンド・設定の名前も、matex に変わった。
 - **有料のライセンスは、一切要らない**: Wolfram の計算エンジンに頼るコードを、すべて外した。計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) だけで行う。Python が無い・ライブラリが足りないときは、案内とインストール用のコマンド (「計算エンジンの準備」) が出る。
-- **Ctrl+Enter**: ふつうのファイルで、言語モードを「MathTeX」にして Ctrl+Enter を押すと、選択範囲 (なければ、空行で区切られたかたまり) を実行する。結果は行の右に 1 行で出て、図・3D・Manipulate・長い結果は、横の出力パネルに出る。言語モードの選択の一覧に、「MathTeX」が出る。
+- **Ctrl+Enter**: ふつうのファイルで、言語モードを「MaTeX」にして Ctrl+Enter を押すと、選択範囲 (なければ、空行で区切られたかたまり) を実行する。結果は行の右に 1 行で出て、図・3D・Manipulate・長い結果は、横の出力パネルに出る。言語モードの選択の一覧に、「MaTeX」が出る。
 - 計算エンジンを入れ替えたとき、古いエンジンの終了の知らせで新しいエンジンが止まる不具合を直した。
 
 # 1.5.2
@@ -46,7 +46,7 @@
 - First release.
 
 ## 1.0.1
-- Fix: .nb is opened by Mathematica by default; MathTeX offers .nb only as an option (separate notebook type).
+- Fix: .nb is opened by Mathematica by default; MaTeX offers .nb only as an option (separate notebook type).
 
 ## 1.0.2
 - The kernel's working directory is set to the notebook's folder (relative file paths work).

@@ -47,18 +47,18 @@
 <h2>作り直し</h2>
 <pre><code>cd vscode-extension
 .\package.ps1     # protex-latex-&lt;version&gt;.vsix ができる (npm・ネットワーク不要)</code></pre>
-<h2>MaTX (.matx) と MathTeX (.mtex)</h2>
+<h2>mthmtc (.mthmtc) と MaTeX (.matex)</h2>
 <p>VS Code で数式の計算・グラフ・3D・アニメーションを動かす拡張が 2 つあります。<strong>有料のライセンスは、一切要りません。</strong>計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。</p>
 <ul>
-<li><a href="downloads/matx-2.1.0.vsix" download>MaTX (.matx)</a>：Wolfram 言語の書き方で打つ版。<code>.nb</code> ノートブックを開いて実行できます。</li>
-<li><a href="downloads/mathtex-2.1.0.vsix" download>MathTeX (.mtex)</a>：<strong>式を TeX の数式の書き方で打てる</strong>版 (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
+<li><a href="downloads/mthmtc-2.1.0.vsix" download>mthmtc (.mthmtc)</a>：Wolfram 言語の書き方で打つ版。<code>.nb</code> ノートブックを開いて実行できます。</li>
+<li><a href="downloads/matex-2.1.0.vsix" download>MaTeX (.matex)</a>：<strong>式を TeX の数式の書き方で打てる</strong>版 (<code>\int_{0}^{1} x^2 \, dx</code>、<code>\frac{d}{dx} x^3</code>、<code>\lim_{x \to 0} \frac{\sin(x)}{x}</code>、<code>\mathrm{plot3d}(…)</code>)。Wolfram 言語の書き方も混ぜられ、ふつうの <code>.nb</code> も開けます。</li>
 </ul>
-<pre><code>code --install-extension matx-2.1.0.vsix
-code --install-extension mathtex-2.1.0.vsix</code></pre>
+<pre><code>code --install-extension mthmtc-2.1.0.vsix
+code --install-extension matex-2.1.0.vsix</code></pre>
 <p><strong>準備 (最初の 1 回)</strong>：Python 3 を入れて、次を実行してください (どれも無料)。拡張の中でも、足りないときに案内が出ます (コマンド「計算エンジンの準備」)。</p>
 <pre><code>pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffmpeg</code></pre>
-<p><strong>段落ごとの実行</strong>：ふつうのファイル (拡張子 <code>.matxs</code> / <code>.mtexs</code>、または右下の言語モードを「MaTX」「MathTeX」にする) を、空行で区切った段落に分けて書きます。<strong>Ctrl+Enter</strong>＝カーソルのある段落 (または選択範囲) を実行、<strong>Shift+Enter</strong>＝実行して次の段落へ、<strong>Ctrl+Shift+Enter</strong>＝すべての段落を上から順に実行 (前の段落の定義が、次で使えます)。結果は各段落の行の右に出て、図・3D・Manipulate は、横の出力パネルに出ます。</p>
-<p><strong>拡張子</strong>：ノートブックは <code>.matx</code> (MaTX) と <code>.mtex</code> (MathTeX)。他のソフトと同じ拡張子 (<code>.nb</code>) は、既定では受け持ちません (「エディターを選ぶ」から、選んだときだけ開けます)。</p>
+<p><strong>段落ごとの実行</strong>：ふつうのファイル (拡張子 <code>.mthmtcs</code> / <code>.matexs</code>、または右下の言語モードを「mthmtc」「MaTeX」にする) を、空行で区切った段落に分けて書きます。<strong>Ctrl+Enter</strong>＝カーソルのある段落 (または選択範囲) を実行、<strong>Shift+Enter</strong>＝実行して次の段落へ、<strong>Ctrl+Shift+Enter</strong>＝すべての段落を上から順に実行 (前の段落の定義が、次で使えます)。結果は各段落の行の右に出て、図・3D・Manipulate は、横の出力パネルに出ます。</p>
+<p><strong>拡張子</strong>：ノートブックは <code>.mthmtc</code> (mthmtc) と <code>.matex</code> (MaTeX)。他のソフトと同じ拡張子 (<code>.nb</code>) は、既定では受け持ちません (「エディターを選ぶ」から、選んだときだけ開けます)。</p>
 <p>3D の図は、マウスのドラッグで回し、クリックしてからホイール (または Ctrl+ホイール) で拡大縮小できます (ダブルクリックで元に戻す)。軸の目盛りの数字と軸名 (フォント指定つき) も表示します。<code>Manipulate</code>・<code>Animate</code> はスライダーと再生ボタンで動き、動かすたびに計算し直します。<code>Locator</code> (点のドラッグ)・チェックボックス・選択肢も使えます。</p>
 <p>できること：式の計算、<code>Integrate</code>・<code>D</code>・<code>Limit</code>・<code>Series</code>・<code>Sum</code>、<code>Solve</code>、<code>DSolve</code>・<code>NDSolve</code>、行列、<code>Around</code> (不確かさつきの値の計算)、パターン照合 (<code>/.</code>・<code>Cases</code>・関数定義の条件)、<code>Plot</code>・<code>ListPlot</code>・<code>Plot3D</code>・<code>ContourPlot3D</code>・<code>Graphics</code>、<code>Export</code> (png / pdf / svg / gif / mp4)。Wolfram 言語の関数の一部です (<code>Dataset</code> や本物の <code>Dynamic</code> 連動は使えません)。</p></main>
 <script src="assets/config.js"></script><script src="assets/site.js"></script>

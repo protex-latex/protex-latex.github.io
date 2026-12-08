@@ -1,4 +1,4 @@
-{
+﻿{
     "format":  "nba",
     "version":  1,
     "cells":  [
@@ -6,7 +6,7 @@
                       "outputs":  [
 
                                   ],
-                      "value":  "# MaTX のサンプル (Wolfram 言語に似た書き方)",
+                      "value":  "# mthmtc のサンプル (Wolfram 言語に似た書き方)",
                       "kind":  "markup"
                   },
                   {

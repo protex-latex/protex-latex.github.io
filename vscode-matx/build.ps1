@@ -1,5 +1,5 @@
-# build.ps1 : MaTX (.nb) と MathTeX (.nba) の VS Code 拡張を、.vsix にまとめる (npm は不要)
-#   .\build.ps1    → dist\matx-<version>.vsix と dist\mathtex-<version>.vsix
+# build.ps1 : mthmtc (.nb) と MaTeX (.nba) の VS Code 拡張を、.vsix にまとめる (npm は不要)
+#   .\build.ps1    → dist\mthmtc-<version>.vsix と dist\matex-<version>.vsix
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = Split-Path -Parent $here

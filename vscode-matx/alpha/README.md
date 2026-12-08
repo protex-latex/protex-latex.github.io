@@ -1,8 +1,8 @@
-# MathTeX (.mtex) - ライセンス不要
+# MaTeX (.matex) - ライセンス不要
 
-**式を TeX の数式の書き方で打てる**ノートブック (拡張子 **`.mtex`**。旧名の `.nba` も開けます) です。**有料のライセンスは要りません**: 計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。Wolfram 言語の書き方も混ぜられ、他のソフトの `.nb` も、「エディターを選ぶ」から開けます。
+**式を TeX の数式の書き方で打てる**ノートブック (拡張子 **`.matex`**。旧名の `.nba` も開けます) です。**有料のライセンスは要りません**: 計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。Wolfram 言語の書き方も混ぜられ、他のソフトの `.nb` も、「エディターを選ぶ」から開けます。
 
-Wolfram 言語の書き方で打つ版は、**MaTX (.matx)** です。
+Wolfram 言語の書き方で打つ版は、**mthmtc (.mthmtc)** です。
 
 ```
 \int_{0}^{1} x^2 \, dx
@@ -19,7 +19,7 @@ Plot[Sin[x], {x, 0, 2 Pi}]      (* Wolfram 言語の書き方も、そのまま�
 ## 準備 (最初の 1 回)
 
 1. **Python 3** を入れる (https://www.python.org/downloads/)。
-2. 拡張を入れて、ノートブックを開いて、セルを実行する。ライブラリが足りないときは、案内が出るので「ライブラリをインストール」を押す (コマンドパレットの「MathTeX: 計算エンジンの準備」でも同じ)。手で入れるなら、次のとおり。
+2. 拡張を入れて、ノートブックを開いて、セルを実行する。ライブラリが足りないときは、案内が出るので「ライブラリをインストール」を押す (コマンドパレットの「MaTeX: 計算エンジンの準備」でも同じ)。手で入れるなら、次のとおり。
 
 ```
 pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffmpeg
@@ -27,8 +27,8 @@ pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffm
 
 ## 使い方
 
-- **ノートブック**: `.mtex` を開いて、セルを実行します (Shift+Enter)。
-- **ふつうのファイル** (拡張子 `.mtexs`、または右下の言語モードを「**MathTeX**」にする): 空行で区切って、段落に分けて書きます。
+- **ノートブック**: `.matex` を開いて、セルを実行します (Shift+Enter)。
+- **ふつうのファイル** (拡張子 `.matexs`、または右下の言語モードを「**MaTeX**」にする): 空行で区切って、段落に分けて書きます。
   - **Ctrl+Enter**: カーソルのある段落 (選択範囲があれば、その範囲) を実行。
   - **Shift+Enter**: 実行して、次の段落へ進む。
   - **Ctrl+Shift+Enter**: すべての段落を、上から順に実行 (前の段落の定義が、次の段落で使える)。
@@ -43,8 +43,8 @@ pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffm
 
 ## コマンドと設定
 
-- コマンド: `MathTeX: 新しいノートブック`、`MathTeX: カーネルを再起動する`、`MathTeX: 計算エンジンの準備`、`MathTeX: カーソルのある段落を実行する` (Ctrl+Enter)、`MathTeX: 段落を実行して、次の段落へ進む` (Shift+Enter)、`MathTeX: すべての段落を、上から順に実行する` (Ctrl+Shift+Enter)
-- 設定: `mathtex.showTranslation` (TeX から変換した Wolfram 言語のコードも出力する)、`mathtex.pythonPath` (Python の場所。空なら自動で探す)
+- コマンド: `MaTeX: 新しいノートブック`、`MaTeX: カーネルを再起動する`、`MaTeX: 計算エンジンの準備`、`MaTeX: カーソルのある段落を実行する` (Ctrl+Enter)、`MaTeX: 段落を実行して、次の段落へ進む` (Shift+Enter)、`MaTeX: すべての段落を、上から順に実行する` (Ctrl+Shift+Enter)
+- 設定: `matex.showTranslation` (TeX から変換した Wolfram 言語のコードも出力する)、`matex.pythonPath` (Python の場所。空なら自動で探す)
 
 ## 使えないもの
 

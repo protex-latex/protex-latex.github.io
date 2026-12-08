@@ -1,6 +1,6 @@
 {
-  "name": "mathtex",
-  "displayName": "MathTeX (.mtex) - ライセンス不要",
+  "name": "matex",
+  "displayName": "MaTeX (.matex) - ライセンス不要",
   "description": "式を TeX の数式の書き方で打てるノートブック (.nba)。\\int_{0}^{1} x^2 \\, dx のように書く。Wolfram 言語の書き方も混ぜられ、ふつうの .nb も開ける。有料のライセンスは要らない: 無料の計算エンジン (Python + SymPy) で、微積分・微分方程式・Plot・3D (回せる)・Animate・Manipulate を動かす。",
   "version": "2.1.0",
   "publisher": "protex",
@@ -14,7 +14,7 @@
     "Other"
   ],
   "keywords": [
-    "mathtex",
+    "matex",
     "notebook",
     "nba",
     "tex",
@@ -23,24 +23,24 @@
     "free"
   ],
   "activationEvents": [
-    "onNotebook:mathtex",
-    "onNotebook:mathtex-nb",
-    "onLanguage:mathtex",
-    "onCommand:mathtex.newNotebook",
-    "onCommand:mathtex.installDependencies",
-    "onCommand:mathtex.runSelection",
-    "onCommand:mathtex.runAndNext",
-    "onCommand:mathtex.runAll"
+    "onNotebook:matex",
+    "onNotebook:matex-nb",
+    "onLanguage:matex",
+    "onCommand:matex.newNotebook",
+    "onCommand:matex.installDependencies",
+    "onCommand:matex.runSelection",
+    "onCommand:matex.runAndNext",
+    "onCommand:matex.runAll"
   ],
   "main": "./extension.js",
   "contributes": {
     "notebooks": [
       {
-        "type": "mathtex",
-        "displayName": "MathTeX Notebook",
+        "type": "matex",
+        "displayName": "MaTeX Notebook",
         "selector": [
           {
-            "filenamePattern": "*.mtex"
+            "filenamePattern": "*.matex"
           },
           {
             "filenamePattern": "*.nba"
@@ -49,8 +49,8 @@
         "priority": "default"
       },
       {
-        "type": "mathtex-nb",
-        "displayName": "MathTeX Notebook (.nb を開く)",
+        "type": "matex-nb",
+        "displayName": "MaTeX Notebook (.nb を開く)",
         "selector": [
           {
             "filenamePattern": "*.nb"
@@ -61,8 +61,8 @@
     ],
     "notebookRenderer": [
       {
-        "id": "mathtex-renderer",
-        "displayName": "MathTeX 出力 (3D・Manipulate)",
+        "id": "matex-renderer",
+        "displayName": "MaTeX 出力 (3D・Manipulate)",
         "entrypoint": "./renderer/index.js",
         "mimeTypes": [
           "application/x-protex-mesh",
@@ -73,51 +73,51 @@
     ],
     "commands": [
       {
-        "command": "mathtex.newNotebook",
-        "title": "MathTeX: 新しいノートブック"
+        "command": "matex.newNotebook",
+        "title": "MaTeX: 新しいノートブック"
       },
       {
-        "command": "mathtex.restartKernel",
-        "title": "MathTeX: カーネルを再起動する"
+        "command": "matex.restartKernel",
+        "title": "MaTeX: カーネルを再起動する"
       },
       {
-        "command": "mathtex.installDependencies",
-        "title": "MathTeX: 計算エンジンの準備 (Python のライブラリを入れる)"
+        "command": "matex.installDependencies",
+        "title": "MaTeX: 計算エンジンの準備 (Python のライブラリを入れる)"
       },
       {
-        "command": "mathtex.runSelection",
-        "title": "MathTeX: カーソルのある段落 (または選択範囲) を実行する",
+        "command": "matex.runSelection",
+        "title": "MaTeX: カーソルのある段落 (または選択範囲) を実行する",
         "icon": "$(play)"
       },
       {
-        "command": "mathtex.runAndNext",
-        "title": "MathTeX: 段落を実行して、次の段落へ進む"
+        "command": "matex.runAndNext",
+        "title": "MaTeX: 段落を実行して、次の段落へ進む"
       },
       {
-        "command": "mathtex.runAll",
-        "title": "MathTeX: すべての段落を、上から順に実行する",
+        "command": "matex.runAll",
+        "title": "MaTeX: すべての段落を、上から順に実行する",
         "icon": "$(run-all)"
       }
     ],
     "configuration": {
-      "title": "MathTeX",
+      "title": "MaTeX",
       "properties": {
-        "mathtex.pythonPath": {
+        "matex.pythonPath": {
           "type": "string",
           "default": "",
           "description": "計算エンジン用の Python (SymPy・NumPy・matplotlib 入り)。空なら自動で探す。"
         },
-        "mathtex.prewarm": {
+        "matex.prewarm": {
           "type": "boolean",
           "default": true,
           "description": "ノートブックを開いたらすぐ計算エンジンを起動する。"
         },
-        "mathtex.showTranslation": {
+        "matex.showTranslation": {
           "type": "boolean",
           "default": false,
           "description": "TeX から変換した Wolfram 言語のコードを、出力の先頭に表示する。"
         },
-        "mathtex.timingLog": {
+        "matex.timingLog": {
           "type": "string",
           "default": "",
           "description": "セルの実行時間 (ミリ秒) を、このファイルに追記する (速度の測定用)。"
@@ -126,45 +126,45 @@
     },
     "languages": [
       {
-        "id": "mathtex",
+        "id": "matex",
         "aliases": [
-          "MathTeX"
+          "MaTeX"
         ],
         "extensions": [
-          ".mtexs"
+          ".matexs"
         ],
         "configuration": "./language-configuration.json"
       }
     ],
     "keybindings": [
       {
-        "command": "mathtex.runSelection",
+        "command": "matex.runSelection",
         "key": "ctrl+enter",
         "mac": "cmd+enter",
-        "when": "editorTextFocus && editorLangId == mathtex"
+        "when": "editorTextFocus && editorLangId == matex"
       },
       {
-        "command": "mathtex.runAndNext",
+        "command": "matex.runAndNext",
         "key": "shift+enter",
-        "when": "editorTextFocus && editorLangId == mathtex"
+        "when": "editorTextFocus && editorLangId == matex"
       },
       {
-        "command": "mathtex.runAll",
+        "command": "matex.runAll",
         "key": "ctrl+shift+enter",
         "mac": "cmd+shift+enter",
-        "when": "editorTextFocus && editorLangId == mathtex"
+        "when": "editorTextFocus && editorLangId == matex"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "mathtex.runSelection",
-          "when": "editorLangId == mathtex",
+          "command": "matex.runSelection",
+          "when": "editorLangId == matex",
           "group": "navigation@1"
         },
         {
-          "command": "mathtex.runAll",
-          "when": "editorLangId == mathtex",
+          "command": "matex.runAll",
+          "when": "editorLangId == matex",
           "group": "navigation@2"
         }
       ]

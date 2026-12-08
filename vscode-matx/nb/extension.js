@@ -2,8 +2,8 @@ const { activateNotebook } = require('./lib/nbext.js');
 const path = require('path');
 function activate(context) {
   activateNotebook(context, {
-    type: 'matx', types: ['matx', 'matx-nb'], label: 'MaTX', controllerId: 'matx-kernel', alpha: false,
-    rendererId: 'matx-renderer', configSection: 'matx', commandPrefix: 'matx',
+    type: 'mthmtc', types: ['mthmtc', 'mthmtc-nb'], label: 'mthmtc', controllerId: 'mthmtc-kernel', alpha: false,
+    rendererId: 'mthmtc-renderer', configSection: 'mthmtc', commandPrefix: 'mthmtc',
     serverScript: path.join(__dirname, 'server', 'kernel'),
   });
 }

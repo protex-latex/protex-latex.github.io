@@ -86,7 +86,7 @@ function activateNotebook(context, cfg) {
   // ---------------- 実行
   const controllers = types.map((ty, k) => vscode.notebooks.createNotebookController(cfg.controllerId + (k ? '-' + k : ''), ty, cfg.label));
   const controller = controllers[0];
-  controller.supportedLanguages = cfg.alpha ? ['latex', 'tex', 'wolfram', 'plaintext', 'mathtex'] : ['wolfram', 'plaintext', 'matx', 'mathematica'];
+  controller.supportedLanguages = cfg.alpha ? ['latex', 'tex', 'wolfram', 'plaintext', 'matex'] : ['wolfram', 'plaintext', 'mthmtc', 'mathematica'];
   controller.supportsExecutionOrder = true;
   let order = 0;
 
