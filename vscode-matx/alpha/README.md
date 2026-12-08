@@ -1,8 +1,8 @@
-# MaTeX (.matex) - ライセンス不要
+# MaTeX (.mtex) - ライセンス不要
 
-**式を TeX の数式の書き方で打てる**ノートブック (拡張子 **`.matex`**。旧名の `.nba` も開けます) です。**有料のライセンスは要りません**: 計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。Wolfram 言語の書き方も混ぜられ、他のソフトの `.nb` も、「エディターを選ぶ」から開けます。
+**式を TeX の数式の書き方で打てる**ノートブック (拡張子 **`.mtex`**。旧名の `.nba` も開けます) です。**有料のライセンスは要りません**: 計算は、無料の計算エンジン (Python + SymPy + NumPy + matplotlib) が行います。Wolfram 言語の書き方も混ぜられ、他のソフトの `.nb` も、「エディターを選ぶ」から開けます。
 
-Wolfram 言語の書き方で打つ版は、**mthmtc (.mthmtc)** です。
+Wolfram 言語の書き方で打つ版は、**mthmtc (.mth)** です。
 
 ```
 \int_{0}^{1} x^2 \, dx
@@ -27,8 +27,8 @@ pip install sympy numpy mpmath matplotlib scipy scikit-image imageio imageio-ffm
 
 ## 使い方
 
-- **ノートブック**: `.matex` を開いて、セルを実行します (Shift+Enter)。
-- **ふつうのファイル** (拡張子 `.matexs`、または右下の言語モードを「**MaTeX**」にする): 空行で区切って、段落に分けて書きます。
+- **ノートブック**: `.mtex` を開いて、セルを実行します (Shift+Enter)。
+- **ふつうのファイル** (拡張子 `.mtexs`、または右下の言語モードを「**MaTeX**」にする): 空行で区切って、段落に分けて書きます。
   - **Ctrl+Enter**: カーソルのある段落 (選択範囲があれば、その範囲) を実行。
   - **Shift+Enter**: 実行して、次の段落へ進む。
   - **Ctrl+Shift+Enter**: すべての段落を、上から順に実行 (前の段落の定義が、次の段落で使える)。

@@ -1,6 +1,6 @@
 {
   "name": "matex",
-  "displayName": "MaTeX (.matex) - ライセンス不要",
+  "displayName": "MaTeX (.mtex) - ライセンス不要",
   "description": "式を TeX の数式の書き方で打てるノートブック (.nba)。\\int_{0}^{1} x^2 \\, dx のように書く。Wolfram 言語の書き方も混ぜられ、ふつうの .nb も開ける。有料のライセンスは要らない: 無料の計算エンジン (Python + SymPy) で、微積分・微分方程式・Plot・3D (回せる)・Animate・Manipulate を動かす。",
   "version": "2.1.0",
   "publisher": "protex",
@@ -40,7 +40,7 @@
         "displayName": "MaTeX Notebook",
         "selector": [
           {
-            "filenamePattern": "*.matex"
+            "filenamePattern": "*.mtex"
           },
           {
             "filenamePattern": "*.nba"
@@ -131,7 +131,7 @@
           "MaTeX"
         ],
         "extensions": [
-          ".matexs"
+          ".mtexs"
         ],
         "configuration": "./language-configuration.json"
       }

@@ -1,6 +1,6 @@
 {
   "name": "mthmtc",
-  "displayName": "mthmtc (.mthmtc) - ライセンス不要",
+  "displayName": "mthmtc (.mth) - ライセンス不要",
   "description": "VS Code で、Wolfram 言語の書き方の .nb ノートブックを開いて、実行する。有料のライセンスは要らない: 無料の計算エンジン (Python + SymPy) で、式の計算・微積分・微分方程式・Plot・3D (回せる)・Animate・Manipulate を動かす。",
   "version": "2.1.0",
   "publisher": "protex",
@@ -39,7 +39,7 @@
         "displayName": "mthmtc Notebook",
         "selector": [
           {
-            "filenamePattern": "*.mthmtc"
+            "filenamePattern": "*.mth"
           }
         ],
         "priority": "default"
@@ -122,7 +122,7 @@
           "mthmtc"
         ],
         "extensions": [
-          ".mthmtcs"
+          ".mths"
         ],
         "configuration": "./language-configuration.json"
       }
