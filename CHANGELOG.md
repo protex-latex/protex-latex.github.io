@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 (2026-12)
+- MaTeX bridge: matex_run.js runs a MaTeX (.mtexs) file from the command line (no VS Code window needed) and writes the figures made with Export[...] (PDF, PNG, ...) next to it, so TeX reports can \includegraphics them. The VS Code extension adds the command ProTeX: MaTeX (.mtexs) の図を作る.
+- The external Gnuplot fallback is removed: every figure is drawn by the built-in plotter (no _protex_gp folder, no -shell-escape for figures). Unsupported gnuplot syntax now gives a warning.
+- Excel (.xlsx) reading works while the file is open in Excel: it reads the file into memory and unzips it itself; a copy in _protex_xl/ is only the last resort.
+
 ## 1.4.0 (2026-12)
 - Added linfitw(xs, ys, sy, sx): weighted least squares with uncertainties in both x and y (effective-variance method). The slope and intercept come back as correlated uncertain values, with chi-square, degrees of freedom and the error scale factor.
 

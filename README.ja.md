@@ -11,6 +11,7 @@ TeX の文書の中で計算をして、結果を本文に自動で入れる Lua
 - `\equiv` での定義、`\pt{}` / `\ps{}`、`calcu` 環境（`align` の上位互換。定義した文字の積を計算）
 - `data` 環境で Excel の範囲を読む（`\import{ファイル.xlsx}`、`\data{T \equiv B2:B20}`）
 - 内蔵の作図（`tlplot`、`gnuplot` 環境の一部）。四辺を枠で囲み、主目盛り・副目盛りつき。外部のプログラムは不要
+- MaTeX 連携: `matex_run.js` が MaTeX の `.mtexs` をコマンドラインで実行し、`Export[...]` で作った図をそばに書き出します。VS Code 拡張には「ProTeX: MaTeX (.mtexs) の図を作る」コマンドがあります。
 - 半コメント文の PDF（`<名前>-half.tex`）：式、数値を代入した形、値を、手書きの形で出力
 - `python` / `fortran` / `c` 環境（サブセット）
 

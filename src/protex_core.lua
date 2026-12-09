@@ -4572,21 +4572,17 @@ local function legend_names(o)
   return names
 end
 
--- どの言語の図も Gnuplot で描く (protex_xl.lua の P.axis_to_gnuplot)。変換できない / Gnuplot が動かないときは pgfplots のまま
+-- どの言語の図も内蔵の作図で描く (protex_plot_native.lua)。変換できないときは pgfplots のまま (外部の Gnuplot は使わない)
 function P.gpfig(fig)
   if os.getenv("PROTEX_PLOT") ~= "pgfplots" then
-    if P.axis_to_native and os.getenv("PROTEX_PLOT") ~= "gnuplot" then          -- 内蔵の作図 (外部のプログラム・ファイルなし)
+    if P.axis_to_native then
       local okn, rn = pcall(P.axis_to_native, fig)
       if okn and rn then return rn end
     end
-    if P.axis_to_gnuplot then
-      local ok, r = pcall(P.axis_to_gnuplot, fig)
-      if ok and r then return r end
-    end
   end
   if P.pgf_loaded == false then                           -- pgfplots を読んでいないので、pgfplots の図にはできない
-    warn("図を作れません: Gnuplot が動きませんでした (初回は -shell-escape が必要です)")
-    return "\\textbf{[図: Gnuplot が動きませんでした]}"
+    warn("図を作れません: 内蔵の作図で描けない図です (axis を直接書くか、\\begin{axis} を含む文書にしてください)")
+    return "\\textbf{[図: 内蔵の作図で描けませんでした]}"
   end
   return fig
 end

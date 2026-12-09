@@ -1,13 +1,13 @@
 {
-  "name": "protex-latex",
-  "displayName": "ProTeX",
-  "description": "ProTeX (LuaLaTeX で計算してレポートの数値を自動で組版する) のビルド・スニペット・診断。LuaLaTeX 以外 (upLaTeX / XeLaTeX / pdfLaTeX) でも前処理を通して組版できる。",
-  "version": "1.7.1",
+  "name": "protex-tex",
+  "displayName": "ProTeX - Calculation inside LaTeX",
+  "description": "Build and snippets for ProTeX LaTeX documents.",
+  "version": "1.7.16",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
-  "categories": ["Programming Languages", "Snippets", "Other"],
-  "keywords": ["latex", "lualatex", "protex", "report", "uncertainty"],
+  "categories": ["Snippets", "Other"],
+  "keywords": ["latex", "report"],
   "activationEvents": ["onLanguage:latex", "onLanguage:tex", "onCommand:protex.build"],
   "main": "./extension.js",
   "contributes": {
@@ -18,7 +18,8 @@
       { "command": "protex.openHalf", "title": "ProTeX: 半コメント文の PDF を開く" },
       { "command": "protex.installPackage", "title": "ProTeX: パッケージを texmf に入れる" },
       { "command": "protex.checkStale", "title": "ProTeX: 文書のフォルダの古い protex.sty を調べる" },
-      { "command": "protex.toXlsx", "title": "ProTeX: 数値の定義を Excel に書き出す (to_xlsx)" }
+      { "command": "protex.toXlsx", "title": "ProTeX: 数値の定義を Excel に書き出す (to_xlsx)" },
+      { "command": "protex.matexFigures", "title": "ProTeX: MaTeX (.mtexs) の図を作る" }
     ],
     "keybindings": [
       { "command": "protex.build", "key": "ctrl+alt+p", "when": "editorLangId == latex || editorLangId == tex" },
@@ -36,12 +37,14 @@
     "configuration": {
       "title": "ProTeX",
       "properties": {
-        "protex.engine": { "type": "string", "default": "lualatex", "enum": ["lualatex", "uplatex", "platex", "xelatex", "pdflatex"], "description": "組版に使う TeX。lualatex 以外は、前処理 (protex_pre.lua) を通してから組版する (Windows)。" },
-        "protex.nonLuaMode": { "type": "string", "default": "bridge", "enum": ["bridge", "script"], "description": "LuaLaTeX 以外のとき。bridge: そのエンジンに -shell-escape で直接組版させる (文書の \\usepackage{protex} が本文を書き換える)。script: protex_build.ps1 (前処理 + Ghostscript で図を作り直す。Windows)。" },
-        "protex.passes": { "type": "number", "default": 2, "minimum": 1, "maximum": 4, "description": "組版を繰り返す回数 (目次や参照のため 2 回)。" },
-        "protex.openPdfAfterBuild": { "type": "boolean", "default": false, "description": "組版したあと、PDF を開く。" },
-        "protex.scriptsPath": { "type": "string", "default": "", "description": "protex_build.ps1 / protex_pre.lua / to_xlsx.ps1 があるフォルダ。空なら、拡張に入っているものを使う。" }
+        "protex.engine": { "type": "string", "default": "lualatex", "enum": ["lualatex", "uplatex", "platex", "xelatex", "pdflatex"], "description": "Build and snippets for ProTeX LaTeX documents." },
+        "protex.nonLuaMode": { "type": "string", "default": "bridge", "enum": ["bridge", "script"], "description": "Build and snippets for ProTeX LaTeX documents." },
+        "protex.passes": { "type": "number", "default": 2, "minimum": 1, "maximum": 4, "description": "Build and snippets for ProTeX LaTeX documents." },
+        "protex.openPdfAfterBuild": { "type": "boolean", "default": false, "description": "Build and snippets for ProTeX LaTeX documents." },
+        "protex.scriptsPath": { "type": "string", "default": "", "description": "Build and snippets for ProTeX LaTeX documents." }
       }
     }
   }
 }
+
+

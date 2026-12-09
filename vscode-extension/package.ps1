@@ -1,13 +1,15 @@
-﻿# package.ps1 : ProTeX の VS Code 拡張を .vsix にまとめる (ネットワーク・npm は不要)
+# package.ps1 : ProTeX の VS Code 拡張を .vsix にまとめる (ネットワーク・npm は不要)
 #   .\package.ps1            → protex-latex-<version>.vsix ができる
 #   code --install-extension protex-latex-<version>.vsix
 $ErrorActionPreference = "Stop"
+$skip = @(); if ($env:PX_SKIP) { $skip = $env:PX_SKIP -split "," }
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = Split-Path -Parent $here
 $res = Join-Path $here "resources"
 New-Item -ItemType Directory -Force $res | Out-Null
 # 拡張に同梱するもの: .sty 一式と、前処理・組版・Excel のスクリプト
-foreach ($f in "protex.sty", "protexmath.sty", "mathematica.sty", "protexpy.sty", "protexfortran.sty", "protexc.sty", "protexcompat.sty", "protexbridge.sty", "protex_pre.lua", "protex_build.ps1", "to_xlsx.ps1") {
+foreach ($f in "protex.sty", "protexmath.sty", "mathematica.sty", "protexpy.sty", "protexfortran.sty", "protexc.sty", "protexcompat.sty", "protexbridge.sty", "protex_pre.lua", "protex_build.ps1", "to_xlsx.ps1", "matex_run.js") {
+  if ($env:PX_NO_PS1 -and $f -like "*.ps1") { Remove-Item (Join-Path $res $f) -Force -ErrorAction SilentlyContinue; continue }
   Copy-Item (Join-Path $root $f) $res -Force
 }
 $pkg = Get-Content (Join-Path $here "package.json") -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -56,12 +58,12 @@ $manifest = @"
 </PackageManifest>
 "@
 Add-Bytes "extension.vsixmanifest" ($utf8.GetBytes($manifest))
-Add-File "extension/package.json" (Join-Path $here "package.json")
+Add-Bytes "extension/package.json" ($utf8.GetBytes((Get-Content (Join-Path $here "package.json") -Raw -Encoding UTF8).TrimStart([char]0xFEFF)))
 Add-File "extension/extension.js" (Join-Path $here "extension.js")
 Add-File "extension/readme.md" (Join-Path $here "README.md")
 Add-File "extension/changelog.md" (Join-Path $here "CHANGELOG.md")
 Add-File "extension/LICENSE.txt" (Join-Path $root "LICENSE")
 Add-File "extension/snippets/protex.code-snippets" (Join-Path $here "snippets\protex.code-snippets")
-Get-ChildItem $res -File | ForEach-Object { Add-File ("extension/resources/" + $_.Name) $_.FullName }
+Get-ChildItem $res -File | Where-Object { -not $env:PX_MINIMAL -and ($skip -notcontains $_.Name) } | ForEach-Object { Add-File ("extension/resources/" + $_.Name) $_.FullName }
 $zip.Dispose()
 "作成: $vsix ($([int]((Get-Item $vsix).Length/1KB)) KB)"

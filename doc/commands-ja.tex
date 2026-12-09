@@ -187,7 +187,7 @@
 \end{longtable}
 見た目の既定は，\textbf{格子線なし}，線は枠の端まで届く，凡例は枠の上です。
 \textbf{どの言語の図も ProTeX の内蔵の作図で描き}（外部のプログラム・図のファイル・\verb~-shell-escape~ は要りません），四辺すべてを枠で囲み，四辺すべてに主目盛りと副目盛りを内向きに付けます。
-（環境変数 \verb~PROTEX_PLOT=pgfplots~ で pgfplots，\verb~PROTEX_PLOT=gnuplot~ で外部の Gnuplot に固定できます。）
+（環境変数 \verb~PROTEX_PLOT=pgfplots~ で pgfplots に固定できます。外部の Gnuplot は使いません。）
 軸ラベルは \verb~xlabel~，\verb~ylabel~ で指定します。詳しくは「新しい環境」の \verb~gnuplot~ 環境を見てください。
 
 \section{記号計算（mathematica / pysym / pyprog の中）}
@@ -394,8 +394,7 @@ Gnuplot の書き方で図を描きますが，\textbf{ProTeX が自分で描き
 \verb~plot sin(x), exp(-x/3)~ & x の関数（\verb~sin~，\verb~cos~，\verb~tan~，\verb~exp~，\verb~log~，\verb~log10~，\verb~sqrt~，\verb~abs~，\verb~asin~，\verb~acos~，\verb~atan~，\verb~sinh~，\verb~cosh~，\verb~tanh~，\verb~pi~。\verb~**~ や \verb~^~ も可） \\
 \bottomrule
 \end{longtable}
-どの図も四辺が枠で，四辺に主目盛りと副目盛りが付きます。内蔵が対応していない書き方（\verb~set arrow~，\verb~fit~，ファイルの読み込み，\verb~splot~ など）のときだけ，外部の
-Gnuplot を呼びます（あれば。図は \verb~_protex_gp/~ に保存され，初回だけ \verb~-shell-escape~ が要る）。
+どの図も四辺が枠で，四辺に主目盛りと副目盛りが付きます。内蔵が対応していない書き方（\verb~set arrow~，\verb~fit~，ファイルの読み込み，\verb~splot~ など）は描けず，警告と「描けない」という表示になります（外部の Gnuplot は呼びません）。
 \subsection{\texttt{c} 環境（C のサブセット）}
 \verb~\begin{c} … \end{c}~ に C のプログラムを書くと，ProTeX が実行して結果を組版します
 （整数・実数・配列・ポインタ・構造体・\verb~malloc~・関数・再帰・\verb~printf~/\verb~scanf~）。割り算は \verb~a/b~ でも \verb~\frac{a}{b}~ でもよい（整数どうしは切り捨て）。

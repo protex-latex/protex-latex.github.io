@@ -114,7 +114,7 @@ async function build(context, engineOverride) {
     }
     const script = path.join(scriptsDir(context), 'protex_build.ps1');
     if (!fs.existsSync(script)) { vscode.window.showErrorMessage('ProTeX: protex_build.ps1 が見つかりません: ' + script); return; }
-    const code = await run('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, doc.fileName, '-Engine', engine, '-Passes', String(passes)], dir);
+    const code = await run('powershell', ['-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File', script, doc.fileName, '-Engine', engine, '-Passes', String(passes)], dir);
     ok = code === 0;
     logName = name + '-pre';
   }
@@ -198,8 +198,21 @@ async function toXlsx(context) {
   if (!xl) return;
   const script = path.join(scriptsDir(context), 'to_xlsx.ps1');
   out.show(true);
-  const code = await run('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-Tex', doc.fileName, '-Xlsx', path.join(dir, xl), '-Out', path.join(dir, base + '_xlsx.tex')], dir);
+  const code = await run('powershell', ['-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File', script, '-Tex', doc.fileName, '-Xlsx', path.join(dir, xl), '-Out', path.join(dir, base + '_xlsx.tex')], dir);
   if (code === 0) vscode.window.showInformationMessage('ProTeX: ' + base + '_xlsx.tex と ' + xl + ' を作りました。');
+}
+
+// MaTeX (.mtexs) の図を作る: 段落を上から順に実行し、Export で書き出した図 (PDF など) を、.mtexs のあるフォルダに置く。
+// 計算エンジンは、VS Code に入れた MaTeX の拡張のもの。外部の Mathematica は要らない。
+async function matexFigures(context) {
+  const ed = vscode.window.activeTextEditor;
+  if (!ed || !/\.mtexs$/i.test(ed.document.fileName)) { vscode.window.showErrorMessage('ProTeX: .mtexs ファイル (MaTeX) を開いてから実行してください。'); return; }
+  await ed.document.save();
+  const script = path.join(scriptsDir(context), 'matex_run.js');
+  out.show(true);
+  const code = await run('node', [script, ed.document.fileName], path.dirname(ed.document.fileName));
+  if (code === 0) vscode.window.showInformationMessage('ProTeX: MaTeX の図を作りました (Export した図は、同じフォルダにあります)。');
+  else vscode.window.showWarningMessage('ProTeX: MaTeX の実行で問題がありました。出力パネルを見てください (MaTeX の拡張と Node が要ります)。');
 }
 
 // ---------- 起動 ----------
@@ -219,6 +232,7 @@ function activate(context) {
   reg('protex.installPackage', () => installPackage(context));
   reg('protex.checkStale', () => checkStale(context));
   reg('protex.toXlsx', () => toXlsx(context));
+  reg('protex.matexFigures', () => matexFigures(context));
   context.subscriptions.push(out, diag, status);
 }
 

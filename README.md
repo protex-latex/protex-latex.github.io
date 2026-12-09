@@ -33,6 +33,7 @@ Uncertainties are propagated automatically (correlations through shared symbols 
 - `\equiv` definitions, `\pt{}` / `\ps{}` (value, signed value), `calcu` (a superset of `align` that computes `{a}{b} =` rows).
 - `data` environment: read Excel ranges (`\import{book.xlsx}`, `\data{T \equiv B2:B20}`), 1-D or 2-D.
 - Built-in plots (`tlplot`, `gnuplot` environment subset): drawn by ProTeX with PDF operators, boxed on four sides with major/minor ticks; no external program.
+- MaTeX bridge: `matex_run.js` runs a MaTeX (`.mtexs`) file from the command line and writes the figures made with `Export[...]` next to it; the VS Code extension has the command *ProTeX: MaTeX (.mtexs) の図を作る*.
 - A second output, `<jobname>-half.tex`, typesets the half-comment statements (fractions, substituted numbers) for checking by eye.
 - Small interpreters: `python`, `fortran`, `c` environments (subsets).
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.16
+- MaTeX (.mtexs) の図を作るコマンド「ProTeX: MaTeX (.mtexs) の図を作る」と、同梱の matex_run.js (コマンドラインでも使える) を追加。Export した図を、.mtexs のあるフォルダに書き出す。
+- 外部の Gnuplot を呼ぶ処理をなくした (図はすべて内蔵の作図)。Excel を開いたままでも、データを読める。
+- 1.7.14 の package.json の BOM で、拡張を開けなかった不具合を直した。
+
 ## 1.0.0
 - 組版 (LuaLaTeX / 前処理つきの他の TeX)、PDF・半コメント文の PDF を開く、診断 (Problems)、パッケージの導入、古い protex.sty の確認、Excel への書き出し、スニペット。
 
@@ -29,3 +34,6 @@
 
 ## 1.7.1
 - Bundled protex.sty updated: TeX-style calculus in all programming environments.
+
+## 1.7.2
+- PowerShell の実行方針を、Bypass から RemoteSigned に変えた (マーケットプレイスの検査対応)。
