@@ -312,7 +312,7 @@ function P.axis_to_native(fig)
   else optstr, rest = inner:match("^(.-)%]$"), "" end
   if not optstr then return nil end
   local ax = parse_axis(optstr)
-  local series, pos = {}, 1
+  local series, pos, labels = {}, 1, {}
   while pos <= #rest do
     local a1, a2, sty = rest:find("^\\addplot%[([^%]]*)%]", pos)
     if a1 then
@@ -349,16 +349,30 @@ function P.axis_to_native(fig)
       series[#series + 1] = sr
       pos = close + 2
     else
-      local l1, l2, name = rest:find("^\\addlegendentry{(.-)}", pos)
-      if not l1 or not series[#series] then return nil end
-      series[#series].title = name
-      pos = l2 + 1
+      local n1, n2e, anc, nx, ny = rest:find("^\\node%[anchor=(%a+)%]%s*at%s*%(rel axis cs:([%-%d%.]+),([%-%d%.]+)%)%s*{", pos)
+      if n1 then                                                   -- 図の中の文字 (フィットの式など)。{ } の対応を数えて取り出す
+        local depth, k = 1, n2e + 1
+        while k <= #rest and depth > 0 do
+          local c = rest:sub(k, k)
+          if c == "{" then depth = depth + 1 elseif c == "}" then depth = depth - 1 end
+          k = k + 1
+        end
+        if depth ~= 0 then return nil end
+        labels[#labels + 1] = { mode = "graph", x = tonumber(nx), y = tonumber(ny), text = rest:sub(n2e + 1, k - 2), align = (anc == "east") and "r" or "l" }
+        pos = k
+        if rest:sub(pos, pos) == ";" then pos = pos + 1 end
+      else
+        local l1, l2, name = rest:find("^\\addlegendentry{(.-)}", pos)
+        if not l1 or not series[#series] then return nil end
+        series[#series].title = name
+        pos = l2 + 1
+      end
     end
   end
   if #series == 0 then return nil end
   local w = length_cm(ax.width, 12.8) * 28.3465
   local h = length_cm(ax.height, w / 28.3465 * 0.69) * 28.3465
-  local spec = { w = w, h = h, series = series, xlabel = ax.xlabel, ylabel = ax.ylabel, title = ax.title,
+  local spec = { w = w, h = h, series = series, labels = (#labels > 0) and labels or nil, xlabel = ax.xlabel, ylabel = ax.ylabel, title = ax.title,
                  xmin = tonumber(ax.xmin or ""), xmax = tonumber(ax.xmax or ""), ymin = tonumber(ax.ymin or ""), ymax = tonumber(ax.ymax or ""),
                  xlog = ax.xmode == "log", ylog = ax.ymode == "log", grid = ax.grid and true or false, equal = ax["axis equal"] and true or false }
   local lp = ax["legend pos"]
@@ -403,10 +417,10 @@ local MATHENV = { sin = math.sin, cos = math.cos, tan = math.tan, exp = math.exp
                   asin = math.asin, acos = math.acos, atan = math.atan, log = math.log, log10 = function(x) return math.log(x, 10) end,
                   sinh = function(x) return (math.exp(x) - math.exp(-x)) / 2 end, cosh = function(x) return (math.exp(x) + math.exp(-x)) / 2 end,
                   tanh = function(x) local a, b = math.exp(x), math.exp(-x); return (a - b) / (a + b) end, floor = math.floor }
-local function gp_func(expr)
+local function gp_func(expr, env)
   expr = expr:gsub("%*%*", "^")
   if expr:find("[^%w%s%.%+%-%*/%^%(%)_,eE]") then return nil end      -- 比較・三項演算子・文字列などは対応しない
-  local env = setmetatable({}, { __index = MATHENV })
+  env = env or setmetatable({}, { __index = MATHENV })
   local f = load("return function(x) return " .. expr .. " end", "gp", "t", env)
   if not f then return nil end
   local ok, fn = pcall(f)
@@ -440,7 +454,18 @@ function NATIVE.from_script(text, w_cm, h_cm)
           local full = (pending .. s):match("^%s*(.-)%s*$")
           pending = ""
           if full ~= "" then
-            stmts[#stmts + 1] = full
+            local cur2, q2 = {}, nil                      -- 「;」で区切った複数の文 (引用符の中は区切らない)
+            for ch in full:gmatch(".") do
+              if q2 then if ch == q2 then q2 = nil end; cur2[#cur2 + 1] = ch
+              elseif ch == "'" or ch == '"' then q2 = ch; cur2[#cur2 + 1] = ch
+              elseif ch == ";" then
+                local one = table.concat(cur2):match("^%s*(.-)%s*$")
+                if one ~= "" then stmts[#stmts + 1] = one end
+                cur2 = {}
+              else cur2[#cur2 + 1] = ch end
+            end
+            local one = table.concat(cur2):match("^%s*(.-)%s*$")
+            if one ~= "" then stmts[#stmts + 1] = one end
           end
         end
       end
@@ -448,12 +473,216 @@ function NATIVE.from_script(text, w_cm, h_cm)
   end
   local spec = { w = w_cm * 28.3465, h = h_cm * 28.3465, series = {}, key = "tr" }
   local plots
+  -- 変数・関数・文字列 (f(x) = a*x + b / a = 1 / s = sprintf("%.2f", a)) と、フィット (fit f(x) $d using 1:2 via a, b)
+  local vars, funcs, fdefs, svars = {}, {}, {}, {}
+  local genv = setmetatable({}, { __index = function(_, k)
+    local v = vars[k]
+    if v ~= nil then return v end
+    if funcs[k] then return funcs[k] end
+    if MATHENV[k] ~= nil then return MATHENV[k] end
+    return P.FIT and P.FIT.MATH[k] or nil
+  end })
+  local function gp_num(expr)
+    expr = expr:gsub("%*%*", "^")
+    if expr:find("[^%w%s%.%+%-%*/%^%(%)_,]") then return nil end
+    local f = load("return (" .. expr .. ")", "gp", "t", genv)
+    if not f then return nil end
+    local ok, v = pcall(f)
+    if ok and type(v) == "number" then return v end
+    return nil
+  end
+  local function split_concat(s)                         -- 文字列の連結 ( "a" . b . "c" ): 括弧・引用符の外の「 . 」で分ける
+    local out, cur, depth, q = {}, {}, 0, nil
+    local i = 1
+    while i <= #s do
+      local ch = s:sub(i, i)
+      if q then
+        if ch == q then q = nil end
+        cur[#cur + 1] = ch
+      elseif ch == "'" or ch == '"' then q = ch; cur[#cur + 1] = ch
+      else
+        if ch == "(" then depth = depth + 1 elseif ch == ")" then depth = depth - 1 end
+        if ch == "." and depth == 0 and s:sub(i - 1, i - 1):match("%s") and s:sub(i + 1, i + 1):match("%s") then
+          out[#out + 1] = table.concat(cur); cur = {}
+        else cur[#cur + 1] = ch end
+      end
+      i = i + 1
+    end
+    out[#out + 1] = table.concat(cur)
+    return out
+  end
+  local gp_str
+  gp_str = function(arg)                                 -- 'text' / "text" / 文字列の変数 / sprintf(fmt, 数, ...) / それらの連結。読めなければ nil
+    arg = arg:match("^%s*(.-)%s*$")
+    local parts = split_concat(arg)
+    if #parts > 1 then
+      local acc = {}
+      for _, p1 in ipairs(parts) do
+        local v = gp_str(p1)
+        if v == nil then return nil end
+        acc[#acc + 1] = v
+      end
+      return table.concat(acc)
+    end
+    local q = arg:sub(1, 1)
+    if (q == "'" or q == '"') and arg:sub(-1) == q and #arg >= 2 then return gp_unquote(arg) end
+    if svars[arg] ~= nil then return svars[arg] end
+    local inner = arg:match("^sprintf%s*(%b())$")
+    if inner then
+      local items = gp_split_commas(inner:sub(2, -2))
+      local fmt = gp_str(items[1] or "")
+      if not fmt then return nil end
+      local vals = {}
+      for k = 2, #items do
+        local sv = gp_str(items[k])
+        local nv = (sv == nil) and gp_num(items[k]) or nil
+        if sv == nil and nv == nil then return nil end
+        vals[#vals + 1] = (nv ~= nil) and nv or sv
+      end
+      local out, k, i = {}, 0, 1
+      while i <= #fmt do
+        local c = fmt:sub(i, i)
+        if c ~= "%" then out[#out + 1] = c; i = i + 1
+        elseif fmt:sub(i + 1, i + 1) == "%" then out[#out + 1] = "%"; i = i + 2
+        else
+          local flags, conv = fmt:match("^%%([%-%+ #0]*%d*%.?%d*)([diuxXeEfgGs])", i)
+          if not flags then return nil end
+          k = k + 1
+          local v = vals[k]
+          if v == nil then return nil end
+          local okf, s
+          if conv == "d" or conv == "i" or conv == "u" then okf, s = pcall(string.format, "%" .. flags:gsub("%..*$", "") .. ".0f", v)
+          elseif conv == "s" then okf, s = true, tostring(v)
+          else okf, s = pcall(string.format, "%" .. flags .. conv, v) end
+          if not okf then return nil end
+          out[#out + 1] = s
+          i = i + 1 + #flags + 1
+        end
+      end
+      return table.concat(out)
+    end
+    return nil
+  end
+  local function def_func(name, expr)
+    expr = expr:gsub("%*%*", "^")
+    if expr:find("[^%w%s%.%+%-%*/%^%(%)_,eE]") then return false end
+    local f = load("return function(x) return " .. expr .. " end", "gp", "t", genv)
+    if not f then return false end
+    local ok, fn = pcall(f)
+    if not ok then return false end
+    funcs[name] = fn; fdefs[name] = expr
+    return true
+  end
+  local LABEL_KW = { left = 1, right = 1, center = 1, font = 1, tc = 1, textcolor = 1, rotate = 1, front = 1, back = 1, point = 1, nopoint = 1, offset = 1 }
+  local PLOT_KW = { with = 1, w = 1, wi = 1, wit = 1, lw = 1, lc = 1, pt = 1, ps = 1, dt = 1, lt = 1, linewidth = 1, linecolor = 1, pointtype = 1,
+                    pointsize = 1, dashtype = 1, notitle = 1, title = 1, t = 1, using = 1, u = 1 }
+  local function cut_str_expr(after, kws)                -- 文字列の式の部分だけを取り出す (set label: left / right / font ... の手前まで。plot の title: with / lw ... の手前まで)
+    kws = kws or LABEL_KW
+    local depth, q = 0, nil
+    local i = 1
+    while i <= #after do
+      local ch = after:sub(i, i)
+      if q then if ch == q then q = nil end
+      elseif ch == "'" or ch == '"' then q = ch
+      elseif ch == "(" then depth = depth + 1
+      elseif ch == ")" then depth = depth - 1
+      elseif depth == 0 and ch:match("%s") and after:sub(i):match("^%s+(%a+)") then
+        local w2 = after:sub(i):match("^%s+(%a+)")
+        local nxtc = after:sub(i):match("^%s+%a+%s*(.?)")                -- a * w + b の w は式の一部 (後ろが演算子)
+        if kws[w2] and (w2 == "notitle" or not nxtc:match("[%+%-%*/%^=%)]")) then return after:sub(1, i - 1), after:sub(i) end
+      end
+      i = i + 1
+    end
+    return after, ""
+  end
+  local fitres, fitlabel
+  local function do_fit(rest)
+    local rng, tail = rest:match("^(%[[^%]]*%])%s*(.*)$")
+    if not rng then tail = rest end
+    local fname, tail2 = tail:match("^([%a_][%w_]*)%s*%(%s*x%s*%)%s*(.*)$")
+    if not fname or not funcs[fname] then return false end
+    local dname, tail3 = tail2:match("^%$([%w_]+)%s*(.*)$")
+    if not dname or not blocks[dname] then return false end
+    local cols, tail4 = tail3:match("^u[sing]*%s+([%d:]+)%s*(.*)$")
+    if not cols then cols, tail4 = "1:2", tail3 end
+    local c = {}
+    for nn in cols:gmatch("%d+") do c[#c + 1] = tonumber(nn) end
+    if #c < 2 then return false end
+    local names = {}
+    local via = tail4:match("%f[%w]via%s+(.*)$")
+    if not via then return false end
+    for nm in via:gmatch("[^,%s]+") do
+      if not nm:match("^[%a_][%w_]*$") then return false end
+      names[#names + 1] = nm
+    end
+    if #names == 0 then return false end
+    local lo, hi
+    if rng then
+      local a, b = rng:match("^%[%s*([^:%]]*)%s*:%s*([^%]]*)%s*%]$")
+      lo, hi = tonumber(a or ""), tonumber(b or "")
+    end
+    local fx, fy, fs = {}, {}, {}
+    local haveerr = (#c >= 3)
+    for _, row in ipairs(blocks[dname]) do
+      local x, y = row[c[1]], row[c[2]]
+      if finite(x) and finite(y) and (not lo or x >= lo) and (not hi or x <= hi) then
+        fx[#fx + 1], fy[#fy + 1] = x, y
+        fs[#fs + 1] = haveerr and row[c[3]] or nil
+      end
+    end
+    if #fx == 0 then return false end
+    for _, nm in ipairs(names) do if vars[nm] == nil then vars[nm] = 1 end end
+    local p0 = {}
+    for i, nm in ipairs(names) do p0[i] = vars[nm] end
+    local fn = funcs[fname]
+    local function model(x, p)
+      for i, nm in ipairs(names) do vars[nm] = p[i] end
+      local okm, v = pcall(fn, x)
+      return okm and type(v) == "number" and v or 0 / 0
+    end
+    local okfit, r = pcall(P.FIT.lm, model, p0, fx, fy, haveerr and fs or nil)
+    if not okfit then
+      warn("gnuplot: fit に失敗しました: " .. tostring(r))
+      for i, nm in ipairs(names) do vars[nm] = p0[i] end
+      return true
+    end
+    for i, nm in ipairs(names) do vars[nm] = r.p[i]; vars[nm .. "_err"] = r.err[i] end
+    vars.FIT_NDF, vars.FIT_WSSR, vars.FIT_STDFIT, vars.FIT_R2, vars.fit_r2 = r.ndf, r.chi2, r.rms, r.r2, r.r2
+    local okq, eq = pcall(P.FIT.eqn, fdefs[fname], names, r.p, { lhs = "y", sig = 4 })
+    svars.fit_eq = okq and ("$" .. eq .. "$") or ""
+    svars.fit_par = "$" .. P.FIT.params_tex(names, r.p, r.err, 4) .. "$"
+    svars.fit_r2s = (r.r2 == r.r2) and string.format("$R^{2}=%.4f$", r.r2) or ""
+    fitres = { names = names, r = r, expr = fdefs[fname] }
+    P.last_fit = fitres
+    return true
+  end
   for _, st in ipairs(stmts) do
     local cmd, rest = st:match("^(%a+)%s*(.*)$")
-    if cmd == "set" or cmd == "unset" then
+    local dfn, dexpr = st:match("^([%a_][%w_]*)%s*%(%s*x%s*%)%s*=%s*(.+)$")
+    local avar, aexpr = st:match("^([%a_][%w_]*)%s*=%s*([^=].*)$")
+    if dfn then
+      if not def_func(dfn, dexpr) then return nil end
+    elseif avar and avar ~= "set" and avar ~= "unset" and avar ~= "plot" and avar ~= "fit" then
+      local sv = gp_str(aexpr)
+      if sv ~= nil then svars[avar] = sv
+      else
+        local nv = gp_num(aexpr)
+        if nv == nil then return nil end
+        vars[avar] = nv
+      end
+    elseif cmd == "fit" then
+      if not P.FIT or not do_fit(rest) then return nil end
+    elseif cmd == "set" and rest:match("^fitlabel") then          -- set fitlabel [at graph x,y] [right] [bottom] [params] [r2]: フィットの式を図の中に書く
+      local a = rest:gsub("^fitlabel%s*", "")
+      local fx0, fy0 = a:match("at%s+graph%s+([%-%d%.]+)%s*,%s*([%-%d%.]+)")
+      fitlabel = { x = tonumber(fx0 or ""), y = tonumber(fy0 or ""), right = a:find("%f[%a]right%f[%A]") ~= nil, bottom = a:find("%f[%a]bottom%f[%A]") ~= nil,
+                   params = a:find("%f[%a]params%f[%A]") ~= nil, r2 = a:find("%f[%a]r2%f[%A]") ~= nil }
+    elseif cmd == "set" or cmd == "unset" then
       local what, arg = rest:match("^(%a+)%s*(.*)$")
       if not what then return nil end
-      if cmd == "set" and (what == "xlabel" or what == "ylabel" or what == "title") then spec[what] = gp_unquote(arg:gsub("%s+font%s+.*$", ""))
+      if cmd == "set" and (what == "xlabel" or what == "ylabel" or what == "title") then
+        local a0 = (arg:gsub("%s+font%s+.*$", ""))
+        spec[what] = gp_str(a0) or gp_unquote(a0)
       elseif cmd == "set" and (what == "xrange" or what == "yrange") then
         local a, b = arg:match("^%[%s*([^:%]]*)%s*:%s*([^%]]*)%s*%]")
         if not a then return nil end
@@ -467,17 +696,33 @@ function NATIVE.from_script(text, w_cm, h_cm)
         end
       elseif cmd == "set" and what == "label" then
         local body = arg:gsub("^%d+%s+", "")
-        local mode, xs, ys, after = body:match("^at%s+(%a+)%s+([%-%+%d%.eE]+)%s*,%s*([%-%+%d%.eE]+)%s*(.*)$")
-        if not mode then xs, ys, after = body:match("^at%s+([%-%+%d%.eE]+)%s*,%s*([%-%+%d%.eE]+)%s*(.*)$"); mode = "first" end
-        if not xs then return nil end
+        local mode, xs, ys, after, label, rest2
+        if body:match("^at%s") then                                    -- set label at graph x,y 'text' (座標が先)
+          mode, xs, ys, after = body:match("^at%s+(%a+)%s+([%-%+%d%.eE]+)%s*,%s*([%-%+%d%.eE]+)%s*(.*)$")
+          if not mode then xs, ys, after = body:match("^at%s+([%-%+%d%.eE]+)%s*,%s*([%-%+%d%.eE]+)%s*(.*)$"); mode = "first" end
+          if not xs then return nil end
+          local texpr
+          texpr, rest2 = cut_str_expr(after)
+          label = gp_str(texpr)
+        else                                                           -- set label "text" at graph x,y (gnuplot の普通の書き方。text は sprintf や fit_eq でもよい)
+          local init = 1
+          while true do
+            local s1, e1 = body:find("%s+at%s", init)
+            if not s1 then return nil end
+            local cand = gp_str(body:sub(1, s1 - 1))
+            if cand ~= nil then
+              local tail = body:sub(e1 + 1)
+              mode, xs, ys, after = tail:match("^(%a+)%s+([%-%+%d%.eE]+)%s*,%s*([%-%+%d%.eE]+)%s*(.*)$")
+              if not mode then xs, ys, after = tail:match("^([%-%+%d%.eE]+)%s*,%s*([%-%+%d%.eE]+)%s*(.*)$"); mode = "first" end
+              if not xs then return nil end
+              label, rest2 = cand, after
+              break
+            end
+            init = e1
+          end
+        end
+        if not xs or label == nil then return nil end
         if mode ~= "graph" and mode ~= "first" then return nil end
-        local text = after:match("^(%b' )") or after:match("^('[^']*)")
-        local q1 = after:match("^%s*(['\"])")
-        if not q1 then return nil end
-        local close = after:find(q1, after:find(q1, 1, true) + 1, true)
-        if not close then return nil end
-        local label = after:sub(after:find(q1, 1, true) + 1, close - 1)
-        local rest2 = after:sub(close + 1)
         local al = rest2:find("right", 1, true) and "r" or (rest2:find("center", 1, true) and "" or "l")
         spec.labels = spec.labels or {}
         spec.labels[#spec.labels + 1] = { mode = mode, x = tonumber(xs), y = tonumber(ys), text = label, align = al }
@@ -522,12 +767,11 @@ function NATIVE.from_script(text, w_cm, h_cm)
       sr.default = "points"
     else
       -- 式 (x の関数)。with / title などの手前まで
-      local e, t2 = s:match("^(.-)%s+(w[ith]*%s.*)$")
-      if not e then e, t2 = s:match("^(.-)%s+(t[itle]*%s.*)$") end
-      if not e then e, t2 = s:match("^(.-)%s+(notitle.*)$") end
-      if not e then e, t2 = s, "" end
+      local e, t2 = cut_str_expr(s, PLOT_KW)
+      e = e:match("^%s*(.-)%s*$")
+      if t2 ~= "" then t2 = t2:match("^%s*(.-)%s*$") end
       if e:find("^['\"]") then return nil end            -- ファイルは対応しない
-      sr.fn = gp_func(e)
+      sr.fn = gp_func(e, genv)
       if not sr.fn then return nil end
       tail = t2
       sr.default = "lines"
@@ -553,8 +797,15 @@ function NATIVE.from_script(text, w_cm, h_cm)
       sr.color = rgb_of(gp_unquote(lc))
       if not sr.color then return nil end
     end
-    local ti = tail:match("%f[%w]t[itle]*%s+(['\"][^'\"]*['\"])")
-    if ti then sr.title = gp_unquote(ti) end
+    local ti
+    do
+      local tt = tail:match("%f[%w]t[itle]*%s+(.*)$")
+      if tt and not tt:match("^w[ith]*%s") and not tt:match("^l[wct]%s") then
+        local te = cut_str_expr(tt, PLOT_KW)
+        local ts = gp_str(te)
+        if ts ~= nil then ti = ts; sr.title = ts end
+      end
+    end
     if not ti and not tail:find("notitle", 1, true) and sr.fn then sr.title = nil end
     specs[#specs + 1] = sr
   end
@@ -599,6 +850,20 @@ function NATIVE.from_script(text, w_cm, h_cm)
       end
     end
     spec.series[#spec.series + 1] = out
+  end
+  if fitlabel and fitres then                                  -- set fitlabel: 式 (と、係数・決定係数) を図の中に書く
+    local lines = { svars.fit_eq }
+    if fitlabel.params then lines[#lines + 1] = svars.fit_par end
+    if fitlabel.r2 and svars.fit_r2s ~= "" then lines[#lines + 1] = svars.fit_r2s end
+    local x0 = fitlabel.x or (fitlabel.right and 0.96 or 0.04)
+    spec.labels = spec.labels or {}
+    for k, text in ipairs(lines) do
+      local y0
+      if fitlabel.y then y0 = fitlabel.y - (k - 1) * 0.085
+      elseif fitlabel.bottom then y0 = 0.07 + (#lines - k) * 0.085
+      else y0 = 0.93 - (k - 1) * 0.085 end
+      spec.labels[#spec.labels + 1] = { mode = "graph", x = x0, y = y0, text = text, align = fitlabel.right and "r" or "l" }
+    end
   end
   local ok, tex = pcall(NATIVE.render, spec)
   if not ok then return nil end

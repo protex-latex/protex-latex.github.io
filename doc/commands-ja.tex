@@ -180,6 +180,7 @@
 \begin{longtable}{L{86mm}L{74mm}}
 \toprule 書き方 & 意味 \\ \midrule \endhead
 \verb~\tlplotdata[fit=1]{xs, ys}~ & 測定点と，最小 2 乗直線 \\
+\verb~\tlplotdata[fit=expdecay, eq=3]{xs, ys}~ & 曲線でフィットし，式・係数$\pm$標準不確かさ・$R^2$ を図に書く \\
 \verb~\tlplotdata[line=1]{xs, ys}~ & 点を線でつなぐ \\
 \verb~\tlplotdata[hline=90]{xs, ys}~ & 水平な基準線（$y=90$）を引く \\
 \verb~\tlplot[x=0:2\pi, legend={…}]{\sin(x), \cos(x)}~ & 関数のグラフ \\
@@ -394,7 +395,7 @@ Gnuplot の書き方で図を描きますが，\textbf{ProTeX が自分で描き
 \verb~plot sin(x), exp(-x/3)~ & x の関数（\verb~sin~，\verb~cos~，\verb~tan~，\verb~exp~，\verb~log~，\verb~log10~，\verb~sqrt~，\verb~abs~，\verb~asin~，\verb~acos~，\verb~atan~，\verb~sinh~，\verb~cosh~，\verb~tanh~，\verb~pi~。\verb~**~ や \verb~^~ も可） \\
 \bottomrule
 \end{longtable}
-どの図も四辺が枠で，四辺に主目盛りと副目盛りが付きます。内蔵が対応していない書き方（\verb~set arrow~，\verb~fit~，ファイルの読み込み，\verb~splot~ など）は描けず，警告と「描けない」という表示になります（外部の Gnuplot は呼びません）。
+どの図も四辺が枠で，四辺に主目盛りと副目盛りが付きます。内蔵が対応していない書き方（\verb~set arrow~，ファイルの読み込み，\verb~splot~ など）は描けず，警告と「描けない」という表示になります（外部の Gnuplot は呼びません）。
 \subsection{\texttt{c} 環境（C のサブセット）}
 \verb~\begin{c} … \end{c}~ に C のプログラムを書くと，ProTeX が実行して結果を組版します
 （整数・実数・配列・ポインタ・構造体・\verb~malloc~・関数・再帰・\verb~printf~/\verb~scanf~）。割り算は \verb~a/b~ でも \verb~\frac{a}{b}~ でもよい（整数どうしは切り捨て）。
@@ -539,6 +540,30 @@ Python では，\verb~^~ は累乗です。ビット演算（\verb~\wedge \vee \
 \verb~\mathrm{linfitw}(xs, ys, sy, sx)~：$x$ にも $y$ にも不確かさがあるときの最小 2 乗。
 戻り値は $\{a,\,b,\,\chi^2,\,\nu,\,\text{scale}\}$（\verb~f_{\ma{ab},1}~ が切片，\verb~f_{\ma{ab},2}~ が傾き）。$a$ と $b$ には相関まで入った不確かさが付きます。
 
+\subsection{曲線フィット（Gnuplot・\texttt{\textbackslash tlplotdata}・Python）}
+外部の Gnuplot も Python も使わず，ProTeX の中で非線形の最小 2 乗（Levenberg--Marquardt）を行い，フィットした式を数を入れた TeX の式にして，そのまま図に書き込みます。係数の標準不確かさは，共分散から求めます（$\chi^2/\nu$ を掛けます）。
+\begin{longtable}{L{80mm}L{80mm}}
+\toprule 書き方 & 意味 \\ \midrule \endhead
+\verb~\tlplotdata[fit=poly2, eq=2]{xs, ys}~ & 名前でモデルを選ぶ：\verb~poly2~，\verb~poly3~，\verb~exp~，\verb~expdecay~，\verb~pow~，\verb~log~，\verb~gauss~，\verb~lorentz~，\verb~sin~，\verb~dampsin~（初期値は自動） \\
+\verb~\tlplotdata[fit={A*exp(-x/tau)+C; A=3,tau=2,C=0}]{xs, ys}~ & 式を自分で書く（\verb~;~ の後ろは初期値。省略すると 1） \\
+\verb~eq=1~／\verb~2~／\verb~3~ & 式だけ／式と係数$\pm$不確かさ／さらに $R^2$ を図に書く。\verb~eqpos=nw|ne|sw|se~，\verb~eqx=, eqy=~，\verb~yname=V~，\verb~eqsig=4~ \\
+\verb~weight=1~ & $y$ の不確かさで重みを付ける \\
+\verb~\tl{\mathrm{fit}_{A}}~ & フィットした係数（標準不確かさつき）。直線は \verb~fit_a~（切片），\verb~fit_b~（傾き）。\verb~fit_r2~ も入る \\
+\bottomrule
+\end{longtable}
+\begin{code}
+f(x) = A*exp(-x/tau) + C          % gnuplot 環境の中: 関数と初期値
+A = 3; tau = 2; C = 0.5
+fit f(x) $data using 1:2 via A, tau, C        % 3 列目があれば y の不確かさ。fit [0:5] f(x) ... で範囲も指定できる
+set label sprintf('$\tau = %.3f \pm %.3f$', tau, tau_err) at graph 0.5,0.7
+set fitlabel params r2                         % 式（と係数・$R^2$）を図の中に自動で書く
+plot $data using 1:2 with points, f(x) with lines title fit_eq    % fit_eq は TeX の式の文字列
+\end{code}
+\begin{code}
+popt, pcov = curve_fit(lambda t, A, tau, C: A*np.exp(-t/tau) + C, x, y, p0=[3, 2, 0.5])
+perr = np.sqrt(np.diag(pcov))                  % python 環境の中。np.polyfit も使える
+fitplot(x, y, 'expdecay', label='data', fitlabel='fit', eq=3, yname='V')   % 点・曲線・式を 1 つの図に
+\end{code}
 \subsection{既存のレポートを ProTeX の形にする（\texttt{convert\_report.ps1}）}
 手で数値を打ったレポートの数値を，半コメント文の定義に移して，本文を \verb~\tl{}~ に置き換える道具です（Windows の PowerShell）。
 仕様ファイルに，数値の文字列（\verb~1.8573 \pm 0.0010~ など），定義する名前，計算で出せるものは式を書きます。

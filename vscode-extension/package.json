@@ -2,7 +2,7 @@
   "name": "protex-tex",
   "displayName": "ProTeX - Calculation inside LaTeX",
   "description": "Build and snippets for ProTeX LaTeX documents.",
-  "version": "1.7.16",
+  "version": "1.7.17",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },

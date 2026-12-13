@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.17
+- フィット機能: \tlplotdata の fit= (poly2 / exp / expdecay / pow / log / gauss / lorentz / sin / dampsin / {式; 初期値}) と eq= (式・係数±標準不確かさ・R² を図に書く)、gnuplot の fit (f(x) = ... / fit f(x) $d using 1:2 via a, b / set fitlabel / sprintf)、Python の curve_fit・polyfit・fitplot。計算は内蔵 (外部の Gnuplot・Python は不要)。
+- スニペット: ptfitplot / ptfitexpr / ptgpfit / ptpyfit。
+
 ## 1.7.16
 - MaTeX (.mtexs) の図を作るコマンド「ProTeX: MaTeX (.mtexs) の図を作る」と、同梱の matex_run.js (コマンドラインでも使える) を追加。Export した図を、.mtexs のあるフォルダに書き出す。
 - 外部の Gnuplot を呼ぶ処理をなくした (図はすべて内蔵の作図)。Excel を開いたままでも、データを読める。

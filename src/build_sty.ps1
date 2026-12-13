@@ -4,7 +4,7 @@ $P = Split-Path -Parent $PSScriptRoot
 $clua = (Get-Content "$P\開発用\protex_c.lua" -Raw -Encoding UTF8)
 $cblock = "-- ===== C 言語 (protex_c.lua を埋め込み) =====`nP.run_c = (function(...)`n" + $clua.TrimEnd() + "`nend)(P, esc_text, warn)`n"
 $lua = (Get-Content "$P\開発用\protex_core.lua" -Raw -Encoding UTF8) -replace "(?m)^return P\s*$",""
-$xlua = (Get-Content "$P\開発用\protex_xl.lua" -Raw -Encoding UTF8) + "`n" + (Get-Content "$P\開発用\protex_plot_native.lua" -Raw -Encoding UTF8)
+$xlua = (Get-Content "$P\開発用\protex_xl.lua" -Raw -Encoding UTF8) + "`n" + (Get-Content "$P\開発用\protex_fit.lua" -Raw -Encoding UTF8) + "`n" + (Get-Content "$P\開発用\protex_plot_native.lua" -Raw -Encoding UTF8)
 $xblock = "-- ===== Excel / Gnuplot (protex_xl.lua を埋め込み) =====`n;(function(...)`n" + $xlua.TrimEnd() + "`nend)(P, esc_text, warn)`n"
 $cpplua = (Get-Content "$P\開発用\protex_cpp.lua" -Raw -Encoding UTF8)
 if ($cpplua.Contains("]==]")) { throw "protex_cpp.lua に ]==] が含まれています" }

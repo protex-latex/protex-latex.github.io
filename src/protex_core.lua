@@ -4627,6 +4627,41 @@ local function plot_functions(optstr, body)
   return figure("\\begin{tikzpicture}\\begin{axis}[" .. axis_options(o, #exprs) .. "]" .. table.concat(out) .. "\\end{axis}\\end{tikzpicture}")
 end
 
+-- フィットの結果 (式・係数・決定係数) を、図の中の文字 (\node) にする。内蔵の作図は、これを図の中に書く。
+--   eq=1 式だけ / eq=2 式と、係数 ± 標準不確かさ / eq=3 さらに決定係数 R²。位置は eqpos=nw|ne|sw|se (既定 nw)、または eqx=, eqy= (図の中の割合 0〜1)。
+--   yname=V で左辺の文字、eqsig=有効数字 (既定 4)
+function P.fit_label_nodes(res, o)
+  local FIT = P.FIT
+  local lvl = tonumber(o.eq) or 1
+  local lines = {}
+  local okq, eq = pcall(FIT.eqn, res.expr, res.names, res.r.p, { lhs = o.yname ~= nil and tostring(o.yname) or "y", sig = tonumber(o.eqsig) or 4,
+                                                                  xname = o.xname ~= nil and tostring(o.xname) or nil })
+  if okq then lines[#lines + 1] = "$" .. eq .. "$" else warn("fit: 式を表示できません: " .. tostring(eq)) end
+  if lvl >= 2 then
+    local chunk = {}
+    for j, nm in ipairs(res.names) do
+      chunk[#chunk + 1] = FIT.symtex(nm) .. "=" .. FIT.pm(res.r.p[j], res.r.err[j], tonumber(o.eqsig) or 4)
+      if #chunk == 3 or j == #res.names then lines[#lines + 1] = "$" .. table.concat(chunk, ",\\ ") .. "$"; chunk = {} end
+    end
+  end
+  local r2 = res.r.r2
+  if lvl >= 3 and type(r2) == "number" and r2 == r2 then lines[#lines + 1] = string.format("$R^{2}=%.4f$", r2) end
+  local pos = tostring(o.eqpos or "nw"):lower()
+  local east = pos:find("e", 1, true) ~= nil
+  local south = pos:find("s", 1, true) ~= nil
+  local x = tonumber(o.eqx) or (east and 0.96 or 0.04)
+  local step = 0.085
+  local out = {}
+  for k, text in ipairs(lines) do
+    local y
+    if tonumber(o.eqy) then y = tonumber(o.eqy) - (k - 1) * step
+    elseif south then y = 0.07 + (#lines - k) * step
+    else y = 0.93 - (k - 1) * step end
+    out[#out + 1] = string.format("\\node[anchor=%s] at (rel axis cs:%.3f,%.3f) {%s};", east and "east" or "west", x, y, text)
+  end
+  return table.concat(out)
+end
+
 -- 測定データの散布図 (不確かさがあれば不確かさの棒、fit=1 で最小二乗直線)
 local function plot_data(optstr, body)
   local o = parse_opts(optstr)
@@ -4666,7 +4701,50 @@ local function plot_data(optstr, body)
     if names[2] and not o.fit then out[#out + 1] = "\\addlegendentry{" .. names[2] .. "}" end
     series = 2
   end
-  if o.fit then
+  local fk = type(o.fit) == "string" and o.fit:lower() or nil
+  local lin_fit = o.fit == 1 or o.fit == true or fk == "linear" or fk == "line"
+  -- fit=poly2 / exp / expdecay / pow / log / gauss / lorentz / sin / dampsin / {式; a=1,b=2}: 直線以外のフィット (曲線と、eq=1 で式を図に出す)
+  if o.fit and not lin_fit and n > 0 then
+    local FIT = P.FIT
+    if not FIT then warn("fit: フィットの機能が protex.sty に入っていません")
+    else
+      local fx, fy, fsg, allsig = {}, {}, {}, true
+      for i = 1, n do
+        local x, y = tofloat(val(xs[i])), tofloat(val(ys[i]))
+        if x == x and y == y and math.abs(x) ~= math.huge and math.abs(y) ~= math.huge then
+          fx[#fx + 1], fy[#fy + 1] = x, y
+          local s = err(ys[i]); fsg[#fsg + 1] = s
+          if not (s > 0) then allsig = false end
+        end
+      end
+      local okf, res = pcall(function()
+        local expr, names, p0 = FIT.spec(o.fit, fx, fy)
+        local f = FIT.compile(expr, names)
+        local r = FIT.lm(f, p0, fx, fy, (o.weight and allsig) and fsg or nil)
+        return { expr = expr, names = names, f = f, r = r }
+      end)
+      if not okf then warn("fit: " .. tostring(res))
+      else
+        local r, pn = res.r, res.names
+        local xa, xb = math.huge, -math.huge
+        for _, x in ipairs(fx) do xa = math.min(xa, x); xb = math.max(xb, x) end
+        local pad = (xb - xa) * 0.05
+        local cp = {}
+        for k = 0, 200 do
+          local x = xa - pad + (xb - xa + 2 * pad) * k / 200
+          local y = res.f(x, r.p)
+          if y == y and math.abs(y) ~= math.huge then cp[#cp + 1] = "(" .. num_s(x) .. "," .. num_s(y) .. ")" end
+        end
+        out[#out + 1] = "\\addplot[thick,red,no marks] coordinates {" .. table.concat(cp, " ") .. "};"
+        if names[2] then out[#out + 1] = "\\addlegendentry{" .. names[2] .. "}" end
+        series = 2
+        for j, nm in ipairs(pn) do V["fit_" .. nm] = U.meas(r.p[j], (r.err[j] == r.err[j]) and r.err[j] or 0) end
+        V.fit_r2, V.fit_chi2, V.fit_ndf = r.r2, r.chi2, r.ndf
+        P.last_fit = res
+        if o.eq then out[#out + 1] = P.fit_label_nodes(res, o) end
+      end
+    end
+  elseif o.fit then
     local sx, sy, sxx, sxy = 0, 0, 0, 0
     for i = 1, n do local x, y = val(xs[i]), val(ys[i]); sx = sx + x; sy = sy + y; sxx = sxx + x * x; sxy = sxy + x * y end
     local d = n * sxx - sx * sx
@@ -4681,6 +4759,20 @@ local function plot_data(optstr, body)
     do
       local okf, r = pcall(P.linfit, xs, ys)
       if okf then V.fit_a, V.fit_b = r[1], r[2] else V.fit_a, V.fit_b = a, b end    -- 直線 y = fit_a + fit_b x の係数 (標準不確かさつき)
+      if o.eq and P.FIT then                                                            -- eq=1: 式を図の中に書く (eq=2: 係数と不確かさ、eq=3: 決定係数も)
+        local pv, pe = { tofloat(val(V.fit_a)), tofloat(val(V.fit_b)) }, { err(V.fit_a), err(V.fit_b) }
+        local sxm, sym = 0, 0
+        for i = 1, n do sxm = sxm + val(xs[i]) / n; sym = sym + val(ys[i]) / n end
+        local sst, ssr = 0, 0
+        for i = 1, n do
+          local y = val(ys[i])
+          sst = sst + (y - sym) ^ 2; ssr = ssr + (y - pv[1] - pv[2] * val(xs[i])) ^ 2
+        end
+        local res = { expr = "a + b*x", names = { "a", "b" }, r = { p = pv, err = pe, r2 = sst > 0 and (1 - ssr / sst) or 0 / 0 } }
+        V.fit_r2 = res.r.r2
+        P.last_fit = res
+        out[#out + 1] = P.fit_label_nodes(res, o)
+      end
     end
   end
   return figure("\\begin{tikzpicture}\\begin{axis}[" .. axis_options(o, series) .. "]" .. table.concat(out) .. "\\end{axis}\\end{tikzpicture}")
@@ -6509,7 +6601,7 @@ PYN.comp = function(n, env)
   return res
 end
 PYN.lambda = function(n, env)
-  return { __fn = function(...)
+  return { np = #n.params, __fn = function(...)
     local loc = setmetatable({}, { __index = env })
     for i, p in ipairs(n.params) do loc[p] = (select(i, ...)) end
     return ev(n.body, loc)
@@ -6615,6 +6707,7 @@ function P.plt_make(PLT)
     out[#out + 1] = "\\addplot[" .. st .. "] coordinates {" .. table.concat(coords, " ") .. "};"
     if s.label then out[#out + 1] = "\\addlegendentry{" .. (esc_text(tostring(s.label)):gsub("{}", "")) .. "}" end
   end
+  if PLT.nodes then out[#out + 1] = PLT.nodes end
   local ao = {}
   if PLT.labels.x then ao.xlabel = (esc_text(PLT.labels.x):gsub("{}", "")) end
   if PLT.labels.y then ao.ylabel = (esc_text(PLT.labels.y):gsub("{}", "")) end
@@ -6760,6 +6853,75 @@ PYF.ones = function(a) local r = {}; for i = 1, math.floor(pynum(a[1])) do r[i] 
 PYF.mean = function(a) local items = pylist(a[1]); local t = 0; for _, x in ipairs(items) do t = t + pynum(x) end; return t / #items end
 PYF.std = function(a) local items, m = pylist(a[1]), PYF.mean(a); local t = 0; for _, x in ipairs(items) do t = t + (pynum(x) - m) ^ 2 end; return math.sqrt(t / #items) end
 PYF.cumsum = function(a) local r, t = {}, 0; for i, x in ipairs(pylist(a[1])) do t = t + pynum(x); r[i] = t end; return setmetatable({ v = r }, Vec) end
+do   -- (局所変数を増やさないよう、ブロックで囲む)
+-- フィット (scipy.optimize.curve_fit / numpy.polyfit 相当、と ProTeX の fitplot)。計算は protex_fit.lua
+local function fit_numlist(t) local r = {}; for i, v in ipairs(pylist(t)) do r[i] = pynum(v) end; return r end
+local function fit_callable(f)
+  if type(f) == "table" and f.__fn then return f.__fn, f.np end
+  if type(f) == "table" and f.native then return f.native, f.params and #f.params end
+  error("curve_fit: 第 1 引数は関数 (lambda または def) にしてください", 0)
+end
+PYF.curve_fit = function(a, kw)                      -- popt, pcov = curve_fit(lambda x, a, b: ..., x, y, p0=[...], sigma=[...])
+  if not P.FIT then error("フィットの機能が protex.sty に入っていません", 0) end
+  local fn, np = fit_callable(a[1])
+  local xs, ys = fit_numlist(a[2]), fit_numlist(a[3])
+  local p0 = kw.p0 or a[4]
+  if p0 then p0 = fit_numlist(p0)
+  else
+    if not np then error("curve_fit: p0 (初期値) を指定してください", 0) end
+    p0 = {}
+    for i = 1, np - 1 do p0[i] = 1.0 end
+  end
+  local r = P.FIT.lm(function(x, p) return pynum(fn(x, table.unpack(p))) end, p0, xs, ys, kw.sigma and fit_numlist(kw.sigma) or nil)
+  return { setmetatable({ v = r.p }, Vec), r.cov }
+end
+PYF.polyfit = function(a)                            -- np.polyfit(x, y, 次数): 係数は高次から
+  local xs, ys, deg = fit_numlist(a[1]), fit_numlist(a[2]), math.floor(pynum(a[3]))
+  local expr, names, p0 = P.FIT.spec("poly" .. deg, xs, ys)
+  local r = P.FIT.lm(P.FIT.compile(expr, names), p0, xs, ys, nil)
+  local out = {}
+  for i = #r.p, 1, -1 do out[#out + 1] = r.p[i] end
+  return setmetatable({ v = out }, Vec)
+end
+PYF.polyval = function(a)
+  local c = fit_numlist(a[1])
+  local function one(x) local t = 0; for _, k in ipairs(c) do t = t * x + k end; return t end
+  if type(a[2]) == "table" then
+    local out = {}
+    for i, x in ipairs(pylist(a[2])) do out[i] = one(pynum(x)) end
+    return setmetatable({ v = out }, Vec)
+  end
+  return one(pynum(a[2]))
+end
+PYF.diag = function(a)
+  local m, out = pylist(a[1]), {}
+  for i, row in ipairs(m) do out[i] = pynum(pylist(row)[i]) end
+  return setmetatable({ v = out }, Vec)
+end
+-- fitplot(x, y, 'expdecay' | 'poly2' | 'A*exp(-x/t)+C; A=1,t=2,C=0', label='data', fitlabel='fit', eq=1..3, eqpos='ne', yname='V')
+--   データの点・フィットの曲線・式 (eq) を 1 つの図にして、 popt, perr を返す
+PYF.fitplot = function(a, kw)
+  if not P.FIT then error("フィットの機能が protex.sty に入っていません", 0) end
+  local xs, ys = fit_numlist(a[1]), fit_numlist(a[2])
+  local expr, names, p0 = P.FIT.spec(tostring(a[3] or kw.model or "poly1"), xs, ys)
+  local f = P.FIT.compile(expr, names)
+  local r = P.FIT.lm(f, p0, xs, ys, kw.sigma and fit_numlist(kw.sigma) or nil)
+  table.insert(PLT.series, { x = xs, y = ys, scatter = true, label = kw.label })
+  if kw.label then PLT.legend = true end
+  local xa, xb = math.huge, -math.huge
+  for _, x in ipairs(xs) do xa = math.min(xa, x); xb = math.max(xb, x) end
+  local cx, cy = {}, {}
+  for k = 0, 200 do local x = xa + (xb - xa) * k / 200; cx[#cx + 1] = x; cy[#cy + 1] = f(x, r.p) end
+  table.insert(PLT.series, { x = cx, y = cy, scatter = false, label = kw.fitlabel, color = "red" })
+  if kw.fitlabel then PLT.legend = true end
+  if kw.eq then
+    local o = { eq = kw.eq, eqpos = kw.eqpos, eqx = kw.eqx, eqy = kw.eqy, yname = kw.yname, xname = kw.xname, eqsig = kw.eqsig }
+    PLT.nodes = (PLT.nodes or "") .. P.fit_label_nodes({ expr = expr, names = names, r = r }, o)
+  end
+  P.last_fit = { expr = expr, names = names, r = r }
+  return { setmetatable({ v = r.p }, Vec), setmetatable({ v = r.err }, Vec) }
+end
+end
 -- pythonpl: 複素数・4 元数 (protex_hyper.lua を、使うときだけ読み込む)
 function P.pl_prepare(lines, Vt)
   local H = P.hyper()

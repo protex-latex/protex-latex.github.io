@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.0 (2026-12)
+- Curve fitting built in (no external Gnuplot/Python): \tlplotdata[fit=poly2|exp|expdecay|pow|log|gauss|lorentz|sin|dampsin|{expr; init}, eq=1..3], gnuplot-style fit f(x) $d using 1:2 via a,b with set fitlabel / sprintf / fit_eq, and Python curve_fit / polyfit / fitplot. Levenberg-Marquardt with parameter uncertainties from the covariance; the fitted equation is drawn on the figure as TeX. Checked against Gnuplot on the damped-oscillation data.
+
 ## 1.5.0 (2026-12)
 - MaTeX bridge: matex_run.js runs a MaTeX (.mtexs) file from the command line (no VS Code window needed) and writes the figures made with Export[...] (PDF, PNG, ...) next to it, so TeX reports can \includegraphics them. The VS Code extension adds the command ProTeX: MaTeX (.mtexs) の図を作る.
 - The external Gnuplot fallback is removed: every figure is drawn by the built-in plotter (no _protex_gp folder, no -shell-escape for figures). Unsupported gnuplot syntax now gives a warning.
