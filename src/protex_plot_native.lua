@@ -431,7 +431,18 @@ local function gp_func(expr, env)
 end
 
 function NATIVE.from_script(text, w_cm, h_cm)
-  local blocks = {}
+  local pre_fa                                                       -- \begin{fitalign}[位置, params, r2] ... \end{fitalign}: フィットの式を図の中に書く
+  do
+    local function take(opt, body)
+      if P.FIT then
+        local o = P.FIT.align_opts((opt or "") .. " " .. (body or ""))
+        pre_fa = { x = o.x, y = o.y, right = not o.left, bottom = not o.top, params = o.params, r2 = o.r2, noeq = not o.eq, names = o.names }
+      end
+      return ""
+    end
+    text = text:gsub("\\begin%s*{fitalign}%s*(%b[])(.-)\\end%s*{fitalign}", take)
+    text = text:gsub("\\begin%s*{fitalign}()(.-)\\end%s*{fitalign}", function(_, body) return take(nil, body) end)
+  end  local blocks = {}
   local stmts = {}
   local cur_block
   local pending = ""
@@ -596,6 +607,8 @@ function NATIVE.from_script(text, w_cm, h_cm)
     return after, ""
   end
   local fitres, fitlabel
+  local fitbyfn, fitnamed = {}, {}
+  fitlabel = pre_fa
   local function do_fit(rest)
     local rng, tail = rest:match("^(%[[^%]]*%])%s*(.*)$")
     if not rng then tail = rest end
@@ -648,19 +661,32 @@ function NATIVE.from_script(text, w_cm, h_cm)
     end
     for i, nm in ipairs(names) do vars[nm] = r.p[i]; vars[nm .. "_err"] = r.err[i] end
     vars.FIT_NDF, vars.FIT_WSSR, vars.FIT_STDFIT, vars.FIT_R2, vars.fit_r2 = r.ndf, r.chi2, r.rms, r.r2, r.r2
-    local okq, eq = pcall(P.FIT.eqn, fdefs[fname], names, r.p, { lhs = "y", sig = 4 })
+    local en, ev, isn = {}, {}, {}
+    for i, nm in ipairs(names) do en[i], ev[i], isn[nm] = nm, r.p[i], true end
+    for id in fdefs[fname]:gmatch("[%a_][%w_]*") do                  -- 固定した定数 (omega など) も、数にして式に入れる
+      if id ~= "x" and not isn[id] and type(vars[id]) == "number" then isn[id] = true; en[#en + 1] = id; ev[#ev + 1] = vars[id] end
+    end
+    local okq, eq = pcall(P.FIT.eqn, fdefs[fname], en, ev, { lhs = "y", sig = 4 })
     svars.fit_eq = okq and ("$" .. eq .. "$") or ""
     svars.fit_par = "$" .. P.FIT.params_tex(names, r.p, r.err, 4) .. "$"
     svars.fit_r2s = (r.r2 == r.r2) and string.format("$R^{2}=%.4f$", r.r2) or ""
-    fitres = { names = names, r = r, expr = fdefs[fname] }
-    P.last_fit = fitres
+    fitres = { names = names, r = r, expr = fdefs[fname], enames = en, evals = ev }
+    P.reg_fit(fitres)
+    fitbyfn[fname] = fitres
     return true
   end
   for _, st in ipairs(stmts) do
     local cmd, rest = st:match("^(%a+)%s*(.*)$")
     local dfn, dexpr = st:match("^([%a_][%w_]*)%s*%(%s*x%s*%)%s*=%s*(.+)$")
     local avar, aexpr = st:match("^([%a_][%w_]*)%s*=%s*([^=].*)$")
-    if dfn then
+    local eqn_name, eqn_rhs = st:match("^(.-)%s*\\equiv%s*(.-)%s*$")
+    if eqn_name and eqn_name ~= "" then                                  -- F_1 \equiv f(x)  (または fit): 直前のフィットに名前を付ける
+      local fnm = eqn_rhs:match("^([%a_][%w_]*)%s*%(%s*x%s*%)$") or eqn_rhs:match("^([%a_][%w_]*)$")
+      local fr = (fnm and fitbyfn[fnm]) or fitres
+      if not fr then return nil end
+      P.reg_fit(fr, eqn_name)
+      fitnamed[P.fit_key(eqn_name)] = fr
+    elseif dfn then
       if not def_func(dfn, dexpr) then return nil end
     elseif avar and avar ~= "set" and avar ~= "unset" and avar ~= "plot" and avar ~= "fit" then
       local sv = gp_str(aexpr)
@@ -852,9 +878,25 @@ function NATIVE.from_script(text, w_cm, h_cm)
     spec.series[#spec.series + 1] = out
   end
   if fitlabel and fitres then                                  -- set fitlabel: 式 (と、係数・決定係数) を図の中に書く
-    local lines = { svars.fit_eq }
-    if fitlabel.params then lines[#lines + 1] = svars.fit_par end
-    if fitlabel.r2 and svars.fit_r2s ~= "" then lines[#lines + 1] = svars.fit_r2s end
+    local lines = {}
+    local use = fitres
+    if fitlabel.names then
+      use = nil
+      for _, nm in ipairs(fitlabel.names) do use = use or fitnamed[P.fit_key(nm)] or (P.fit_names or {})[P.fit_key(nm)] end
+      if not use then warn("fitalign: その名前のフィットがありません"); use = fitres end
+    end
+    local q_eq, q_par, q_r2 = svars.fit_eq, svars.fit_par, svars.fit_r2s
+    if use ~= fitres and use then
+      local okq, eq = pcall(P.FIT.eqn_of, use, { lhs = "y", sig = 4 })
+      q_eq = okq and ("$" .. eq .. "$") or ""
+      q_par = "$" .. P.FIT.params_tex(use.names, use.r.p, use.r.err, 4) .. "$"
+      q_r2 = (use.r.r2 == use.r.r2) and string.format("$R^{2}=%.4f$", use.r.r2) or ""
+    end
+    if not fitlabel.noeq then lines[1] = q_eq end
+    if fitlabel.params then
+      for _, ch in ipairs(P.FIT.params_chunks((use or fitres).names, (use or fitres).r.p, (use or fitres).r.err, 4, 2)) do lines[#lines + 1] = ch end
+    end
+    if fitlabel.r2 and q_r2 ~= "" then lines[#lines + 1] = q_r2 end
     local x0 = fitlabel.x or (fitlabel.right and 0.96 or 0.04)
     spec.labels = spec.labels or {}
     for k, text in ipairs(lines) do

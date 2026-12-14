@@ -4182,6 +4182,30 @@
 %|    for k in pairs(V) do V[k] = nil end
 %|    for k, v in pairs(P.pystate) do V[k] = v end
 %|    local plines = o.pl and P.pl_prepare(lines, V) or lines
+%|    do                                                         -- fitalign 環境 と「名前 \equiv fit」を、Python の呼び出しに直す
+%|      local need = false
+%|      for _, ln in ipairs(plines) do if ln:find("fitalign", 1, true) or ln:find("\\equiv", 1, true) then need = true; break end end
+%|      if need then
+%|        local np, i = {}, 1
+%|        local function q(s) return '"' .. s:gsub('[\\"]', '\\%0') .. '"' end
+%|        while i <= #plines do
+%|          local ln = plines[i]
+%|          local s = trim(ln)
+%|          local opt = s:match("^\\begin%s*{fitalign}%s*(.*)$")
+%|          local nm, rhs = s:match("^(.-)%s*\\equiv%s*(fit.-)%s*$")
+%|          if opt then
+%|            local body = { opt }
+%|            while i < #plines and not trim(plines[i]):match("^\\end%s*{fitalign}") do i = i + 1; if i <= #plines and not trim(plines[i]):match("^\\end") then body[#body + 1] = plines[i] end end
+%|            np[#np + 1] = "fitalign(" .. q(table.concat(body, " ")) .. ")"
+%|          elseif nm and nm ~= "" and (rhs == "fit" or rhs:match("^fit%(%s*[%w_]+%s*%)$")) then
+%|            local fo = rhs:match("^fit%(%s*([%w_]+)%s*%)$")
+%|            np[#np + 1] = "fitname(" .. q(nm) .. (fo and (", " .. fo) or "") .. ")"
+%|          else np[#np + 1] = ln end
+%|          i = i + 1
+%|        end
+%|        plines = np
+%|      end
+%|    end
 %|    do                                                         -- TeX の微積分 (\int \lim \frac{d}{dx} ...): 該当する行だけ書き換える
 %|      local need = false
 %|      for _, ln in ipairs(plines) do if ln:find("\\", 1, true) and P.calc_needed(ln) then need = true; break end end
@@ -4794,7 +4818,7 @@
 %|        series = 2
 %|        for j, nm in ipairs(pn) do V["fit_" .. nm] = U.meas(r.p[j], (r.err[j] == r.err[j]) and r.err[j] or 0) end
 %|        V.fit_r2, V.fit_chi2, V.fit_ndf = r.r2, r.chi2, r.ndf
-%|        P.last_fit = res
+%|        P.reg_fit(res, o.name)
 %|        if o.eq then out[#out + 1] = P.fit_label_nodes(res, o) end
 %|      end
 %|    end
@@ -4824,7 +4848,7 @@
 %|        end
 %|        local res = { expr = "a + b*x", names = { "a", "b" }, r = { p = pv, err = pe, r2 = sst > 0 and (1 - ssr / sst) or 0 / 0 } }
 %|        V.fit_r2 = res.r.r2
-%|        P.last_fit = res
+%|        P.reg_fit(res, o.name)
 %|        out[#out + 1] = P.fit_label_nodes(res, o)
 %|      end
 %|    end
@@ -6064,6 +6088,7 @@
 %|    self:next()
 %|    local params = {}
 %|    while not self:issym(":") do
+%|      if self:peek().t == "eof" then error("lambda に : が必要です") end
 %|      params[#params + 1] = self:next().v
 %|      self:eatsym(",")
 %|    end
@@ -6340,6 +6365,8 @@
 %|    local rhs
 %|    -- a, b = 1, 2 の右辺はタプル (カンマ区切り)
 %|    local rg = split_top(right, function(t) return t.t == "sym" and t.v == "," end)
+%|    if right[1] and right[1].t == "id" and right[1].v == "lambda" then rg = { right }             -- f = lambda t, a, b: ... (lambda の引数のカンマは、タプルではない)
+%|    end
 %|    if #rg > 1 then local items = {}; for i, g in ipairs(rg) do if #g > 0 then items[#items + 1] = py_expr(g) end end; rhs = { k = "list", table.unpack(items) }
 %|    else rhs = py_expr(right) end
 %|    return { k = "pyassign", targets = targets, body = rhs, multi = #targets > 1 }
@@ -6654,8 +6681,38 @@
 %|  end
 %|  return res
 %|end
+%|function P.py_ast_expr(lam, env)          -- lambda の本体を、フィット用の式 (第 1 引数は x) の文字列にする
+%|  local isp = {}
+%|  for i, p in ipairs(lam.params) do isp[p] = i end
+%|  local function cv(n)
+%|    local k = n.k
+%|    if k == "num" then return string.format("%.17g", n.v)
+%|    elseif k == "var" then
+%|      local nm = n.name:match("([^.]+)$")
+%|      if isp[n.name] == 1 then return "x" end
+%|      if isp[n.name] then return n.name end
+%|      if nm == "pi" then return "pi" end
+%|      local v = env[n.name]; if v == nil then v = V[n.name] end
+%|      if v == nil then error("未定義: " .. n.name) end
+%|      return "(" .. string.format("%.17g", pynum(v)) .. ")"
+%|    elseif k == "padd" then return "(" .. cv(n[1]) .. "+" .. cv(n[2]) .. ")"
+%|    elseif k == "-" then return "(" .. cv(n[1]) .. "-" .. cv(n[2]) .. ")"
+%|    elseif k == "pmul" then return "(" .. cv(n[1]) .. "*" .. cv(n[2]) .. ")"
+%|    elseif k == "pdiv" then return "(" .. cv(n[1]) .. "/" .. cv(n[2]) .. ")"
+%|    elseif k == "ppow" then return "(" .. cv(n[1]) .. "^" .. cv(n[2]) .. ")"
+%|    elseif k == "neg" then return "(-" .. cv(n[1]) .. ")"
+%|    elseif k == "app" then
+%|      local args = {}
+%|      for i, a in ipairs(n.args) do args[i] = cv(a) end
+%|      return n.name:match("([^.]+)$") .. "(" .. table.concat(args, ",") .. ")"
+%|    end
+%|    error("式にできません: " .. tostring(k))
+%|  end
+%|  return cv(lam.body)
+%|end
 %|PYN.lambda = function(n, env)
-%|  return { np = #n.params, __fn = function(...)
+%|  local oke, expr = pcall(P.py_ast_expr, n, env)
+%|  return { np = #n.params, pnames = n.params, expr = oke and expr or nil, __fn = function(...)
 %|    local loc = setmetatable({}, { __index = env })
 %|    for i, p in ipairs(n.params) do loc[p] = (select(i, ...)) end
 %|    return ev(n.body, loc)
@@ -6927,6 +6984,13 @@
 %|    for i = 1, np - 1 do p0[i] = 1.0 end
 %|  end
 %|  local r = P.FIT.lm(function(x, p) return pynum(fn(x, table.unpack(p))) end, p0, xs, ys, kw.sigma and fit_numlist(kw.sigma) or nil)
+%|  local f1 = a[1]
+%|  if type(f1) == "table" and f1.expr and f1.pnames and #f1.pnames - 1 == #r.p then      -- fitalign や名前 (\equiv) で式を出せるように覚える
+%|    local nm = {}
+%|    for i = 2, #f1.pnames do nm[#nm + 1] = f1.pnames[i] end
+%|    f1.lastfit = { expr = f1.expr, names = nm, r = r }
+%|    P.reg_fit(f1.lastfit, kw.name)
+%|  end
 %|  return { setmetatable({ v = r.p }, Vec), r.cov }
 %|end
 %|PYF.polyfit = function(a)                            -- np.polyfit(x, y, 次数): 係数は高次から
@@ -6935,6 +6999,7 @@
 %|  local r = P.FIT.lm(P.FIT.compile(expr, names), p0, xs, ys, nil)
 %|  local out = {}
 %|  for i = #r.p, 1, -1 do out[#out + 1] = r.p[i] end
+%|  P.reg_fit({ expr = expr, names = names, r = r })
 %|  return setmetatable({ v = out }, Vec)
 %|end
 %|PYF.polyval = function(a)
@@ -6951,6 +7016,34 @@
 %|  local m, out = pylist(a[1]), {}
 %|  for i, row in ipairs(m) do out[i] = pynum(pylist(row)[i]) end
 %|  return setmetatable({ v = out }, Vec)
+%|end
+%|PYF.fitname = function(a)                          -- F_1 \equiv fit  /  F_1 \equiv fit(f): 直前 (または f) のフィットに名前を付ける
+%|  local fo = a[2]
+%|  local res = (type(fo) == "table" and fo.lastfit) or P.last_fit
+%|  if not res then error("fitname: フィットの結果がありません", 0) end
+%|  P.name_fit(res, tostring(a[1]))
+%|  return nil
+%|end
+%|PYF.fitalign = function(a)                           -- \begin{fitalign}[F_1, bottomright, r2] ... \end{fitalign}: 図の中 (plt.show の前) か、本文 (後) に式を出す
+%|  local o = P.FIT.align_opts(tostring(a[1] or ""))
+%|  local res
+%|  if o.names then
+%|    for _, nm in ipairs(o.names) do res = res or (P.fit_names or {})[P.fit_key(nm)] end
+%|    if not res then error("fitalign: その名前のフィットがありません", 0) end
+%|  else
+%|    local list = P.fit_list or {}
+%|    res = o.n and list[o.n] or list[#list]
+%|  end
+%|  if not res then error("fitalign: フィットの結果がありません", 0) end
+%|  if #PLT.series > 0 then
+%|    if not res.expr then error("fitalign: この関数は式にできません (lambda で書く)", 0) end
+%|    local lvl = o.r2 and 3 or (o.params and 2 or 1)
+%|    local eo = { eq = lvl, eqpos = (o.top and "n" or "s") .. (o.left and "w" or "e"), eqx = o.x, eqy = o.y, yname = o.lhs, eqsig = o.sig }
+%|    PLT.nodes = (PLT.nodes or "") .. P.fit_label_nodes(res, eo)
+%|  else
+%|    table.insert(IO.out, { raw = P.FIT.align_body(res, o) })
+%|  end
+%|  return nil
 %|end
 %|-- fitplot(x, y, 'expdecay' | 'poly2' | 'A*exp(-x/t)+C; A=1,t=2,C=0', label='data', fitlabel='fit', eq=1..3, eqpos='ne', yname='V')
 %|--   データの点・フィットの曲線・式 (eq) を 1 つの図にして、 popt, perr を返す
@@ -6972,7 +7065,7 @@
 %|    local o = { eq = kw.eq, eqpos = kw.eqpos, eqx = kw.eqx, eqy = kw.eqy, yname = kw.yname, xname = kw.xname, eqsig = kw.eqsig }
 %|    PLT.nodes = (PLT.nodes or "") .. P.fit_label_nodes({ expr = expr, names = names, r = r }, o)
 %|  end
-%|  P.last_fit = { expr = expr, names = names, r = r }
+%|  P.reg_fit({ expr = expr, names = names, r = r }, kw.name)
 %|  return { setmetatable({ v = r.p }, Vec), setmetatable({ v = r.err }, Vec) }
 %|end
 %|end
@@ -7702,6 +7795,37 @@
 %|  --   {k}{R} =           → k R = 値 (半コメント文で定義した文字の積を計算して、= の右に自動で書く)
 %|  --   {k}{R} \approx[2]  → 小数第 2 位まで ([n] を省くと自然な桁数)
 %|  --   定義していない文字は、その文字のまま残す。\begin{calcu}[num] で式番号をつける。
+%|  -- fitalign 環境 (本文): 直前のフィットの式・係数・R^2 を align* で書く
+%|  if S.fitalign then
+%|    if stripped:match("^\\end%s*{fitalign}") then
+%|      local fa = S.fitalign
+%|      S.fitalign = nil
+%|      local ok, res = pcall(function()
+%|        local o = P.FIT.align_opts(fa.opt .. " " .. table.concat(fa.lines, " "))
+%|        local list = P.fit_list or {}
+%|        local fr = o.n and list[o.n] or list[#list]
+%|        if o.names then
+%|          fr = nil
+%|          for _, nm in ipairs(o.names) do fr = fr or (P.fit_names or {})[P.fit_key(nm)] end
+%|          if not fr then error("名前 " .. table.concat(o.names, ",") .. " のフィットがありません (\\equiv で名前を付ける)") end
+%|        end
+%|        if not fr then error("フィットの結果がありません (先に gnuplot の fit か \\tlplotdata[fit=...] を書く)") end
+%|        return P.FIT.align_body(fr, o)
+%|      end)
+%|      if ok then return res end
+%|      warn("fitalign: " .. tostring(res))
+%|      return ""
+%|    end
+%|    S.fitalign.lines[#S.fitalign.lines + 1] = stripped
+%|    return "%"
+%|  end
+%|  do
+%|    local fb = stripped:match("^\\begin%s*{fitalign}%s*(.*)$")
+%|    if fb and not S.hide and not S.prog then
+%|      S.fitalign = { lines = {}, opt = fb }
+%|      return "%"
+%|    end
+%|  end
 %|  if S.calcu then
 %|    if stripped:match("^\\end%s*{calcu}") then
 %|      local cc = S.calcu
@@ -17397,6 +17521,91 @@
 %|  return (o.lhs or "y") .. " = " .. body
 %|end
 %|
+%|-- ---- fitalign: 図の中・本文に、フィットの結果を書く ----
+%|--   \begin{fitalign}[bottomright, params, r2] ... \end{fitalign}
+%|--   位置: topleft topright bottomleft bottomright (top/bottom/left/right も可、x=, y= で図の割合の座標)
+%|--   内容: eq (式) params (係数±標準不確かさ) r2 (決定係数)。既定は eq と params。noeq noparams で消す
+%|--   n=2 (2 番目のフィット)  lhs=V (左辺の名前)  sig=4 (有効数字)
+%|function FIT.align_opts(str)
+%|  local o = { eq = true, params = true, r2 = false, top = true, left = true }
+%|  local seen_v, seen_h = false, false
+%|  local s0 = tostring(str or ""):gsub("(%a)_{([^}]*)}", "%1_%2"):gsub("[%[%]{}]", " ")
+%|  for tok in s0:gmatch("[^,%s]+") do
+%|    local k, v = tok:match("^([%a]+)=(.+)$")
+%|    if k then
+%|      if k == "x" then o.x = tonumber(v) elseif k == "y" then o.y = tonumber(v)
+%|      elseif k == "n" or k == "fit" then o.n = tonumber(v)
+%|      elseif k == "lhs" or k == "yname" then o.lhs = v
+%|      elseif k == "sig" then o.sig = tonumber(v) end
+%|    else
+%|      local w = tok:lower():gsub("[-_]", "")
+%|      local function pos(s)
+%|        if s == "top" then o.top = true; seen_v = true elseif s == "bottom" then o.top = false; seen_v = true
+%|        elseif s == "left" then o.left = true; seen_h = true elseif s == "right" then o.left = false; seen_h = true end
+%|      end
+%|      if w == "topleft" or w == "lefttop" then pos("top"); pos("left")
+%|      elseif w == "topright" or w == "righttop" then pos("top"); pos("right")
+%|      elseif w == "bottomleft" or w == "leftbottom" then pos("bottom"); pos("left")
+%|      elseif w == "bottomright" or w == "rightbottom" then pos("bottom"); pos("right")
+%|      elseif w == "top" or w == "bottom" or w == "left" or w == "right" then pos(w)
+%|      elseif w == "params" or w == "param" then o.params = true
+%|      elseif w == "noparams" then o.params = false
+%|      elseif w == "r2" then o.r2 = true
+%|      elseif w == "nor2" then o.r2 = false
+%|      elseif w == "eq" then o.eq = true
+%|      elseif w == "noeq" then o.eq = false
+%|      elseif w == "num" then o.num = true
+%|      else o.names = o.names or {}; o.names[#o.names + 1] = tok end
+%|    end
+%|  end
+%|  return o
+%|end
+%|
+%|-- 本文用: align* (式 / 係数 / R^2) を作る。res は P.last_fit の形 { expr, names, r }
+%|function FIT.align_body(res, o)
+%|  local r = res.r
+%|  local rows = {}
+%|  if o.eq and res.expr then
+%|    local eq = FIT.eqn_of(res, { lhs = o.lhs or "y", sig = o.sig or 4 })
+%|    local lhs, rhs = eq:match("^(.-) = (.*)$")
+%|    rows[#rows + 1] = lhs .. " &= " .. rhs
+%|  end
+%|  if o.params then
+%|    for i, nm in ipairs(res.names) do
+%|      rows[#rows + 1] = FIT.symtex(nm) .. " &= " .. FIT.pm(r.p[i], r.err and r.err[i], o.sig or 4)
+%|    end
+%|  end
+%|  if o.r2 and r.r2 and r.r2 == r.r2 then rows[#rows + 1] = string.format("R^{2} &= %.4f", r.r2) end
+%|  if #rows == 0 then return "" end
+%|  local env = o.num and "align" or "align*"
+%|  return "\\begin{" .. env .. "} " .. table.concat(rows, " \\\\ ") .. " \\end{" .. env .. "}"
+%|end
+%|
+%|-- フィットの結果を、記録して、名前 (\equiv で付けた名前) でも引けるようにする
+%|function P.fit_key(s) return (tostring(s):gsub("[%s{}\\]", ""):gsub("^mathrm", "")) end
+%|function P.reg_fit(res, name)
+%|  P.fit_list = P.fit_list or {}
+%|  P.fit_list[#P.fit_list + 1] = res
+%|  P.last_fit = res
+%|  if name then P.fit_names = P.fit_names or {}; P.fit_names[P.fit_key(name)] = res end
+%|end
+%|
+%|-- フィットの結果 (固定した定数も数にして) の式
+%|function FIT.eqn_of(res, o)
+%|  return FIT.eqn(res.expr, res.enames or res.names, res.evals or res.r.p, o)
+%|end
+%|
+%|-- 係数を n 個ずつ 1 行にした TeX の文字列の並び (図の中用)
+%|function FIT.params_chunks(names, p, err, sig, per)
+%|  local out, cur = {}, {}
+%|  for i, nm in ipairs(names) do
+%|    cur[#cur + 1] = FIT.symtex(nm) .. "=" .. FIT.pm(p[i], err and err[i], sig)
+%|    if #cur == (per or 2) or i == #names then out[#out + 1] = "$" .. table.concat(cur, ",\\ ") .. "$"; cur = {} end
+%|  end
+%|  return out
+%|end
+%|function P.name_fit(res, name) P.fit_names = P.fit_names or {}; P.fit_names[P.fit_key(name)] = res end
+%|
 %|
 %|----------------------------------------------------------------------
 %|-- 内蔵の作図 (外部のプログラムもファイルも要らない)
@@ -17830,7 +18039,18 @@
 %|end
 %|
 %|function NATIVE.from_script(text, w_cm, h_cm)
-%|  local blocks = {}
+%|  local pre_fa                                                       -- \begin{fitalign}[位置, params, r2] ... \end{fitalign}: フィットの式を図の中に書く
+%|  do
+%|    local function take(opt, body)
+%|      if P.FIT then
+%|        local o = P.FIT.align_opts((opt or "") .. " " .. (body or ""))
+%|        pre_fa = { x = o.x, y = o.y, right = not o.left, bottom = not o.top, params = o.params, r2 = o.r2, noeq = not o.eq, names = o.names }
+%|      end
+%|      return ""
+%|    end
+%|    text = text:gsub("\\begin%s*{fitalign}%s*(%b[])(.-)\\end%s*{fitalign}", take)
+%|    text = text:gsub("\\begin%s*{fitalign}()(.-)\\end%s*{fitalign}", function(_, body) return take(nil, body) end)
+%|  end  local blocks = {}
 %|  local stmts = {}
 %|  local cur_block
 %|  local pending = ""
@@ -17995,6 +18215,8 @@
 %|    return after, ""
 %|  end
 %|  local fitres, fitlabel
+%|  local fitbyfn, fitnamed = {}, {}
+%|  fitlabel = pre_fa
 %|  local function do_fit(rest)
 %|    local rng, tail = rest:match("^(%[[^%]]*%])%s*(.*)$")
 %|    if not rng then tail = rest end
@@ -18047,19 +18269,32 @@
 %|    end
 %|    for i, nm in ipairs(names) do vars[nm] = r.p[i]; vars[nm .. "_err"] = r.err[i] end
 %|    vars.FIT_NDF, vars.FIT_WSSR, vars.FIT_STDFIT, vars.FIT_R2, vars.fit_r2 = r.ndf, r.chi2, r.rms, r.r2, r.r2
-%|    local okq, eq = pcall(P.FIT.eqn, fdefs[fname], names, r.p, { lhs = "y", sig = 4 })
+%|    local en, ev, isn = {}, {}, {}
+%|    for i, nm in ipairs(names) do en[i], ev[i], isn[nm] = nm, r.p[i], true end
+%|    for id in fdefs[fname]:gmatch("[%a_][%w_]*") do                  -- 固定した定数 (omega など) も、数にして式に入れる
+%|      if id ~= "x" and not isn[id] and type(vars[id]) == "number" then isn[id] = true; en[#en + 1] = id; ev[#ev + 1] = vars[id] end
+%|    end
+%|    local okq, eq = pcall(P.FIT.eqn, fdefs[fname], en, ev, { lhs = "y", sig = 4 })
 %|    svars.fit_eq = okq and ("$" .. eq .. "$") or ""
 %|    svars.fit_par = "$" .. P.FIT.params_tex(names, r.p, r.err, 4) .. "$"
 %|    svars.fit_r2s = (r.r2 == r.r2) and string.format("$R^{2}=%.4f$", r.r2) or ""
-%|    fitres = { names = names, r = r, expr = fdefs[fname] }
-%|    P.last_fit = fitres
+%|    fitres = { names = names, r = r, expr = fdefs[fname], enames = en, evals = ev }
+%|    P.reg_fit(fitres)
+%|    fitbyfn[fname] = fitres
 %|    return true
 %|  end
 %|  for _, st in ipairs(stmts) do
 %|    local cmd, rest = st:match("^(%a+)%s*(.*)$")
 %|    local dfn, dexpr = st:match("^([%a_][%w_]*)%s*%(%s*x%s*%)%s*=%s*(.+)$")
 %|    local avar, aexpr = st:match("^([%a_][%w_]*)%s*=%s*([^=].*)$")
-%|    if dfn then
+%|    local eqn_name, eqn_rhs = st:match("^(.-)%s*\\equiv%s*(.-)%s*$")
+%|    if eqn_name and eqn_name ~= "" then                                  -- F_1 \equiv f(x)  (または fit): 直前のフィットに名前を付ける
+%|      local fnm = eqn_rhs:match("^([%a_][%w_]*)%s*%(%s*x%s*%)$") or eqn_rhs:match("^([%a_][%w_]*)$")
+%|      local fr = (fnm and fitbyfn[fnm]) or fitres
+%|      if not fr then return nil end
+%|      P.reg_fit(fr, eqn_name)
+%|      fitnamed[P.fit_key(eqn_name)] = fr
+%|    elseif dfn then
 %|      if not def_func(dfn, dexpr) then return nil end
 %|    elseif avar and avar ~= "set" and avar ~= "unset" and avar ~= "plot" and avar ~= "fit" then
 %|      local sv = gp_str(aexpr)
@@ -18251,9 +18486,25 @@
 %|    spec.series[#spec.series + 1] = out
 %|  end
 %|  if fitlabel and fitres then                                  -- set fitlabel: 式 (と、係数・決定係数) を図の中に書く
-%|    local lines = { svars.fit_eq }
-%|    if fitlabel.params then lines[#lines + 1] = svars.fit_par end
-%|    if fitlabel.r2 and svars.fit_r2s ~= "" then lines[#lines + 1] = svars.fit_r2s end
+%|    local lines = {}
+%|    local use = fitres
+%|    if fitlabel.names then
+%|      use = nil
+%|      for _, nm in ipairs(fitlabel.names) do use = use or fitnamed[P.fit_key(nm)] or (P.fit_names or {})[P.fit_key(nm)] end
+%|      if not use then warn("fitalign: その名前のフィットがありません"); use = fitres end
+%|    end
+%|    local q_eq, q_par, q_r2 = svars.fit_eq, svars.fit_par, svars.fit_r2s
+%|    if use ~= fitres and use then
+%|      local okq, eq = pcall(P.FIT.eqn_of, use, { lhs = "y", sig = 4 })
+%|      q_eq = okq and ("$" .. eq .. "$") or ""
+%|      q_par = "$" .. P.FIT.params_tex(use.names, use.r.p, use.r.err, 4) .. "$"
+%|      q_r2 = (use.r.r2 == use.r.r2) and string.format("$R^{2}=%.4f$", use.r.r2) or ""
+%|    end
+%|    if not fitlabel.noeq then lines[1] = q_eq end
+%|    if fitlabel.params then
+%|      for _, ch in ipairs(P.FIT.params_chunks((use or fitres).names, (use or fitres).r.p, (use or fitres).r.err, 4, 2)) do lines[#lines + 1] = ch end
+%|    end
+%|    if fitlabel.r2 and q_r2 ~= "" then lines[#lines + 1] = q_r2 end
 %|    local x0 = fitlabel.x or (fitlabel.right and 0.96 or 0.04)
 %|    spec.labels = spec.labels or {}
 %|    for k, text in ipairs(lines) do

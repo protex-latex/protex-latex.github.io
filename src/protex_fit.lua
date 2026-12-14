@@ -647,3 +647,88 @@ function FIT.eqn(expr, names, vals, o)
   local body = render(tree, nil, o)
   return (o.lhs or "y") .. " = " .. body
 end
+
+-- ---- fitalign: 図の中・本文に、フィットの結果を書く ----
+--   \begin{fitalign}[bottomright, params, r2] ... \end{fitalign}
+--   位置: topleft topright bottomleft bottomright (top/bottom/left/right も可、x=, y= で図の割合の座標)
+--   内容: eq (式) params (係数±標準不確かさ) r2 (決定係数)。既定は eq と params。noeq noparams で消す
+--   n=2 (2 番目のフィット)  lhs=V (左辺の名前)  sig=4 (有効数字)
+function FIT.align_opts(str)
+  local o = { eq = true, params = true, r2 = false, top = true, left = true }
+  local seen_v, seen_h = false, false
+  local s0 = tostring(str or ""):gsub("(%a)_{([^}]*)}", "%1_%2"):gsub("[%[%]{}]", " ")
+  for tok in s0:gmatch("[^,%s]+") do
+    local k, v = tok:match("^([%a]+)=(.+)$")
+    if k then
+      if k == "x" then o.x = tonumber(v) elseif k == "y" then o.y = tonumber(v)
+      elseif k == "n" or k == "fit" then o.n = tonumber(v)
+      elseif k == "lhs" or k == "yname" then o.lhs = v
+      elseif k == "sig" then o.sig = tonumber(v) end
+    else
+      local w = tok:lower():gsub("[-_]", "")
+      local function pos(s)
+        if s == "top" then o.top = true; seen_v = true elseif s == "bottom" then o.top = false; seen_v = true
+        elseif s == "left" then o.left = true; seen_h = true elseif s == "right" then o.left = false; seen_h = true end
+      end
+      if w == "topleft" or w == "lefttop" then pos("top"); pos("left")
+      elseif w == "topright" or w == "righttop" then pos("top"); pos("right")
+      elseif w == "bottomleft" or w == "leftbottom" then pos("bottom"); pos("left")
+      elseif w == "bottomright" or w == "rightbottom" then pos("bottom"); pos("right")
+      elseif w == "top" or w == "bottom" or w == "left" or w == "right" then pos(w)
+      elseif w == "params" or w == "param" then o.params = true
+      elseif w == "noparams" then o.params = false
+      elseif w == "r2" then o.r2 = true
+      elseif w == "nor2" then o.r2 = false
+      elseif w == "eq" then o.eq = true
+      elseif w == "noeq" then o.eq = false
+      elseif w == "num" then o.num = true
+      else o.names = o.names or {}; o.names[#o.names + 1] = tok end
+    end
+  end
+  return o
+end
+
+-- 本文用: align* (式 / 係数 / R^2) を作る。res は P.last_fit の形 { expr, names, r }
+function FIT.align_body(res, o)
+  local r = res.r
+  local rows = {}
+  if o.eq and res.expr then
+    local eq = FIT.eqn_of(res, { lhs = o.lhs or "y", sig = o.sig or 4 })
+    local lhs, rhs = eq:match("^(.-) = (.*)$")
+    rows[#rows + 1] = lhs .. " &= " .. rhs
+  end
+  if o.params then
+    for i, nm in ipairs(res.names) do
+      rows[#rows + 1] = FIT.symtex(nm) .. " &= " .. FIT.pm(r.p[i], r.err and r.err[i], o.sig or 4)
+    end
+  end
+  if o.r2 and r.r2 and r.r2 == r.r2 then rows[#rows + 1] = string.format("R^{2} &= %.4f", r.r2) end
+  if #rows == 0 then return "" end
+  local env = o.num and "align" or "align*"
+  return "\\begin{" .. env .. "} " .. table.concat(rows, " \\\\ ") .. " \\end{" .. env .. "}"
+end
+
+-- フィットの結果を、記録して、名前 (\equiv で付けた名前) でも引けるようにする
+function P.fit_key(s) return (tostring(s):gsub("[%s{}\\]", ""):gsub("^mathrm", "")) end
+function P.reg_fit(res, name)
+  P.fit_list = P.fit_list or {}
+  P.fit_list[#P.fit_list + 1] = res
+  P.last_fit = res
+  if name then P.fit_names = P.fit_names or {}; P.fit_names[P.fit_key(name)] = res end
+end
+
+-- フィットの結果 (固定した定数も数にして) の式
+function FIT.eqn_of(res, o)
+  return FIT.eqn(res.expr, res.enames or res.names, res.evals or res.r.p, o)
+end
+
+-- 係数を n 個ずつ 1 行にした TeX の文字列の並び (図の中用)
+function FIT.params_chunks(names, p, err, sig, per)
+  local out, cur = {}, {}
+  for i, nm in ipairs(names) do
+    cur[#cur + 1] = FIT.symtex(nm) .. "=" .. FIT.pm(p[i], err and err[i], sig)
+    if #cur == (per or 2) or i == #names then out[#out + 1] = "$" .. table.concat(cur, ",\\ ") .. "$"; cur = {} end
+  end
+  return out
+end
+function P.name_fit(res, name) P.fit_names = P.fit_names or {}; P.fit_names[P.fit_key(name)] = res end

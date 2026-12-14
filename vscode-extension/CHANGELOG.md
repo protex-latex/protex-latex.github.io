@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.18
+- fitalign 環境: フィットの式・係数 (標準不確かさつき)・R² を、図の中 (位置: bottomright など) と本文 (align*) に出す。\equiv で名前を付けて呼べる。Python 環境でも同じ形式 (F_1 \equiv fit(f) / fitalign)。ProTeX の Python で f = lambda t, a: ... と書くとフリーズした不具合を直した。スニペット ptfitalign。
+
 ## 1.7.17
 - フィット機能: \tlplotdata の fit= (poly2 / exp / expdecay / pow / log / gauss / lorentz / sin / dampsin / {式; 初期値}) と eq= (式・係数±標準不確かさ・R² を図に書く)、gnuplot の fit (f(x) = ... / fit f(x) $d using 1:2 via a, b / set fitlabel / sprintf)、Python の curve_fit・polyfit・fitplot。計算は内蔵 (外部の Gnuplot・Python は不要)。
 - スニペット: ptfitplot / ptfitexpr / ptgpfit / ptpyfit。

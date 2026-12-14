@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.6.0 (2026-12)
+- fitalign environment: puts the fitted equation, coefficients (with standard uncertainties) and R^2 in the figure (topleft/bottomright/...) and in the text (align*); \equiv names a fit (F_1 \equiv f(x)); same in the python environment (F_1 \equiv fit(f)). Fixed a hang on f = lambda t, a: ... in the python environment.
 - Curve fitting built in (no external Gnuplot/Python): \tlplotdata[fit=poly2|exp|expdecay|pow|log|gauss|lorentz|sin|dampsin|{expr; init}, eq=1..3], gnuplot-style fit f(x) $d using 1:2 via a,b with set fitlabel / sprintf / fit_eq, and Python curve_fit / polyfit / fitplot. Levenberg-Marquardt with parameter uncertainties from the covariance; the fitted equation is drawn on the figure as TeX. Checked against Gnuplot on the damped-oscillation data.
 
 ## 1.5.0 (2026-12)

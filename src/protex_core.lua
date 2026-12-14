@@ -4128,6 +4128,30 @@ function P.run_program(lines, o)
     for k in pairs(V) do V[k] = nil end
     for k, v in pairs(P.pystate) do V[k] = v end
     local plines = o.pl and P.pl_prepare(lines, V) or lines
+    do                                                         -- fitalign 環境 と「名前 \equiv fit」を、Python の呼び出しに直す
+      local need = false
+      for _, ln in ipairs(plines) do if ln:find("fitalign", 1, true) or ln:find("\\equiv", 1, true) then need = true; break end end
+      if need then
+        local np, i = {}, 1
+        local function q(s) return '"' .. s:gsub('[\\"]', '\\%0') .. '"' end
+        while i <= #plines do
+          local ln = plines[i]
+          local s = trim(ln)
+          local opt = s:match("^\\begin%s*{fitalign}%s*(.*)$")
+          local nm, rhs = s:match("^(.-)%s*\\equiv%s*(fit.-)%s*$")
+          if opt then
+            local body = { opt }
+            while i < #plines and not trim(plines[i]):match("^\\end%s*{fitalign}") do i = i + 1; if i <= #plines and not trim(plines[i]):match("^\\end") then body[#body + 1] = plines[i] end end
+            np[#np + 1] = "fitalign(" .. q(table.concat(body, " ")) .. ")"
+          elseif nm and nm ~= "" and (rhs == "fit" or rhs:match("^fit%(%s*[%w_]+%s*%)$")) then
+            local fo = rhs:match("^fit%(%s*([%w_]+)%s*%)$")
+            np[#np + 1] = "fitname(" .. q(nm) .. (fo and (", " .. fo) or "") .. ")"
+          else np[#np + 1] = ln end
+          i = i + 1
+        end
+        plines = np
+      end
+    end
     do                                                         -- TeX の微積分 (\int \lim \frac{d}{dx} ...): 該当する行だけ書き換える
       local need = false
       for _, ln in ipairs(plines) do if ln:find("\\", 1, true) and P.calc_needed(ln) then need = true; break end end
@@ -4740,7 +4764,7 @@ local function plot_data(optstr, body)
         series = 2
         for j, nm in ipairs(pn) do V["fit_" .. nm] = U.meas(r.p[j], (r.err[j] == r.err[j]) and r.err[j] or 0) end
         V.fit_r2, V.fit_chi2, V.fit_ndf = r.r2, r.chi2, r.ndf
-        P.last_fit = res
+        P.reg_fit(res, o.name)
         if o.eq then out[#out + 1] = P.fit_label_nodes(res, o) end
       end
     end
@@ -4770,7 +4794,7 @@ local function plot_data(optstr, body)
         end
         local res = { expr = "a + b*x", names = { "a", "b" }, r = { p = pv, err = pe, r2 = sst > 0 and (1 - ssr / sst) or 0 / 0 } }
         V.fit_r2 = res.r.r2
-        P.last_fit = res
+        P.reg_fit(res, o.name)
         out[#out + 1] = P.fit_label_nodes(res, o)
       end
     end
@@ -6010,6 +6034,7 @@ function PP:expr()
     self:next()
     local params = {}
     while not self:issym(":") do
+      if self:peek().t == "eof" then error("lambda に : が必要です") end
       params[#params + 1] = self:next().v
       self:eatsym(",")
     end
@@ -6286,6 +6311,8 @@ local function py_simple(text)
     local rhs
     -- a, b = 1, 2 の右辺はタプル (カンマ区切り)
     local rg = split_top(right, function(t) return t.t == "sym" and t.v == "," end)
+    if right[1] and right[1].t == "id" and right[1].v == "lambda" then rg = { right }             -- f = lambda t, a, b: ... (lambda の引数のカンマは、タプルではない)
+    end
     if #rg > 1 then local items = {}; for i, g in ipairs(rg) do if #g > 0 then items[#items + 1] = py_expr(g) end end; rhs = { k = "list", table.unpack(items) }
     else rhs = py_expr(right) end
     return { k = "pyassign", targets = targets, body = rhs, multi = #targets > 1 }
@@ -6600,8 +6627,38 @@ PYN.comp = function(n, env)
   end
   return res
 end
+function P.py_ast_expr(lam, env)          -- lambda の本体を、フィット用の式 (第 1 引数は x) の文字列にする
+  local isp = {}
+  for i, p in ipairs(lam.params) do isp[p] = i end
+  local function cv(n)
+    local k = n.k
+    if k == "num" then return string.format("%.17g", n.v)
+    elseif k == "var" then
+      local nm = n.name:match("([^.]+)$")
+      if isp[n.name] == 1 then return "x" end
+      if isp[n.name] then return n.name end
+      if nm == "pi" then return "pi" end
+      local v = env[n.name]; if v == nil then v = V[n.name] end
+      if v == nil then error("未定義: " .. n.name) end
+      return "(" .. string.format("%.17g", pynum(v)) .. ")"
+    elseif k == "padd" then return "(" .. cv(n[1]) .. "+" .. cv(n[2]) .. ")"
+    elseif k == "-" then return "(" .. cv(n[1]) .. "-" .. cv(n[2]) .. ")"
+    elseif k == "pmul" then return "(" .. cv(n[1]) .. "*" .. cv(n[2]) .. ")"
+    elseif k == "pdiv" then return "(" .. cv(n[1]) .. "/" .. cv(n[2]) .. ")"
+    elseif k == "ppow" then return "(" .. cv(n[1]) .. "^" .. cv(n[2]) .. ")"
+    elseif k == "neg" then return "(-" .. cv(n[1]) .. ")"
+    elseif k == "app" then
+      local args = {}
+      for i, a in ipairs(n.args) do args[i] = cv(a) end
+      return n.name:match("([^.]+)$") .. "(" .. table.concat(args, ",") .. ")"
+    end
+    error("式にできません: " .. tostring(k))
+  end
+  return cv(lam.body)
+end
 PYN.lambda = function(n, env)
-  return { np = #n.params, __fn = function(...)
+  local oke, expr = pcall(P.py_ast_expr, n, env)
+  return { np = #n.params, pnames = n.params, expr = oke and expr or nil, __fn = function(...)
     local loc = setmetatable({}, { __index = env })
     for i, p in ipairs(n.params) do loc[p] = (select(i, ...)) end
     return ev(n.body, loc)
@@ -6873,6 +6930,13 @@ PYF.curve_fit = function(a, kw)                      -- popt, pcov = curve_fit(l
     for i = 1, np - 1 do p0[i] = 1.0 end
   end
   local r = P.FIT.lm(function(x, p) return pynum(fn(x, table.unpack(p))) end, p0, xs, ys, kw.sigma and fit_numlist(kw.sigma) or nil)
+  local f1 = a[1]
+  if type(f1) == "table" and f1.expr and f1.pnames and #f1.pnames - 1 == #r.p then      -- fitalign や名前 (\equiv) で式を出せるように覚える
+    local nm = {}
+    for i = 2, #f1.pnames do nm[#nm + 1] = f1.pnames[i] end
+    f1.lastfit = { expr = f1.expr, names = nm, r = r }
+    P.reg_fit(f1.lastfit, kw.name)
+  end
   return { setmetatable({ v = r.p }, Vec), r.cov }
 end
 PYF.polyfit = function(a)                            -- np.polyfit(x, y, 次数): 係数は高次から
@@ -6881,6 +6945,7 @@ PYF.polyfit = function(a)                            -- np.polyfit(x, y, 次数)
   local r = P.FIT.lm(P.FIT.compile(expr, names), p0, xs, ys, nil)
   local out = {}
   for i = #r.p, 1, -1 do out[#out + 1] = r.p[i] end
+  P.reg_fit({ expr = expr, names = names, r = r })
   return setmetatable({ v = out }, Vec)
 end
 PYF.polyval = function(a)
@@ -6897,6 +6962,34 @@ PYF.diag = function(a)
   local m, out = pylist(a[1]), {}
   for i, row in ipairs(m) do out[i] = pynum(pylist(row)[i]) end
   return setmetatable({ v = out }, Vec)
+end
+PYF.fitname = function(a)                          -- F_1 \equiv fit  /  F_1 \equiv fit(f): 直前 (または f) のフィットに名前を付ける
+  local fo = a[2]
+  local res = (type(fo) == "table" and fo.lastfit) or P.last_fit
+  if not res then error("fitname: フィットの結果がありません", 0) end
+  P.name_fit(res, tostring(a[1]))
+  return nil
+end
+PYF.fitalign = function(a)                           -- \begin{fitalign}[F_1, bottomright, r2] ... \end{fitalign}: 図の中 (plt.show の前) か、本文 (後) に式を出す
+  local o = P.FIT.align_opts(tostring(a[1] or ""))
+  local res
+  if o.names then
+    for _, nm in ipairs(o.names) do res = res or (P.fit_names or {})[P.fit_key(nm)] end
+    if not res then error("fitalign: その名前のフィットがありません", 0) end
+  else
+    local list = P.fit_list or {}
+    res = o.n and list[o.n] or list[#list]
+  end
+  if not res then error("fitalign: フィットの結果がありません", 0) end
+  if #PLT.series > 0 then
+    if not res.expr then error("fitalign: この関数は式にできません (lambda で書く)", 0) end
+    local lvl = o.r2 and 3 or (o.params and 2 or 1)
+    local eo = { eq = lvl, eqpos = (o.top and "n" or "s") .. (o.left and "w" or "e"), eqx = o.x, eqy = o.y, yname = o.lhs, eqsig = o.sig }
+    PLT.nodes = (PLT.nodes or "") .. P.fit_label_nodes(res, eo)
+  else
+    table.insert(IO.out, { raw = P.FIT.align_body(res, o) })
+  end
+  return nil
 end
 -- fitplot(x, y, 'expdecay' | 'poly2' | 'A*exp(-x/t)+C; A=1,t=2,C=0', label='data', fitlabel='fit', eq=1..3, eqpos='ne', yname='V')
 --   データの点・フィットの曲線・式 (eq) を 1 つの図にして、 popt, perr を返す
@@ -6918,7 +7011,7 @@ PYF.fitplot = function(a, kw)
     local o = { eq = kw.eq, eqpos = kw.eqpos, eqx = kw.eqx, eqy = kw.eqy, yname = kw.yname, xname = kw.xname, eqsig = kw.eqsig }
     PLT.nodes = (PLT.nodes or "") .. P.fit_label_nodes({ expr = expr, names = names, r = r }, o)
   end
-  P.last_fit = { expr = expr, names = names, r = r }
+  P.reg_fit({ expr = expr, names = names, r = r }, kw.name)
   return { setmetatable({ v = r.p }, Vec), setmetatable({ v = r.err }, Vec) }
 end
 end
@@ -7648,6 +7741,37 @@ function P.process_line(line)
   --   {k}{R} =           → k R = 値 (半コメント文で定義した文字の積を計算して、= の右に自動で書く)
   --   {k}{R} \approx[2]  → 小数第 2 位まで ([n] を省くと自然な桁数)
   --   定義していない文字は、その文字のまま残す。\begin{calcu}[num] で式番号をつける。
+  -- fitalign 環境 (本文): 直前のフィットの式・係数・R^2 を align* で書く
+  if S.fitalign then
+    if stripped:match("^\\end%s*{fitalign}") then
+      local fa = S.fitalign
+      S.fitalign = nil
+      local ok, res = pcall(function()
+        local o = P.FIT.align_opts(fa.opt .. " " .. table.concat(fa.lines, " "))
+        local list = P.fit_list or {}
+        local fr = o.n and list[o.n] or list[#list]
+        if o.names then
+          fr = nil
+          for _, nm in ipairs(o.names) do fr = fr or (P.fit_names or {})[P.fit_key(nm)] end
+          if not fr then error("名前 " .. table.concat(o.names, ",") .. " のフィットがありません (\\equiv で名前を付ける)") end
+        end
+        if not fr then error("フィットの結果がありません (先に gnuplot の fit か \\tlplotdata[fit=...] を書く)") end
+        return P.FIT.align_body(fr, o)
+      end)
+      if ok then return res end
+      warn("fitalign: " .. tostring(res))
+      return ""
+    end
+    S.fitalign.lines[#S.fitalign.lines + 1] = stripped
+    return "%"
+  end
+  do
+    local fb = stripped:match("^\\begin%s*{fitalign}%s*(.*)$")
+    if fb and not S.hide and not S.prog then
+      S.fitalign = { lines = {}, opt = fb }
+      return "%"
+    end
+  end
   if S.calcu then
     if stripped:match("^\\end%s*{calcu}") then
       local cc = S.calcu
