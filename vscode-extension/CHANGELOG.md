@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.7.19
-- PDF のタブの右上に印刷アイコンを追加 (ProTeX: PDF を印刷する)。ビューアで開いて印刷するか、既定のプリンターにそのまま印刷するかを選べる。
+- PDF のタブの右上に印刷アイコンを追加 (ProTeX: PDF を印刷する)。ビューアで開いて印刷するか、既定のプリンターにそのまま印刷するかを選べる。LaTeX Workshop の PDF ビューアのツールバー (注釈・印刷・保存・回転・見開きなど) が自動で隠れないようにした。
 
 ## 1.7.18
 - fitalign 環境: フィットの式・係数 (標準不確かさつき)・R² を、図の中 (位置: bottomright など) と本文 (align*) に出す。\equiv で名前を付けて呼べる。Python 環境でも同じ形式 (F_1 \equiv fit(f) / fitalign)。ProTeX の Python で f = lambda t, a: ... と書くとフリーズした不具合を直した。スニペット ptfitalign。

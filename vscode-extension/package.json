@@ -36,6 +36,7 @@
       { "language": "latex", "path": "./snippets/protex.code-snippets" },
       { "language": "tex", "path": "./snippets/protex.code-snippets" }
     ],
+    "configurationDefaults": { "latex-workshop.view.pdf.toolbar.hide.timeout": 0 },
     "configuration": {
       "title": "ProTeX",
       "properties": {
