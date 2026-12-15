@@ -155,6 +155,40 @@ function openPdf(suffix) {
   vscode.window.showWarningMessage('ProTeX: PDF がありません (' + cands.join(' / ') + ')。先に組版してください。');
 }
 
+// ---------- PDF を印刷する (PDF タブの右上の印刷アイコン) ----------
+async function printPdf(arg) {
+  let file = '';
+  if (arg && arg.fsPath) file = arg.fsPath;
+  if (!file) {                                   // アイコン以外 (コマンドパレット) からは、いま開いている PDF か、組版した PDF
+    try {
+      const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+      const u = tab && tab.input && tab.input.uri;
+      if (u && /\.pdf$/i.test(u.fsPath)) file = u.fsPath;
+    } catch (e) { /* 古い VS Code */ }
+  }
+  if (!file) {
+    const doc = activeTex();
+    if (doc) {
+      const c = path.join(path.dirname(doc.fileName), path.basename(doc.fileName, '.tex') + '.pdf');
+      if (fs.existsSync(c)) file = c;
+    }
+  }
+  if (!file || !fs.existsSync(file)) { vscode.window.showWarningMessage('ProTeX: 印刷する PDF が見つかりません。'); return; }
+  const pick = await vscode.window.showQuickPick(
+    [{ label: '$(window) PDF ビューアで開いて、印刷の画面を出す', id: 'open' }, { label: '$(output) 既定のプリンターに、そのまま印刷する', id: 'direct' }],
+    { placeHolder: path.basename(file) + ' を印刷' });
+  if (!pick) return;
+  if (pick.id === 'open') { vscode.env.openExternal(vscode.Uri.file(file)); return; }
+  const done = (err) => {
+    if (err) vscode.window.showErrorMessage('ProTeX: 印刷を始められませんでした: ' + err.message);
+    else vscode.window.showInformationMessage('ProTeX: 既定のプリンターに送りました (' + path.basename(file) + ')');
+  };
+  if (process.platform === 'win32') {
+    cp.execFile('powershell.exe', ['-NoProfile', '-Command', 'Start-Process -FilePath $args[0] -Verb Print', file], done);
+  } else {
+    cp.execFile('lp', [file], done);
+  }
+}
 // ---------- パッケージの導入 ----------
 async function installPackage(context) {
   const res = path.join(context.extensionPath, 'resources');
@@ -233,6 +267,7 @@ function activate(context) {
   reg('protex.checkStale', () => checkStale(context));
   reg('protex.toXlsx', () => toXlsx(context));
   reg('protex.matexFigures', () => matexFigures(context));
+  reg('protex.printPdf', (uri) => printPdf(uri));
   context.subscriptions.push(out, diag, status);
 }
 

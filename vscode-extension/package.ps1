@@ -25,7 +25,7 @@ function Add-Bytes([string]$entry, [byte[]]$bytes) {
   $s = $e.Open(); $s.Write($bytes, 0, $bytes.Length); $s.Close()
 }
 function Add-File([string]$entry, [string]$path) { Add-Bytes $entry ([IO.File]::ReadAllBytes($path)) }
-$ct = '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".js" ContentType="application/javascript"/><Default Extension=".md" ContentType="text/markdown"/><Default Extension=".txt" ContentType="text/plain"/><Default Extension=".vsixmanifest" ContentType="text/xml"/><Default Extension=".code-snippets" ContentType="application/json"/><Default Extension=".sty" ContentType="text/plain"/><Default Extension=".lua" ContentType="text/plain"/><Default Extension=".ps1" ContentType="text/plain"/></Types>'
+$ct = '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".js" ContentType="application/javascript"/><Default Extension=".md" ContentType="text/markdown"/><Default Extension=".txt" ContentType="text/plain"/><Default Extension=".vsixmanifest" ContentType="text/xml"/><Default Extension=".code-snippets" ContentType="application/json"/><Default Extension=".sty" ContentType="text/plain"/><Default Extension=".lua" ContentType="text/plain"/><Default Extension=".ps1" ContentType="text/plain"/><Default Extension=".svg" ContentType="image/svg+xml"/></Types>'
 Add-Bytes "[Content_Types].xml" ($utf8.GetBytes($ct))
 $desc = [Security.SecurityElement]::Escape($pkg.description)
 $manifest = @"
