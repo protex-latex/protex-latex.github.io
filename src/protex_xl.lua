@@ -399,7 +399,7 @@ function P.gp_run(lines, o)
       return "\\begin{center}" .. texn .. "\\end{center}"
     end
   end
-  warn("gnuplot: 内蔵の作図で描けない書き方です (対応: set xlabel/ylabel/title/xrange/yrange/logscale/key, plot ... with points/lines/yerrorbars/xerrorbars/xyerrorbars)")
+  warn("gnuplot: 内蔵の作図で描けない書き方です (対応: set xlabel/ylabel/title/xrange/yrange/logscale/key, plot ... with points/lines/linespoints/boxes/histograms/impulses/steps/fsteps/histeps/filledcurves/dots/yerrorbars/xerrorbars/xyerrorbars, set arrow/boxwidth/style fill)")
   return "\\textbf{[gnuplot: 内蔵の作図で描けない書き方です]}"
 end
 

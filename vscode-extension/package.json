@@ -2,13 +2,13 @@
   "name": "protex-tex",
   "displayName": "ProTeX - Calculation inside LaTeX",
   "description": "Build and snippets for ProTeX LaTeX documents.",
-  "version": "1.7.19",
+  "version": "1.7.21",
   "publisher": "protex",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
   "categories": ["Snippets", "Other"],
   "keywords": ["latex", "report"],
-  "activationEvents": ["onLanguage:latex", "onLanguage:tex", "onCommand:protex.build", "onCommand:protex.printPdf"],
+  "activationEvents": ["onLanguage:latex", "onLanguage:tex", "onCommand:protex.build", "onCommand:protex.printPdf", "onCustomEditor:latex-workshop-pdf-hook"],
   "main": "./extension.js",
   "contributes": {
     "commands": [

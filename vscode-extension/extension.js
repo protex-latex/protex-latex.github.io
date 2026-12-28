@@ -250,7 +250,33 @@ async function matexFigures(context) {
 }
 
 // ---------- 起動 ----------
+// ---------- PDF ビューアの「保存」を受ける小さなサーバー (注釈つき PDF を <名前>-annotated.pdf に保存) ----------
+function startSaveServer(context) {
+  const http = require('http');
+  const server = http.createServer((req, res) => {
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': '*', 'Content-Type': 'application/json' };
+    if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
+    const url = new URL(req.url, 'http://127.0.0.1');
+    if (req.method !== 'POST' || url.pathname !== '/save') { res.writeHead(404, cors); res.end('{"ok":false,"error":"not found"}'); return; }
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      try {
+        let file = url.searchParams.get('file') || '';
+        if (/^file:/i.test(file)) file = vscode.Uri.parse(file).fsPath;
+        if (!/\.pdf$/i.test(file) || !fs.existsSync(file)) throw new Error('PDF が見つかりません');
+        const out2 = path.join(path.dirname(file), path.basename(file).replace(/\.pdf$/i, '') + '-annotated.pdf');
+        fs.writeFileSync(out2, Buffer.concat(chunks));
+        res.writeHead(200, cors); res.end(JSON.stringify({ ok: true, name: path.basename(out2) }));
+      } catch (e) { res.writeHead(500, cors); res.end(JSON.stringify({ ok: false, error: String(e.message || e) })); }
+    });
+  });
+  server.on('error', () => { /* 別のウィンドウがすでに使っている */ });
+  server.listen(38917, '127.0.0.1');
+  context.subscriptions.push({ dispose: () => server.close() });
+}
 function activate(context) {
+  startSaveServer(context);
   out = vscode.window.createOutputChannel('ProTeX');
   diag = vscode.languages.createDiagnosticCollection('protex');
   status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);

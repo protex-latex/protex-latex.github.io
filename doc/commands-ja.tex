@@ -392,6 +392,9 @@ Gnuplot の書き方で図を描きますが，\textbf{ProTeX が自分で描き
 \verb~set key top left / outside / unset key~ & 凡例の位置・なし \\
 \verb~set label 1 at graph x,y '…'~ & 図の中の文字（\verb~at first x,y~ なら軸の値の位置）。\verb~\pt{式}~，\verb~\ps{式}~ も書ける \\
 \verb~plot $data using 1:2[:3[:4]] with …~ & \verb~points~，\verb~lines~，\verb~linespoints~，\verb~yerrorbars~，\verb~xyerrorbars~。\verb~pt~，\verb~ps~，\verb~lw~，\verb~dt~，\verb~lc rgb '色'~，\verb~title '…'~，\verb~notitle~ \\
+\verb~plot $data using 1:2 with boxes / impulses / steps / fsteps / histeps / filledcurves / dots~ & 棒グラフ，縦線，階段，塗りつぶし，点。\verb~set boxwidth 0.6~，\verb~set style fill solid 0.5~（\verb~fs solid 0.3~ でもよい） \\
+\verb~set style data histograms~ + \verb~plot $d using 2:xtic(1), $d using 3~ & 並べた棒グラフ（\verb~set style histogram rowstacked~ で積み上げ）。\verb~xtic(1)~ は目盛りの名前 \\
+\verb~using 1:($2+$3)~，\verb~plot 'data.dat' using 1:2~，\verb~set arrow from x,y to x,y~，\verb~x>0 ? x : 0~ & 列の計算，ファイルの直接読み込み，矢印，三項演算子と比較 \\
 \verb~plot sin(x), exp(-x/3)~ & x の関数（\verb~sin~，\verb~cos~，\verb~tan~，\verb~exp~，\verb~log~，\verb~log10~，\verb~sqrt~，\verb~abs~，\verb~asin~，\verb~acos~，\verb~atan~，\verb~sinh~，\verb~cosh~，\verb~tanh~，\verb~pi~。\verb~**~ や \verb~^~ も可） \\
 \bottomrule
 \end{longtable}

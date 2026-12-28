@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.21
+- 同梱の protex.sty を更新: gnuplot の内蔵の作図に、棒グラフ・histogram・impulses・steps・filledcurves・dots・set arrow・列の計算・ファイル読み込み・三項演算子を追加。
+
+## 1.7.20
+- PDF ビューアの保存ボタンで、注釈 (ハイライト・描画など) つきの PDF を「<名前>-annotated.pdf」に保存できるようにした。
+
 ## 1.7.19
 - PDF のタブの右上に印刷アイコンを追加 (ProTeX: PDF を印刷する)。ビューアで開いて印刷するか、既定のプリンターにそのまま印刷するかを選べる。LaTeX Workshop の PDF ビューアのツールバー (注釈・印刷・保存・回転・見開きなど) が自動で隠れないようにした。
 

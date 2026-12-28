@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+- gnuplot 環境 (内蔵の作図) に、棒グラフ (with boxes・set boxwidth・set style fill solid)、histogram (set style data histograms・rowstacked・using 2:xtic(1) の目盛りの名前)、impulses、steps / fsteps / histeps、filledcurves、dots を追加。
+- using の列の計算 (using 1:($2+$3))、plot 'data.dat' でのファイルの直接読み込み、set arrow、式の三項演算子と比較 (x>0 ? x : 0)、色名 (steelblue など) に対応。
+
 ## 1.6.0 (2026-12)
 - fitalign environment: puts the fitted equation, coefficients (with standard uncertainties) and R^2 in the figure (topleft/bottomright/...) and in the text (align*); \equiv names a fit (F_1 \equiv f(x)); same in the python environment (F_1 \equiv fit(f)). Fixed a hang on f = lambda t, a: ... in the python environment.
 - Curve fitting built in (no external Gnuplot/Python): \tlplotdata[fit=poly2|exp|expdecay|pow|log|gauss|lorentz|sin|dampsin|{expr; init}, eq=1..3], gnuplot-style fit f(x) $d using 1:2 via a,b with set fitlabel / sprintf / fit_eq, and Python curve_fit / polyfit / fitplot. Levenberg-Marquardt with parameter uncertainties from the covariance; the fitted equation is drawn on the figure as TeX. Checked against Gnuplot on the damped-oscillation data.
